@@ -1,6 +1,5 @@
-import { supabase } from '../lib/supabase'
 import { useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { BodyweightTrendChart } from '../components/BodyweightTrendChart'
 import { AgeAppropriateGuidanceNotice } from '../components/AgeAppropriateGuidanceNotice'
@@ -117,7 +116,19 @@ export function DashboardPage() {
       </main>
     )
   }
-  if (!profile?.completed) return <Navigate to="/onboarding" replace />
+  if (!profile) {
+    return (
+      <main className="flow-page">
+        <section className="dashboard-error" role="alert">
+          <h1>Training details are unavailable in this browser</h1>
+          <p>
+            Your account profile is saved, but this browser does not have the additional training details
+            needed for the dashboard. Those details are still stored locally and are not part of the profiles table.
+          </p>
+        </section>
+      </main>
+    )
+  }
 
   const bodyweightFeaturesAvailable = canUseBodyweightFeatures(profile)
   const bodyweightMeasurements = getBodyweightMeasurements(workouts, profile, bodyweightLog)

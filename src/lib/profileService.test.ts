@@ -1,0 +1,93 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { profileExists, saveProfile } from './profileService'
+
+const supabaseMocks = vi.hoisted(() => ({
+  from: vi.fn(),
+  select: vi.fn(),
+  eq: vi.fn(),
+  maybeSingle: vi.fn(),
+  upsert: vi.fn(),
+}))
+
+vi.mock('./supabase', () => ({
+  supabase: { from: supabaseMocks.from },
+}))
+
+describe('profileService', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    supabaseMocks.from.mockReturnValue({
+      select: supabaseMocks.select,
+      eq: supabaseMocks.eq,
+      maybeSingle: supabaseMocks.maybeSingle,
+      upsert: supabaseMocks.upsert,
+    })
+    supabaseMocks.select.mockReturnValue({ eq: supabaseMocks.eq })
+    supabaseMocks.eq.mockReturnValue({ maybeSingle: supabaseMocks.maybeSingle })
+    supabaseMocks.maybeSingle.mockResolvedValue({ data: null, error: null })
+    supabaseMocks.upsert.mockResolvedValue({ error: null })
+  })
+
+  it('checks for a profile by authenticated user id', async () => {
+    supabaseMocks.maybeSingle.mockResolvedValue({
+      data: { user_id: 'user-123' },
+      error: null,
+    })
+
+    await expect(profileExists('user-123')).resolves.toBe(true)
+    expect(supabaseMocks.from).toHaveBeenCalledWith('profiles')
+    expect(supabaseMocks.select).toHaveBeenCalledWith('user_id')
+    expect(supabaseMocks.eq).toHaveBeenCalledWith('user_id', 'user-123')
+  })
+
+  it('reports a missing profile row without treating it as an error', async () => {
+    await expect(profileExists('user-123')).resolves.toBe(false)
+  })
+
+  it('upserts only user_id and display_name, leaving created_at to its database default', async () => {
+    await saveProfile('user-123', '  Jordan Lee  ')
+
+    expect(supabaseMocks.from).toHaveBeenCalledWith('profiles')
+    expect(supabaseMocks.upsert).toHaveBeenCalledWith(
+      { user_id: 'user-123', display_name: 'Jordan Lee' },
+      { onConflict: 'user_id' },
+    )
+  })
+
+  it('shows a friendly message when profile access is denied', async () => {
+    supabaseMocks.maybeSingle.mockResolvedValue({
+      data: null,
+      error: { code: '42501' },
+    })
+
+    await expect(profileExists('user-123')).rejects.toThrow(
+      'We could not access your profile. Please check your account permissions and try again.',
+    )
+  })
+
+  it('shows a friendly message when saving fails', async () => {
+    supabaseMocks.upsert.mockResolvedValue({
+      error: { code: '42501' },
+    })
+
+    await expect(saveProfile('user-123', 'Jordan Lee')).rejects.toThrow(
+      'We could not save your profile. Please check your account permissions and try again.',
+    )
+  })
+
+  it('shows a friendly message when the profile check has no network connection', async () => {
+    supabaseMocks.maybeSingle.mockRejectedValue(new TypeError('Failed to fetch'))
+
+    await expect(profileExists('user-123')).rejects.toThrow(
+      'We could not check your profile. Check your internet connection and try again.',
+    )
+  })
+
+  it('shows a friendly message when profile creation has no network connection', async () => {
+    supabaseMocks.upsert.mockRejectedValue(new TypeError('Failed to fetch'))
+
+    await expect(saveProfile('user-123', 'Jordan Lee')).rejects.toThrow(
+      'We could not save your profile. Check your internet connection and try again.',
+    )
+  })
+})

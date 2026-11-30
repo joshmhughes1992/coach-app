@@ -1,8 +1,5 @@
-import { readOnboardingData } from './onboardingStorage'
-import { readWorkoutHistory } from './workoutStorage'
+import { profileExists } from './profileService'
 
-export function getAuthenticatedPath(email: string) {
-  const workouts = readWorkoutHistory(email)
-  const profile = readOnboardingData(email, workouts)
-  return profile?.completed ? '/dashboard' : '/onboarding'
+export async function getAuthenticatedPath(userId: string) {
+  return await profileExists(userId) ? '/dashboard' : '/onboarding'
 }

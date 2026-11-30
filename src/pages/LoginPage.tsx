@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { FlowLayout } from '../components/FlowLayout'
-import { getAuthenticatedPath } from '../lib/authNavigation'
 
 export function LoginPage() {
   const navigate = useNavigate()
@@ -27,8 +26,8 @@ export function LoginPage() {
       const result = await signInWithPassword(email, password)
       if (result.error) {
         setError(result.error.message)
-      } else if (result.user?.email) {
-        navigate(getAuthenticatedPath(result.user.email), { replace: true })
+      } else if (result.user) {
+        navigate('/dashboard', { replace: true })
       } else {
         setError('Supabase did not return an authenticated user. Please try again.')
       }

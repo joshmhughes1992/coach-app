@@ -10,6 +10,7 @@ import {
   readOnboardingData,
   saveOnboardingData,
 } from '../lib/onboardingStorage'
+import { saveProfile } from '../lib/profileService'
 import {
   formatGoalDate,
   getTargetDateAfterDuration,
@@ -72,7 +73,7 @@ function getInitialBodyweightTimeline(targetDate: string) {
 
 export function OnboardingPage() {
   const navigate = useNavigate()
-  const { email } = useAuth()
+  const { email, user } = useAuth()
   const [initialState] = useState(() => {
     if (!email) return { profile: EMPTY_PROFILE, error: '' }
     try {
@@ -94,6 +95,7 @@ export function OnboardingPage() {
   const [exerciseSearch, setExerciseSearch] = useState('')
   const [customExercise, setCustomExercise] = useState('')
   const [error, setError] = useState(initialState.error)
+  const [isSaving, setIsSaving] = useState(false)
   const [showMinimumAgeRequirement, setShowMinimumAgeRequirement] = useState(false)
   const dateOfBirthRef = useRef<HTMLInputElement>(null)
   const currentAge = calculateAge(profile.dateOfBirth)
@@ -164,8 +166,8 @@ export function OnboardingPage() {
     })
   }
 
-  function saveAndAdvance() {
-    if (!email) return
+  async function saveAndAdvance() {
+    if (!email || !user) return
     const ageProfileFields = getAgeProfileFields(profile.dateOfBirth)
     const nextProfile = {
       ...profile,
@@ -180,6 +182,10 @@ export function OnboardingPage() {
     }
     try {
       saveOnboardingData(email, nextProfile)
+      if (step === 3) {
+        setIsSaving(true)
+        await saveProfile(user.id, nextProfile.fullName)
+      }
       setProfile(nextProfile)
       if (step < 3) {
         setStep((current) => current + 1)
@@ -187,11 +193,15 @@ export function OnboardingPage() {
         navigate('/dashboard', { replace: true })
       }
     } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : 'Unable to save your profile.')
+      setError(caughtError instanceof Error
+        ? caughtError.message
+        : 'We could not save your profile. Check your connection and try again.')
+    } finally {
+      setIsSaving(false)
     }
   }
 
-  function handleContinue(event: FormEvent<HTMLFormElement>) {
+  async function handleContinue(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError('')
 
@@ -239,7 +249,7 @@ export function OnboardingPage() {
       }
     }
 
-    saveAndAdvance()
+    await saveAndAdvance()
   }
 
   function setWeightUnit(weightUnit: WeightUnit) {
@@ -659,8 +669,8 @@ export function OnboardingPage() {
               Back
             </button>
           )}
-          <button className="flow-submit" type="submit">
-            {step === 3 ? 'Complete profile' : 'Continue'}
+          <button className="flow-submit" type="submit" disabled={isSaving}>
+            {isSaving ? 'Saving profile…' : step === 3 ? 'Complete profile' : 'Continue'}
             <span aria-hidden="true">→</span>
           </button>
         </div>

@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { FlowLayout } from '../components/FlowLayout'
-import { getAuthenticatedPath } from '../lib/authNavigation'
 
 export function SignupPage() {
   const navigate = useNavigate()
@@ -28,8 +27,8 @@ export function SignupPage() {
       const result = await signUpWithPassword(email, password)
       if (result.error) {
         setError(result.error.message)
-      } else if (result.session && result.user?.email) {
-        navigate(getAuthenticatedPath(result.user.email), { replace: true })
+      } else if (result.session && result.user) {
+        navigate('/dashboard', { replace: true })
       } else {
         setMessage('Check your email to confirm your account. You will be redirected to profile setup afterward.')
       }

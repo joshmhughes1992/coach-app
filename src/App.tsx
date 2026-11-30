@@ -1,7 +1,8 @@
+import { useEffect, useState, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import type { ReactNode } from 'react'
 import { AuthProvider } from './auth/AuthContext'
 import { useAuth } from './auth/useAuth'
+import { getAuthenticatedPath } from './lib/authNavigation'
 import { DashboardPage } from './pages/DashboardPage'
 import { ExerciseDetailsPage } from './pages/ExerciseDetailsPage'
 import { LandingPage } from './pages/LandingPage'
@@ -29,6 +30,80 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
   return user ? children : <Navigate to="/login" replace />
 }
 
+function ProfileRoute({
+  page,
+  children,
+}: {
+  page: 'dashboard' | 'onboarding'
+  children: ReactNode
+}) {
+  const { user, isLoading, initializationError } = useAuth()
+  const userId = user?.id
+  const [retryCount, setRetryCount] = useState(0)
+  const [profileCheck, setProfileCheck] = useState<{
+    userId: string
+    retryCount: number
+    path?: string
+    error?: string
+  } | null>(null)
+
+  useEffect(() => {
+    if (isLoading || !userId) return
+    let active = true
+
+    void getAuthenticatedPath(userId)
+      .then((path) => {
+        if (active) setProfileCheck({ userId, retryCount, path })
+      })
+      .catch((caughtError: unknown) => {
+        if (active) {
+          setProfileCheck({
+            userId,
+            retryCount,
+            error: caughtError instanceof Error
+              ? caughtError.message
+              : 'We could not check your profile. Check your internet connection and try again.',
+          })
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [isLoading, retryCount, userId])
+
+  if (isLoading) return <p role="status">Restoring your session…</p>
+  if (initializationError) {
+    return (
+      <main className="flow-page">
+        <p className="flow-error" role="alert">{initializationError}</p>
+      </main>
+    )
+  }
+  if (!user) return <Navigate to="/login" replace />
+
+  const currentCheck = profileCheck?.userId === user.id &&
+    profileCheck.retryCount === retryCount
+    ? profileCheck
+    : null
+
+  if (!currentCheck) return <p role="status">Loading profile...</p>
+  if (currentCheck.error) {
+    return (
+      <main className="flow-page">
+        <p className="flow-error" role="alert">{currentCheck.error}</p>
+        <button className="outline-action" type="button" onClick={() => setRetryCount((count) => count + 1)}>
+          Try again
+        </button>
+      </main>
+    )
+  }
+
+  const destination = currentCheck.path === '/dashboard' ? 'dashboard' : 'onboarding'
+  if (destination !== page) return <Navigate to={`/${destination}`} replace />
+  return children
+}
+
 export function AppRoutes() {
   return (
     <Routes>
@@ -39,17 +114,17 @@ export function AppRoutes() {
       <Route
         path="/onboarding"
         element={
-          <ProtectedRoute>
+          <ProfileRoute page="onboarding">
             <OnboardingPage />
-          </ProtectedRoute>
+          </ProfileRoute>
         }
       />
       <Route
         path="/dashboard"
         element={
-          <ProtectedRoute>
+          <ProfileRoute page="dashboard">
             <DashboardPage />
-          </ProtectedRoute>
+          </ProfileRoute>
         }
       />
       <Route

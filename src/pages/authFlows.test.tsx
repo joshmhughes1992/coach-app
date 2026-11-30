@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AuthError } from '@supabase/supabase-js'
 import type { ReactNode } from 'react'
@@ -10,6 +10,14 @@ import { MemberHeader } from '../components/MemberHeader'
 import { LoginPage } from './LoginPage'
 import { SignupPage } from './SignupPage'
 import { TEST_EMAIL } from '../test/fixtures/users'
+
+const profileMocks = vi.hoisted(() => ({
+  profileExists: vi.fn(),
+}))
+
+vi.mock('../lib/profileService', () => ({
+  profileExists: profileMocks.profileExists,
+}))
 
 const authenticatedUser = {
   id: 'supabase-user',
@@ -61,17 +69,15 @@ describe('Supabase authentication flows', () => {
   beforeEach(() => {
     localStorage.clear()
     sessionStorage.clear()
+    profileMocks.profileExists.mockReset().mockResolvedValue(false)
   })
 
   it('authenticates with email and password, then routes new users to onboarding', async () => {
     const user = userEvent.setup()
-    const auth = createAuthValue()
+    const auth = createAuthValue({ user: authenticatedUser, email: TEST_EMAIL })
     renderWithAuth(
       <>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/onboarding" element={<p>Onboarding is protected</p>} />
-        </Routes>
+        <AppRoutes />
         <LocationProbe />
       </>,
       auth,
@@ -83,8 +89,9 @@ describe('Supabase authentication flows', () => {
     await user.click(screen.getByRole('button', { name: 'Log in with password' }))
 
     expect(auth.signInWithPassword).toHaveBeenCalledWith(TEST_EMAIL, 'a-secure-password')
-    expect(await screen.findByText('Onboarding is protected')).toBeInTheDocument()
+    expect(await screen.findByText('Build your profile')).toBeInTheDocument()
     expect(screen.getByLabelText('Current route')).toHaveTextContent('/onboarding')
+    expect(profileMocks.profileExists).toHaveBeenCalledWith(authenticatedUser.id)
   })
 
   it('sends email magic links and starts Google OAuth from login', async () => {
@@ -137,6 +144,41 @@ describe('Supabase authentication flows', () => {
     )
 
     expect(await screen.findByText('Build your profile')).toBeInTheDocument()
+  })
+
+  it('skips onboarding when the authenticated user already has a profile row', async () => {
+    profileMocks.profileExists.mockResolvedValue(true)
+
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+      '/auth/callback',
+    )
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
+    })
+    expect(screen.queryByText('Build your profile')).not.toBeInTheDocument()
+  })
+
+  it('shows profile loading while the Supabase existence check is pending', async () => {
+    let resolveProfileCheck!: (exists: boolean) => void
+    profileMocks.profileExists.mockReturnValue(new Promise<boolean>((resolve) => {
+      resolveProfileCheck = resolve
+    }))
+
+    renderWithAuth(
+      <AppRoutes />,
+      createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+      '/dashboard',
+    )
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Loading profile...')
+    resolveProfileCheck(true)
+    await waitFor(() => expect(screen.queryByText('Loading profile...')).not.toBeInTheDocument())
   })
 
   it('blocks onboarding until a Supabase user is present', () => {

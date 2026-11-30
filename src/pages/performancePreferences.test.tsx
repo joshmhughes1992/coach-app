@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
-import { describe, expect, it, beforeEach } from 'vitest'
+import { describe, expect, it, beforeEach, vi } from 'vitest'
 import { AuthContext, type AuthContextValue } from '../auth/context'
 import { AppRoutes } from '../App'
 import { CoachingTransparencyPage } from './CoachingTransparencyPage'
@@ -21,6 +21,16 @@ import {
   TEST_EMAIL,
   youthUser,
 } from '../test/fixtures/users'
+
+const profileServiceMocks = vi.hoisted(() => ({
+  profileExists: vi.fn(),
+  saveProfile: vi.fn(),
+}))
+
+vi.mock('../lib/profileService', () => ({
+  profileExists: profileServiceMocks.profileExists,
+  saveProfile: profileServiceMocks.saveProfile,
+}))
 
 const authValue = {
   user: {
@@ -83,6 +93,8 @@ describe('performance-focused experience', () => {
   beforeEach(() => {
     localStorage.clear()
     sessionStorage.clear()
+    profileServiceMocks.profileExists.mockResolvedValue(false)
+    profileServiceMocks.saveProfile.mockResolvedValue(undefined)
   })
 
   it('offers adult onboarding choices and removes bodyweight prompts in performance-focused mode', async () => {
@@ -268,6 +280,24 @@ describe('performance-focused experience', () => {
     expect(readOnboardingData(TEST_EMAIL)).toMatchObject({ completed: false, lifts: [] })
   })
 
+  it('shows a friendly error if the profile row cannot be saved', async () => {
+    const user = userEvent.setup()
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    profileServiceMocks.saveProfile.mockRejectedValueOnce(
+      new Error('We could not save your profile. Check your internet connection and try again.'),
+    )
+    renderWithAuth(<OnboardingPage />)
+
+    await reachKeyExercises(user)
+    await user.click(screen.getByRole('button', { name: /Complete profile/ }))
+
+    expect(profileServiceMocks.saveProfile).toHaveBeenCalledWith('test-user', 'Alex Morgan')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'We could not save your profile. Check your internet connection and try again.',
+    )
+    expect(readOnboardingData(TEST_EMAIL)).toMatchObject({ completed: true })
+  })
+
   it('disables new selections at four and immediately opens a slot after removal', async () => {
     const user = userEvent.setup()
     renderWithAuth(<OnboardingPage />)
@@ -443,8 +473,9 @@ describe('performance-focused experience', () => {
 
   it.each(['/weight-goals', '/weight-history', '/weight-projections'])(
     'redirects direct bodyweight route %s to the dashboard',
-    (path) => {
+    async (path) => {
       saveOnboardingData(TEST_EMAIL, youthUser)
+      profileServiceMocks.profileExists.mockResolvedValue(true)
       renderWithAuth(
         <>
           <AppRoutes />
@@ -453,8 +484,8 @@ describe('performance-focused experience', () => {
         path,
       )
 
-      expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
-      expect(screen.getByText('Welcome, Jamie.')).toBeInTheDocument()
+      await expect(screen.findByLabelText('Current route')).resolves.toHaveTextContent('/dashboard')
+      expect(await screen.findByText('Welcome, Jamie.')).toBeInTheDocument()
     },
   )
 })
