@@ -8,72 +8,36 @@ export default function RoadmapPage() {
           LOGO
         </div>
 
-        <div className="nav-item active">
-          🏠 Roadmap
-        </div>
-
-        <div className="nav-item">
-          ✅ Tasks
-        </div>
-
-        <div className="nav-item">
-          📝 Notes
-        </div>
-
-        <div className="nav-item">
-          📚 Resources
-        </div>
-
-        <div className="nav-item">
-          ⚙ Settings
-        </div>
-
-        <div className="sidebar-footer">
-          <p>Train Better.</p>
-          <p>Build Further.</p>
-        </div>
+        <div className="nav-item active">🗺️</div>
+        <div className="nav-item">✅</div>
+        <div className="nav-item">📚</div>
+        <div className="nav-item">⚙️</div>
       </aside>
 
       <main className="content">
         <div className="page-header">
           <div>
             <h1>Development Roadmap</h1>
-            <p>A simpler, stronger way to build.</p>
+            <p>Strength Coach Founder Dashboard</p>
           </div>
 
           <div className="avatar">JS</div>
         </div>
 
-        <div className="dashboard-grid">
-          {/* TOP ROW */}
-
-          <div className="top-grid">
-            {/* CURRENT PHASE */}
-
+        <div className="content-layout">
+          <div className="main-column">
             <div className="card">
               <div className="card-header">
                 <h2>Current Phase</h2>
-
-                <span className="card-link">
-                  View all phases →
-                </span>
+                <span>V1.99 Closed Alpha</span>
               </div>
 
-              <div className="phase-row">
-                <div className="circle">V1</div>
+              <h3>Athlete App</h3>
 
-                <div>
-                  <h3>
-                    Athlete App (Closed Alpha)
-                  </h3>
-
-                  <p>
-                    Build the core athlete app and
-                    get it into the hands of trusted
-                    testers.
-                  </p>
-                </div>
-              </div>
+              <p>
+                Build the core athlete platform and
+                prepare for closed alpha testing.
+              </p>
 
               <div className="progress-background">
                 <div
@@ -82,167 +46,129 @@ export default function RoadmapPage() {
                 />
               </div>
 
-              <div className="stats-row">
-                <div>
+              <div className="metrics-row">
+                <div className="metric-box">
                   <strong>6</strong>
-                  <p>Completed</p>
+                  <span>Completed</span>
                 </div>
 
-                <div>
+                <div className="metric-box">
                   <strong>4</strong>
-                  <p>In Progress</p>
+                  <span>In Progress</span>
                 </div>
 
-                <div>
+                <div className="metric-box">
                   <strong>6</strong>
-                  <p>Not Started</p>
+                  <span>Remaining</span>
                 </div>
               </div>
             </div>
-
-            {/* ROADMAP OVERVIEW */}
-
-            <div className="card">
-              <h2>Roadmap Overview</h2>
-
-              {[
-                ['V1', 'Athlete App', 60],
-                ['V2', 'Digital Coach', 0],
-                ['V3', 'Public Launch', 0],
-                ['V4', 'Premium AI Coach', 0],
-                ['V5', 'Coach Platform', 0],
-                ['V6', 'Parent Platform', 0],
-              ].map(([phase, title, progress]) => (
-                <div
-                  className="roadmap-item"
-                  key={phase}
-                >
-                  <div className="roadmap-circle">
-                    {phase}
-                  </div>
-
-                  <div className="roadmap-content">
-                    <div className="roadmap-title">
-                      {title}
-                    </div>
-
-                    <div className="progress-background small">
-                      <div
-                        className="progress-fill"
-                        style={{
-                          width: `${progress}%`,
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  <strong>
-                    {progress}%
-                  </strong>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* BOTTOM ROW */}
-
-          <div className="middle-grid">
-            {/* CHECKLIST */}
 
             <div className="card checklist-card">
               <div className="card-header">
                 <h2>V1 Checklist</h2>
-
-                <span className="card-link">
-                  View all tasks →
-                </span>
+                <span>16 Items</span>
               </div>
 
               <ul className="checklist">
-                <li>
-                  ✅ Set up GitHub repository
-                </li>
+                <li>✅ GitHub Setup</li>
+                <li>✅ Repository Created</li>
+                <li>✅ VS Code Environment</li>
+                <li>✅ Supabase Connected</li>
+                <li>✅ Initial Database Schema</li>
+                <li>✅ Authentication</li>
 
-                <li>
-                  ✅ Configure development environment
-                </li>
+                <li>🟡 Athlete Profiles</li>
+                <li>🟡 Dashboard Structure</li>
 
-                <li>
-                  ✅ Connect to Supabase
-                </li>
-
-                <li>
-                  ✅ Design initial database schema
-                </li>
-
-                <li>
-                  ✅ Create authentication
-                </li>
-
-                <li>
-                  ✅ Set up basic project structure
-                </li>
-
-                <li>
-                  🟡 Build athlete profile system
-                </li>
-
-                <li>
-                  ⬜ Build workout logging
-                </li>
-
-                <li>
-                  ⬜ Build lift tracking
-                </li>
-
-                <li>
-                  ⬜ Create dashboard
-                </li>
-
-                <li>
-                  ⬜ Test with internal users
-                </li>
-
-                <li>
-                  ⬜ Fix bugs and prepare for alpha
-                  release
-                </li>
+                <li>⬜ Workout Logging</li>
+                <li>⬜ Lift Tracking</li>
+                <li>⬜ Analytics</li>
+                <li>⬜ Testing</li>
+                <li>⬜ Bug Fixes</li>
+                <li>⬜ Release Criteria</li>
+                <li>⬜ Alpha Release</li>
               </ul>
             </div>
+          </div>
 
-            {/* RIGHT COLUMN */}
+          <div className="right-column">
+            <div className="card">
+              <h2>Roadmap Overview</h2>
 
-            <div className="right-column">
-              <div className="card milestone-card">
-                <div className="card-header">
-                  <h2>Next Milestone</h2>
-
-                  <span className="card-link">
-                    View details →
-                  </span>
-                </div>
-
-                <h3>V1.99 Closed Alpha</h3>
-
-                <p>
-                  First working version in the hands
-                  of trusted testers.
-                </p>
-
-                <p>
-                  <strong>Date:</strong> 31 Jan 2027
-                </p>
-
-                <p>
-                  <strong>Users:</strong> Josh + 2-5
-                  testers
-                </p>
+              <div className="roadmap-item">
+                <span>V1 Athlete App</span>
+                <strong>60%</strong>
               </div>
 
-              <div className="card quote-card">
-                <p>
-                  "Progress over perfection."
-                </p>
+              <div className="roadmap-item">
+                <span>V2 Digital Coach</span>
+                <strong>0%</strong>
+              </div>
+
+              <div className="roadmap-item">
+                <span>V3 Public Launch</span>
+                <strong>0%</strong>
+              </div>
+
+              <div className="roadmap-item">
+                <span>V4 Premium AI</span>
+                <strong>0%</strong>
+              </div>
+
+              <div className="roadmap-item">
+                <span>V5 Coach Platform</span>
+                <strong>0%</strong>
+              </div>
+
+              <div className="roadmap-item">
+                <span>V6 Parent Platform</span>
+                <strong>0%</strong>
+              </div>
+            </div>
+
+            <div className="card">
+              <h2>Next Milestone</h2>
+
+              <h3>V1.99 Closed Alpha</h3>
+
+              <p>
+                Target users:
+                <br />
+                Josh + 2-5 Testers
+              </p>
+
+              <p>
+                Target date:
+                <br />
+                31 Jan 2027
+              </p>
+            </div>
+
+            <div className="card">
+              <h2>Project Metrics</h2>
+
+              <div className="metric-list">
+                <div>
+                  Progress <strong>60%</strong>
+                </div>
+
+                <div>
+                  Completed <strong>6</strong>
+                </div>
+
+                <div>
+                  Active <strong>4</strong>
+                </div>
+
+                <div>
+                  Remaining <strong>6</strong>
+                </div>
+
+                <div>
+                  Release Readiness
+                  <strong>38%</strong>
+                </div>
               </div>
             </div>
           </div>
