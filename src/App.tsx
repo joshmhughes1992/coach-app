@@ -15,6 +15,7 @@ import { GoalPlannerPage } from './pages/GoalPlannerPage'
 import { WorkoutsPage } from './pages/WorkoutsPage'
 import { AuthCallbackPage } from './pages/AuthCallbackPage'
 import  RoadmapPage  from './pages/RoadmapPage'
+import DevelopmentPathPage from "./pages/DevelopmentPathPage";
 import './App.css'
 import './flows.css'
 
