@@ -1,5 +1,7 @@
 import './RoadmapPage.css'
 import {
+    currentGroup,
+    currentMilestone,
     currentStep,
     nextStep,
     progressPercentage,
@@ -36,15 +38,10 @@ export default function RoadmapPage() {
                         <div className="card">
                             <div className="card-header">
                                 <h2>Current Phase</h2>
-                                <span>V1.99 Closed Alpha</span>
+                                <span>{currentMilestone}</span>
                             </div>
 
-                            <h3>Athlete App</h3>
-
-                            <p>
-                                Build the core athlete platform and
-                                prepare for closed alpha testing.
-                            </p>
+                            <h3>{currentGroup?.title}</h3>
 
                             <div className="progress-background">
                                 <div

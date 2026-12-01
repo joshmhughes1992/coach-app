@@ -19,3 +19,14 @@ export const remainingSteps = totalSteps - completedSteps;
 export const progressPercentage = Math.round(
   (completedSteps / totalSteps) * 100
 );
+
+export const currentGroup =
+  roadmapGroups.find(group =>
+    group.steps.some(
+      step => step.id === CURRENT_STEP
+    )
+  );
+
+  export const currentMilestone =
+  currentGroup?.milestone;
+  
