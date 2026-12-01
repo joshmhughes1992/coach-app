@@ -1,5 +1,5 @@
 import './RoadmapPage.css'
-import { roadmapGroups } from "../data/roadmapData";
+import { currentStep, nextStep, } from "../utils/roadmap";
 export default function RoadmapPage() {
     return (
         <div className="roadmap-layout">
@@ -70,13 +70,23 @@ export default function RoadmapPage() {
                                 <span>16 Items</span>
                             </div>
                             <p>
-                                Development Path has moved to its dedicated roadmap page.
+                                Current Step:
+                                <br />
+                                {currentStep.id}
+                            </p>
+                            
+                            <p>
+                                {currentStep.title}
                             </p>
 
                             <p>
-                                Full roadmap:
+                                Next Step:
                                 <br />
-                                /roadmap/development-path
+                                {nextStep?.id}
+                            </p>
+
+                            <p>
+                                {nextStep?.title}
                             </p>
 
                         </div>
