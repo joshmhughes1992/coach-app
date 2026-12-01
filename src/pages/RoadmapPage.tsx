@@ -70,6 +70,13 @@ export default function RoadmapPage() {
                                 <span>16 Items</span>
                             </div>
                             <p>{roadmapGroups[0].title}</p>
+                            
+                            <p>
+                                {roadmapGroups[0].steps[0].id}
+                                {" - "}
+                                {roadmapGroups[0].steps[0].title}
+                            </p>
+                            
                             {roadmapGroups.map(group => (
                                 <div key={group.id}>
                                     <p>{group.title}</p>
