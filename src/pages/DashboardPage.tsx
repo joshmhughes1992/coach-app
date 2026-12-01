@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { supabase } from '../lib/supabase'
 import { BodyweightTrendChart } from '../components/BodyweightTrendChart'
 import { AgeAppropriateGuidanceNotice } from '../components/AgeAppropriateGuidanceNotice'
 import { BodyweightLogTracker } from '../components/BodyweightLogTracker'
@@ -104,7 +105,37 @@ export function DashboardPage() {
   const [goalActionError, setGoalActionError] = useState('')
   const workouts = initialState.workouts
   const error = initialState.error
+  const testTrackedLiftsInsert = async () => {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
 
+  if (!user) {
+    console.error('No logged in user found')
+    return
+  }
+
+  const { data, error } = await supabase
+    .from('tracked_lifts')
+    .insert([
+      {
+        user_id: user.id,
+        exercise_name: 'TEST Squat',
+        current_value: 215,
+        target_value: 245,
+        unit: 'kg',
+        active: true,
+        goal_type: 'oneRepMax',
+      },
+    ])
+    .select()
+
+  if (error) {
+    console.error('Insert failed', error)
+  } else {
+    console.log('Insert successful', data)
+  }
+}
   if (error) {
     return (
       <main className="flow-page">
@@ -480,6 +511,11 @@ export function DashboardPage() {
         <Link className="button button--secondary" to="/goal-planner">Goal action planner</Link>
         <Link className="button button--secondary" to="/workouts">Log workout</Link>
         <Link className="button button--secondary" to="/coaching-transparency">Why coaching?</Link>
+        <button 
+        className="button button--secondary" 
+        onClick={testTrackedLiftsInsert}>
+        Test Supabase Lift Insert
+        </button>
       </div>
     </main>
   )
