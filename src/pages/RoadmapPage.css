@@ -155,7 +155,8 @@ body {
 }
 
 .checklist-card {
-    height: auto;
+    height: 660px;
+  overflow-y: auto;
 }
 
 .checklist {
