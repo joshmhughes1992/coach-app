@@ -1,5 +1,6 @@
 import './RoadmapPage.css'
-import { currentStep, nextStep, } from "../utils/roadmap";
+import { currentStep, nextStep, progressPercentage, } from "../utils/roadmap";
+
 export default function RoadmapPage() {
     return (
         <div className="roadmap-layout">
@@ -42,7 +43,7 @@ export default function RoadmapPage() {
                             <div className="progress-background">
                                 <div
                                     className="progress-fill"
-                                    style={{ width: '60%' }}
+                                    style={{ width: `${progressPercentage}%` }}
                                 />
                             </div>
 
