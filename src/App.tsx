@@ -14,6 +14,7 @@ import { CoachingTransparencyPage } from './pages/CoachingTransparencyPage'
 import { GoalPlannerPage } from './pages/GoalPlannerPage'
 import { WorkoutsPage } from './pages/WorkoutsPage'
 import { AuthCallbackPage } from './pages/AuthCallbackPage'
+import { RoadmapPage } from './pages/RoadmapPage'
 import './App.css'
 import './flows.css'
 
@@ -164,6 +165,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <GoalPlannerPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/roadmap"
+        element={
+          <ProtectedRoute>
+            <RoadmapPage />
           </ProtectedRoute>
         }
       />
