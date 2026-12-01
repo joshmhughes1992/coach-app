@@ -14,6 +14,8 @@ export const completedSteps = currentStepIndex;
 
 export const totalSteps = allSteps.length;
 
+export const remainingSteps = totalSteps - completedSteps;
+
 export const progressPercentage = Math.round(
   (completedSteps / totalSteps) * 100
 );

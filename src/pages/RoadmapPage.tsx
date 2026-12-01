@@ -1,5 +1,11 @@
 import './RoadmapPage.css'
-import { currentStep, nextStep, progressPercentage, } from "../utils/roadmap";
+import {
+    currentStep,
+    nextStep,
+    progressPercentage,
+    completedSteps,
+    remainingSteps,
+} from "../utils/roadmap";
 
 export default function RoadmapPage() {
     return (
@@ -49,17 +55,17 @@ export default function RoadmapPage() {
 
                             <div className="metrics-row">
                                 <div className="metric-box">
-                                    <strong>6</strong>
+                                    <strong>{completedSteps}</strong>
                                     <span>Completed</span>
                                 </div>
 
                                 <div className="metric-box">
-                                    <strong>4</strong>
-                                    <span>In Progress</span>
+                                    <strong>{progressPercentage}%</strong>
+                                    <span>Progress</span>
                                 </div>
 
                                 <div className="metric-box">
-                                    <strong>6</strong>
+                                    <strong>{remainingSteps}</strong>
                                     <span>Remaining</span>
                                 </div>
                             </div>
@@ -75,7 +81,7 @@ export default function RoadmapPage() {
                                 <br />
                                 {currentStep.id}
                             </p>
-                            
+
                             <p>
                                 {currentStep.title}
                             </p>
