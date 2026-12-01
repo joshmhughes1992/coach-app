@@ -69,40 +69,11 @@ export default function RoadmapPage() {
                                 <h2>Development Path</h2>
                                 <span>16 Items</span>
                             </div>
-                           
-                            {roadmapGroups.map(group => (
-                                <div key={group.id}>
-                                    <p>{group.title}</p>
-
-                                    {group.steps.map(step => (
-                                        <p key={step.id}>
-                                            {step.id} - {step.title}
-                                        </p>
-                                    ))}
-                                </div>
-                            ))}
-
-
-                            <ul className="checklist">
-                                <li>✅ GitHub Setup</li>
-                                <li>✅ Repository Created</li>
-                                <li>✅ VS Code Environment</li>
-                                <li>✅ Supabase Connected</li>
-                                <li>✅ Initial Database Schema</li>
-                                <li>✅ Authentication</li>
-
-                                <li>🟡 Athlete Profiles</li>
-                                <li>🟡 Dashboard Structure</li>
-
-                                <li>⬜ Workout Logging</li>
-                                <li>⬜ Lift Tracking</li>
-                                <li>⬜ Analytics</li>
-                                <li>⬜ Testing</li>
-                                <li>⬜ Bug Fixes</li>
-                                <li>⬜ Release Criteria</li>
-                                <li>⬜ Alpha Release</li>
-                            </ul>
+                            <p>
+                                Development Path has moved to its dedicated roadmap page.
+                            </p>
                         </div>
+                        
                     </div>
 
                     <div className="right-column">
