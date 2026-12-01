@@ -70,6 +70,15 @@ export default function RoadmapPage() {
                                 <span>16 Items</span>
                             </div>
                             <p>{roadmapGroups[0].title}</p>
+                            {roadmapGroups.map(group => (
+                                <div key={group.id}>
+                                    <p>{group.title}</p>
+
+                                    <p>{group.steps.length} steps</p>
+                                </div>
+                            ))}
+
+
                             <ul className="checklist">
                                 <li>✅ GitHub Setup</li>
                                 <li>✅ Repository Created</li>
