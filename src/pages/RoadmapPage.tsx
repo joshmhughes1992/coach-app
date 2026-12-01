@@ -72,8 +72,15 @@ export default function RoadmapPage() {
                             <p>
                                 Development Path has moved to its dedicated roadmap page.
                             </p>
+
+                            <p>
+                                Full roadmap:
+                                <br />
+                                /roadmap/development-path
+                            </p>
+
                         </div>
-                        
+
                     </div>
 
                     <div className="right-column">
