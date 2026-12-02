@@ -58,26 +58,35 @@ if (!foundCurrentGroup) {
 export const currentGroup =
   foundCurrentGroup
 
+const currentGroupStartIndex =
+  allSteps.findIndex(
+    (step) =>
+      step.id === currentGroup.steps[0].id
+  )
+
 const currentMilestoneIndex =
   allSteps.findIndex(
     (step) =>
       step.id === currentGroup.milestone
   )
 
-if (currentMilestoneIndex === -1) {
+if (
+  currentGroupStartIndex === -1 ||
+  currentMilestoneIndex === -1
+) {
   throw new Error(
-    `Current milestone "${currentGroup.milestone}" was not found.`
+    `Could not calculate progress for "${currentGroup.title}".`
   )
 }
 
 export const milestoneSteps =
   allSteps.slice(
-    0,
+    currentGroupStartIndex,
     currentMilestoneIndex + 1
   )
 
 export const completedSteps =
-  currentStepIndex
+  currentStepIndex - currentGroupStartIndex
 
 export const totalSteps =
   milestoneSteps.length
@@ -88,7 +97,6 @@ export const remainingSteps =
 export const progressPercentage =
   totalSteps > 0
     ? Math.round(
-        (completedSteps / totalSteps) * 100
-      )
+      (completedSteps / totalSteps) * 100
+    )
     : 0
-    

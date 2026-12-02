@@ -228,6 +228,18 @@ body {
   background: #94a3b8;
 }
 
+.timeline-dot.complete {
+  background: #16a34a;
+}
+
+.timeline-dot.active {
+  background: #7c3aed;
+}
+
+.timeline-dot.upcoming {
+  background: #cbd5e1;
+}
+
 .timeline-line {
   width: 2px;
   height: 40px;
@@ -243,14 +255,6 @@ body {
 .timeline-content.active {
   color: #7c3aed;
   font-weight: 600;
-}
-
-.timeline-dot.active {
-  background: #7c3aed;
-}
-
-.timeline-dot.upcoming {
-  background: #cbd5e1;
 }
 
 .step-description {

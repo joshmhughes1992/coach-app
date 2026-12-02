@@ -47,21 +47,15 @@ export default function RoadmapPage() {
         (group) => group.id === currentGroup.id
     )
 
-    const targetVersionNumber = getVersionNumber(nextReleaseTarget.id)
+    const targetVersionNumber = getVersionNumber(
+        nextReleaseTarget.id
+    )
 
-    const rollingReleaseGroups = roadmapGroups.filter((group, index) => {
-        const groupVersionNumber = getVersionNumber(group.milestone)
-
-        const isPreviousGroup = index === activeGroupIndex - 1
-        const isCurrentOrLaterGroup = index >= activeGroupIndex
-        const isBeforeOrAtTarget =
-            groupVersionNumber < targetVersionNumber
-
-        return (
-            isPreviousGroup ||
-            (isCurrentOrLaterGroup && isBeforeOrAtTarget)
-        )
-    })
+    const rollingReleaseGroups = roadmapGroups.filter(
+        (group) =>
+            getVersionNumber(group.milestone) <
+            targetVersionNumber
+    )
 
     return (
         <div className="roadmap-layout">
