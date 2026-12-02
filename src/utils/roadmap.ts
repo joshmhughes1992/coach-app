@@ -23,24 +23,28 @@ export const currentStep =
 export const nextStep =
   allSteps[currentStepIndex + 1];
 
-const ROLLING_UPCOMING_COUNT = 6;
+const TIMELINE_BLOCK_SIZE = 5
+
+const currentTimelineBlockStart =
+  Math.floor(
+    currentStepIndex / TIMELINE_BLOCK_SIZE
+  ) * TIMELINE_BLOCK_SIZE
 
 const rollingTimelineStartIndex =
   Math.max(
     0,
-    currentStepIndex - 1
-  );
+    currentTimelineBlockStart - 1
+  )
 
 const rollingTimelineEndIndex =
-  currentStepIndex +
-  ROLLING_UPCOMING_COUNT +
-  1;
+  currentTimelineBlockStart +
+  TIMELINE_BLOCK_SIZE
 
 export const rollingTimelineSteps =
   allSteps.slice(
     rollingTimelineStartIndex,
     rollingTimelineEndIndex
-  );
+  )
 
 const foundCurrentGroup =
   roadmapGroups.find((group) =>

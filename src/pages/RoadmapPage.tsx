@@ -79,213 +79,214 @@ export default function RoadmapPage() {
 
                     <div className="avatar">JS</div>
                 </div>
+<div className="content-layout">
+  <div className="card current-progress-card">
+    <div className="card-header">
+      <h2>Current Progress</h2>
+    </div>
 
-                <div className="content-layout">
-                    <div className="main-column">
-                        <div className="card">
-                            <div className="card-header">
-                                <h2>Current Milestone</h2>
-                            </div>
+    <h3>{currentGroup.title}</h3>
 
-                            <h3>{currentGroup.title}</h3>
+    <p className="phase-subtitle">
+      Through {finalGroupStep?.id}
+    </p>
 
-                            <p className="phase-subtitle">
-                                Through {finalGroupStep?.id}
-                            </p>
+    <div className="progress-background">
+      <div
+        className="progress-fill"
+        style={{ width: `${progressPercentage}%` }}
+      />
+    </div>
 
-                            <div className="progress-background">
-                                <div
-                                    className="progress-fill"
-                                    style={{ width: `${progressPercentage}%` }}
-                                />
-                            </div>
+    <div className="metrics-row">
+      <div className="metric-box">
+        <strong>{completedSteps}</strong>
+        <span>Completed</span>
+      </div>
 
-                            <div className="metrics-row">
-                                <div className="metric-box">
-                                    <strong>{completedSteps}</strong>
-                                    <span>Completed</span>
-                                </div>
+      <div className="metric-box">
+        <strong>{progressPercentage}%</strong>
+        <span>Progress</span>
+      </div>
 
-                                <div className="metric-box">
-                                    <strong>{progressPercentage}%</strong>
-                                    <span>Progress</span>
-                                </div>
+      <div className="metric-box">
+        <strong>{remainingSteps}</strong>
+        <span>Remaining</span>
+      </div>
+    </div>
+  </div>
 
-                                <div className="metric-box">
-                                    <strong>{remainingSteps}</strong>
-                                    <span>Remaining</span>
-                                </div>
-                            </div>
-                        </div>
+  <div className="dashboard-lower-grid">
+<div className="card active-work-card">
+      <h2>Active Work</h2>
 
-                        <div className="card checklist-card">
-                            <div className="card-header">
-                                <h2>Pathway Progress</h2>
-                                <span>{rollingTimelineSteps.length}-Step View</span>
-                            </div>
-                            <div className="development-path-layout">
+      <h3>
+        {currentStep.id} - {currentStep.title}
+      </h3>
 
-                                <div className="development-path-left">
+      <p className="step-description">
+        {currentStep.description}
+      </p>
 
-                                    {rollingTimelineSteps.map((step, index) => {
-                                        const stepIndex = allSteps.findIndex(
-                                            roadmapStep => roadmapStep.id === step.id
-                                        );
+      <div className="step-controls">
+        <button
+          type="button"
+          className="advance-step-button"
+          onClick={advanceCurrentStep}
+          disabled={!nextStep}
+        >
+          Complete Step & Continue
+        </button>
 
-                                        let status: StepStatus = "upcoming";
+        <button
+          type="button"
+          className="undo-step-button"
+          onClick={undoCurrentStep}
+          disabled={currentStepIndex === 0}
+        >
+          Undo Last Step
+        </button>
 
-                                        if (stepIndex < currentStepIndex) {
-                                            status = "complete";
-                                        }
+        <button
+          type="button"
+          className="reset-step-button"
+          onClick={resetCurrentStep}
+        >
+          Reset Progress
+        </button>
+      </div>
 
-                                        if (stepIndex === currentStepIndex) {
-                                            status = "active";
-                                        }
+      <div className="up-next-section">
+        <h3>Up Next</h3>
 
-                                        return (
-                                            <div
-                                                key={step.id}
-                                                className="timeline-item"
-                                            >
-                                                <div className="timeline-marker">
-                                                    <div
-                                                        className={`timeline-dot ${status}`}
-                                                    />
+        {nextStep ? (
+          <>
+            <p>
+              {nextStep.id} - {nextStep.title}
+            </p>
 
-                                                    {index !== rollingTimelineSteps.length - 1 && (
-                                                        <div className="timeline-line" />
-                                                    )}
-                                                </div>
+            <p className="step-description">
+              {nextStep.description}
+            </p>
+          </>
+        ) : (
+          <p className="step-description">
+            The roadmap is complete.
+          </p>
+        )}
+      </div>
+    </div>
 
-                                                <div
-                                                    className={`timeline-content ${status}`}
-                                                >
-                                                    {step.id} - {step.title}
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
+    <div className="card pathway-progress-card">
+      <div className="card-header">
+        <h2>Pathway Progress</h2>
+        <span>
+          {rollingTimelineSteps.length}-Step View
+        </span>
+      </div>
 
-                                </div>
+      <div className="pathway-timeline">
+        {rollingTimelineSteps.map((step, index) => {
+          const stepIndex = allSteps.findIndex(
+            (roadmapStep) =>
+              roadmapStep.id === step.id
+          )
 
-                                <div className="development-path-right">
-                                    <h3>Active Work</h3>
-                                    <p>
-                                        {currentStep.id} - {currentStep.title}
-                                    </p>
-                                    <p className="step-description">
-                                        {currentStep.description}
-                                    </p>
-                                    <div className="step-controls">
-                                        <button
-                                            type="button"
-                                            className="advance-step-button"
-                                            onClick={advanceCurrentStep}
-                                            disabled={!nextStep}
-                                        >
-                                            Complete Step & Continue
-                                        </button>
+          let status: StepStatus = "upcoming"
 
-                                        <button
-                                            type="button"
-                                            className="undo-step-button"
-                                            onClick={undoCurrentStep}
-                                            disabled={currentStepIndex === 0}
-                                        >
-                                            Undo Last Step
-                                        </button>
+          if (stepIndex < currentStepIndex) {
+            status = "complete"
+          }
 
-                                        <button
-                                            type="button"
-                                            className="reset-step-button"
-                                            onClick={resetCurrentStep}
-                                        >
-                                            Reset Progress
-                                        </button>
-                                    </div>
+          if (stepIndex === currentStepIndex) {
+            status = "active"
+          }
 
-                                    <h3>Up Next</h3>
-                                    <p>
-                                        {nextStep?.id} - {nextStep?.title}
-                                    </p>
-                                    <p className="step-description">
-                                        {nextStep?.description}
-                                    </p>
-                                </div>
+          return (
+            <div
+              key={step.id}
+              className="timeline-item"
+            >
+              <div className="timeline-marker">
+                <div
+                  className={`timeline-dot ${status}`}
+                />
 
-                            </div>
+                {index !==
+                  rollingTimelineSteps.length - 1 && (
+                  <div className="timeline-line" />
+                )}
+              </div>
 
-                        </div>
+              <div
+                className={`timeline-content ${status}`}
+              >
+                {step.id} - {step.title}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+    
+    <div className="card release-journey-card">
+      <div className="card-header">
+        <h2>Release Journey</h2>
+      </div>
 
-                    </div>
+      {rollingReleaseGroups.map((group) => {
+        const groupIndex =
+          roadmapGroups.findIndex(
+            (roadmapGroup) =>
+              roadmapGroup.id === group.id
+          )
 
-                    <div className="right-column">
-                        <div className="card">
-                            <div className="card-header">
-                                <h2>Release Journey</h2>
-                            </div>
+        const isComplete =
+          groupIndex < activeGroupIndex
 
-                            {rollingReleaseGroups.map((group) => {
-                                const groupIndex = roadmapGroups.findIndex(
-                                    (roadmapGroup) => roadmapGroup.id === group.id
-                                )
+        const isActive =
+          groupIndex === activeGroupIndex
 
-                                const isComplete = groupIndex < activeGroupIndex
-                                const isActive = groupIndex === activeGroupIndex
-                                const isNext = groupIndex === activeGroupIndex + 1
+        const isNext =
+          groupIndex === activeGroupIndex + 1
 
-                                const status = isComplete
-                                    ? "Complete"
-                                    : isActive
-                                        ? "In Progress"
-                                        : isNext
-                                            ? "Next"
-                                            : "Planned"
+        const status = isComplete
+          ? "Complete"
+          : isActive
+            ? "In Progress"
+            : isNext
+              ? "Next"
+              : "Planned"
 
-                                return (
-                                    <div
-                                        key={group.id}
-                                        className={`roadmap-item ${isActive ? "active" : ""}`}
-                                    >
-                                        <span>
-                                            {group.milestone} – {group.title}
-                                        </span>
+        return (
+          <div
+            key={group.id}
+            className={`roadmap-item ${
+              isActive ? "active" : ""
+            }`}
+          >
+            <span>
+              {group.milestone} – {group.title}
+            </span>
 
-                                        <strong>{status}</strong>
-                                    </div>
-                                )
-                            })}
+            <strong>{status}</strong>
+          </div>
+        )
+      })}
 
-                            {nextReleaseTarget && (
-                                <div className="roadmap-item target">
-                                    <span>
-                                        {nextReleaseTarget.id} – {nextReleaseTarget.title}
-                                    </span>
+      {nextReleaseTarget && (
+        <div className="roadmap-item target">
+          <span>
+            {nextReleaseTarget.id} –{" "}
+            {nextReleaseTarget.title}
+          </span>
 
-                                    <strong>Target</strong>
-                                </div>
-                            )}
-                        </div>
-                        <div className="card">
-                            <h2>Next Milestone</h2>
-
-                            <h3>V1.99 Personal Alpha</h3>
-
-                            <p>
-                                Target users:
-                                <br />
-                                Josh + 2-5 Testers
-                            </p>
-
-                            <p>
-                                Target date:
-                                <br />
-                                31 Jan 2027
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </main>
+          <strong>Target</strong>
+        </div>
+      )}
+    </div>
+  </div>
+</div>           </main>
         </div>
     )
 }

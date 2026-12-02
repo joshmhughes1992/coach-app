@@ -25,7 +25,7 @@ export interface ReleaseTarget {
 export const releaseTargets: ReleaseTarget[] = [
   {
     id: "V1.200",
-    title: "Core Athlete App Ready",
+    title: "Stable Personal Alpha",
   },
   {
     id: "V1.500",

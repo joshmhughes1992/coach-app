@@ -82,22 +82,26 @@ body {
 }
 
 .content-layout {
-    display: grid;
-    grid-template-columns: 65% 35%;
-    gap: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-.main-column {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+.dashboard-lower-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.1fr)
+    minmax(0, 1.0fr)
+    minmax(0, 1.10fr);
+  gap: 20px;
+  align-items: stretch;
 }
 
-.right-column {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    justify-content: flex-start;
+.current-progress-card,
+.pathway-progress-card,
+.active-work-card,
+.release-journey-card {
+  min-width: 0;
 }
 
 .card {
@@ -271,12 +275,14 @@ body {
 
 .step-controls {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
   gap: 10px;
-  margin: 12px 0 20px;
+  margin: 16px 0 24px;
 }
 
 .step-controls button {
+  width: 100%;
   padding: 10px 16px;
   border-radius: 10px;
   font: inherit;
