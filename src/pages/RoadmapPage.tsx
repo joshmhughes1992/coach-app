@@ -1,7 +1,6 @@
 import './RoadmapPage.css'
 import {
     currentGroup,
-    currentMilestone,
     currentStep,
     nextStep,
     progressPercentage,
@@ -10,6 +9,8 @@ import {
 } from "../utils/roadmap";
 
 export default function RoadmapPage() {
+    const finalGroupStep =
+        currentGroup?.steps[currentGroup.steps.length - 1];
     return (
         <div className="roadmap-layout">
             <aside className="sidebar">
@@ -38,10 +39,13 @@ export default function RoadmapPage() {
                         <div className="card">
                             <div className="card-header">
                                 <h2>Current Phase</h2>
-                                <span>{currentMilestone}</span>
                             </div>
 
                             <h3>{currentGroup?.title}</h3>
+
+                            <p className="phase-subtitle">
+                                Through {finalGroupStep?.id}
+                            </p>
 
                             <div className="progress-background">
                                 <div
@@ -77,9 +81,18 @@ export default function RoadmapPage() {
 
                                 <div className="development-path-left">
                                     {currentGroup?.steps.map(step => (
-                                        <p key={step.id}>
-                                            {step.id} - {step.title}
-                                        </p>
+                                        <div key={step.id} className="timeline-item">
+
+                                            <div className="timeline-marker">
+                                                <div className="timeline-dot" />
+                                                <div className="timeline-line" />
+                                            </div>
+
+                                            <div className="timeline-content">
+                                                {step.id} - {step.title}
+                                            </div>
+
+                                        </div>
                                     ))}
 
                                 </div>
