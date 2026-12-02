@@ -1,7 +1,7 @@
 export interface RoadmapStep {
   id: string;
   title: string;
-  description: string;
+  description?: string;
 }
 
 export interface RoadmapGroup {

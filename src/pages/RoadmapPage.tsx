@@ -7,13 +7,15 @@ import {
     completedSteps,
     remainingSteps,
 } from "../utils/roadmap";
+import type { StepStatus } from "../data/roadmapData";
 
 export default function RoadmapPage() {
-    if (!currentGroup) {
-        return null;
-    }
     const finalGroupStep =
         currentGroup.steps[currentGroup.steps.length - 1];
+    const currentStepIndexInGroup =
+        currentGroup.steps.findIndex(
+            step => step.id === currentStep.id
+        );
     return (
         <div className="roadmap-layout">
             <aside className="sidebar">
@@ -83,9 +85,14 @@ export default function RoadmapPage() {
                             <div className="development-path-layout">
 
                                 <div className="development-path-left">
+
                                     {currentGroup.steps.map((step, index) => {
 
-                                        let status = "upcoming";
+                                        let status: StepStatus = "upcoming";
+
+                                        if (index < currentStepIndexInGroup) {
+                                            status = "complete";
+                                        }
 
                                         if (step.id === currentStep.id) {
                                             status = "active";
@@ -127,14 +134,17 @@ export default function RoadmapPage() {
                                     <p>
                                         {currentStep.id} - {currentStep.title}
                                     </p>
-                                    <p>{currentStep.description}</p>
+                                    <p className="step-description">
+                                        {currentStep.description}
+                                    </p>
 
                                     <h3>Up Next</h3>
                                     <p>
                                         {nextStep?.id} - {nextStep?.title}
                                     </p>
-                                    <p>{nextStep?.description}</p>
-
+                                    <p className="step-description">
+                                        {nextStep?.description}
+                                    </p>
                                 </div>
 
                             </div>
