@@ -240,21 +240,9 @@ body {
   align-items: center;
 }
 
-.timeline-dot.active {
-  background: #7c3aed;
-}
-
-.timeline-dot.upcoming {
-  background: #cbd5e1;
-}
-
 .timeline-content.active {
   color: #7c3aed;
   font-weight: 600;
-}
-
-.timeline-dot.complete {
-  background: #16a34a;
 }
 
 .timeline-dot.active {
@@ -275,4 +263,56 @@ body {
 .timeline-content.complete {
   color: #15803d;
   font-weight: 500;
+}
+
+.step-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 20px;
+}
+
+.step-controls button {
+  padding: 10px 16px;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.advance-step-button {
+  border: 0;
+  background: #16a34a;
+  color: white;
+}
+
+.advance-step-button:hover {
+  background: #15803d;
+}
+
+.undo-step-button {
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: #334155;
+}
+
+.undo-step-button:hover {
+  background: #f1f5f9;
+}
+
+.reset-step-button {
+  border: 1px solid #fecaca;
+  background: white;
+  color: #b91c1c;
+}
+
+.reset-step-button:hover {
+  background: #fef2f2;
+}
+
+.step-controls button:disabled {
+  border-color: transparent;
+  background: #94a3b8;
+  color: white;
+  cursor: not-allowed;
 }

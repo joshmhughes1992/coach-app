@@ -10,7 +10,13 @@ import {
     remainingSteps,
     rollingTimelineSteps,
 } from "../utils/roadmap";
-import { roadmapGroups, releaseTargets, } from "../data/roadmapData"
+import {
+    advanceCurrentStep,
+    undoCurrentStep,
+    resetCurrentStep,
+    roadmapGroups,
+    releaseTargets,
+} from "../data/roadmapData"
 
 import type { StepStatus } from "../data/roadmapData";
 
@@ -176,6 +182,33 @@ export default function RoadmapPage() {
                                     <p className="step-description">
                                         {currentStep.description}
                                     </p>
+                                    <div className="step-controls">
+                                        <button
+                                            type="button"
+                                            className="advance-step-button"
+                                            onClick={advanceCurrentStep}
+                                            disabled={!nextStep}
+                                        >
+                                            Complete Step & Continue
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            className="undo-step-button"
+                                            onClick={undoCurrentStep}
+                                            disabled={currentStepIndex === 0}
+                                        >
+                                            Undo Last Step
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            className="reset-step-button"
+                                            onClick={resetCurrentStep}
+                                        >
+                                            Reset Progress
+                                        </button>
+                                    </div>
 
                                     <h3>Up Next</h3>
                                     <p>
@@ -255,7 +288,7 @@ export default function RoadmapPage() {
                                 <br />
                                 31 Jan 2027
                             </p>
-                        </div>                  
+                        </div>
                     </div>
                 </div>
             </main>

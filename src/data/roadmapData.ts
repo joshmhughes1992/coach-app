@@ -21,7 +21,6 @@ export interface ReleaseTarget {
   id: string
   title: string
 }
-export const CURRENT_STEP = "V1.011";
 
 export const releaseTargets: ReleaseTarget[] = [
   {
@@ -1836,3 +1835,77 @@ export const roadmapGroups: RoadmapGroup[] = [
   },
 
 ]
+
+const DEFAULT_CURRENT_STEP = "V1.011"
+const CURRENT_STEP_STORAGE_KEY = "roadmap-current-step"
+
+export const CURRENT_STEP =
+  localStorage.getItem(CURRENT_STEP_STORAGE_KEY) ??
+  DEFAULT_CURRENT_STEP
+
+export function advanceCurrentStep() {
+  const allRoadmapSteps = roadmapGroups.flatMap(
+    (group) => group.steps
+  )
+
+  const currentIndex = allRoadmapSteps.findIndex(
+    (step) => step.id === CURRENT_STEP
+  )
+
+  if (currentIndex === -1) {
+    throw new Error(
+      `Current roadmap step "${CURRENT_STEP}" was not found.`
+    )
+  }
+
+  const followingStep = allRoadmapSteps[currentIndex + 1]
+
+  if (!followingStep) {
+    return
+  }
+
+  localStorage.setItem(
+    CURRENT_STEP_STORAGE_KEY,
+    followingStep.id
+  )
+
+  window.location.reload()
+}
+export function undoCurrentStep() {
+  const allRoadmapSteps = roadmapGroups.flatMap(
+    (group) => group.steps
+  )
+
+  const currentIndex = allRoadmapSteps.findIndex(
+    (step) => step.id === CURRENT_STEP
+  )
+
+  if (currentIndex <= 0) {
+    return
+  }
+
+  const previousStep = allRoadmapSteps[currentIndex - 1]
+
+  localStorage.setItem(
+    CURRENT_STEP_STORAGE_KEY,
+    previousStep.id
+  )
+
+  window.location.reload()
+}
+
+export function resetCurrentStep() {
+  const shouldReset = window.confirm(
+    `Reset roadmap progress to ${DEFAULT_CURRENT_STEP}?`
+  )
+
+  if (!shouldReset) {
+    return
+  }
+
+  localStorage.removeItem(
+    CURRENT_STEP_STORAGE_KEY
+  )
+
+  window.location.reload()
+}
