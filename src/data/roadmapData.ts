@@ -14,7 +14,6 @@ export interface RoadmapGroup {
   title: string;
   milestone: string;
   description: string;
-  checkpoint: string;
   steps: RoadmapStep[];
 }
 
@@ -25,7 +24,6 @@ export const roadmapGroups: RoadmapGroup[] = [
     id: "foundation",
     title: "Foundation",
     milestone: "V1.010",
-    checkpoint: "V1.010",
     description:
       "Establish the project structure, development environment, application shell, data connection, and working practices required to build the Strength Coach application safely.",
     steps: [
@@ -96,7 +94,6 @@ export const roadmapGroups: RoadmapGroup[] = [
     id: "authentication",
     title: "Authentication",
     milestone: "V1.030",
-    checkpoint: "V1.030",
     description:
       "Build and verify the complete account access, session management, profile-routing, privacy, and authentication recovery foundation.",
     steps: [
@@ -227,7 +224,6 @@ export const roadmapGroups: RoadmapGroup[] = [
     id: "dashboard",
     title: "Dashboard",
     milestone: "V1.060",
-    checkpoint: "V1.060",
     description:
       "Build the athlete dashboard and provide a clear, responsive overview of training, recovery, goals, recent activity, and the next useful action.",
     steps: [
@@ -418,7 +414,6 @@ export const roadmapGroups: RoadmapGroup[] = [
     id: "training-sessions",
     title: "Training Sessions",
     milestone: "V1.100",
-    checkpoint: "V1.100",
     description:
       "Build the core workflow for creating, recording, completing, reviewing, and managing athlete training sessions.",
     steps: [
@@ -476,6 +471,450 @@ export const roadmapGroups: RoadmapGroup[] = [
         description:
           "Test the initial session creation, editing, exercise selection, set recording, history, calendar, and deletion workflows.",
       },
+      {
+        id: "V1.070",
+        title: "Session exercise ordering",
+        description: "Allow exercises within a training session to be arranged in the intended order.",
+      },
+      {
+        id: "V1.072",
+        title: "Add working sets",
+        description: "Allow the athlete to add working sets to each exercise in a session.",
+      },
+      {
+        id: "V1.074",
+        title: "Record repetitions",
+        description: "Store the number of repetitions completed for each working set.",
+      },
+      {
+        id: "V1.076",
+        title: "Record weight",
+        description: "Store the weight used for each working set.",
+      },
+      {
+        id: "V1.078",
+        title: "Edit set data",
+        description: "Allow recorded repetitions and weight values to be corrected before or after session completion.",
+      },
+      {
+        id: "V1.080",
+        title: "Delete set data",
+        description: "Allow an unwanted working set to be safely removed from a session.",
+      },
+      {
+        id: "V1.082",
+        title: "Exercise notes",
+        description: "Allow short notes to be recorded against an exercise within a training session.",
+      },
+      {
+        id: "V1.084",
+        title: "Session notes",
+        description: "Allow general feedback and observations to be recorded for the complete session.",
+      },
+      {
+        id: "V1.086",
+        title: "Session effort rating",
+        description: "Add the initial traffic-light effort rating for completed training sessions.",
+      },
+      {
+        id: "V1.088",
+        title: "Complete session flow",
+        description: "Provide a clear action for finishing a session and confirming its recorded data.",
+      },
+      {
+        id: "V1.090",
+        title: "Session summary",
+        description: "Display the exercises, sets, repetitions, weight and feedback recorded during a completed session.",
+      },
+      {
+        id: "V1.092",
+        title: "Training history",
+        description: "Display previously completed sessions in chronological order.",
+      },
+      {
+        id: "V1.094",
+        title: "Training history detail",
+        description: "Allow an athlete to open a previous session and review its complete recorded details.",
+      },
+      {
+        id: "V1.096",
+        title: "Edit completed session",
+        description: "Allow permitted corrections to be made to a previously completed training session.",
+      },
+      {
+        id: "V1.097",
+        title: "Delete completed session",
+        description: "Allow a completed session to be removed with an appropriate confirmation step.",
+      },
+      {
+        id: "V1.098",
+        title: "Training session validation",
+        description: "Prevent incomplete or invalid session data from being saved.",
+      },
+      {
+        id: "V1.099",
+        title: "Training session QA",
+        description: "Test session creation, recording, completion, history, editing and deletion workflows.",
+      },
+      {
+        id: "V1.100",
+        title: "Training Sessions checkpoint",
+        description: "Confirm the complete training-session workflow is stable enough for continued V1 development.",
+      },
+
     ],
   },
+  
+  {
+    id: "strength-tracking",
+    title: "Strength Tracking",
+    milestone: "V1.130",
+    description: "Build reliable lift tracking, performance history, personal records, targets, and strength-progress summaries using completed training-session data.",
+    steps: [
+      {
+        id: "V1.101",
+        title: "Tracked lifts table",
+        description: "Create the database structure used to store each athlete's tracked lifts.",
+      },
+      {
+        id: "V1.103",
+        title: "Tracked lifts page",
+        description: "Create the main page for viewing and managing lifts selected by the athlete.",
+      },
+      {
+        id: "V1.105",
+        title: "Add tracked lift",
+        description: "Allow an athlete to select and add a lift to their personal tracking list.",
+      },
+      {
+        id: "V1.107",
+        title: "Edit tracked lift",
+        description: "Allow the settings and details of a tracked lift to be updated.",
+      },
+      {
+        id: "V1.109",
+        title: "Archive tracked lift",
+        description: "Allow a lift to be made inactive without deleting its historical records.",
+      },
+      {
+        id: "V1.111",
+        title: "Current lift value",
+        description: "Display the athlete's latest recorded performance for each tracked lift.",
+      },
+      {
+        id: "V1.113",
+        title: "Lift history",
+        description: "Display the recorded history associated with an individual tracked lift.",
+      },
+      {
+        id: "V1.115",
+        title: "Personal-record detection",
+        description: "Identify when a completed set exceeds the athlete's previous best recorded performance.",
+      },
+      {
+        id: "V1.117",
+        title: "Personal-record confirmation",
+        description: "Record and display a confirmed personal record without requiring duplicate manual entry.",
+      },
+      {
+        id: "V1.119",
+        title: "Lift target",
+        description: "Allow an athlete to define a target value for a tracked lift.",
+      },
+      {
+        id: "V1.121",
+        title: "Lift progress calculation",
+        description: "Calculate progress from the athlete's starting or previous value towards the current target.",
+      },
+      {
+        id: "V1.123",
+        title: "Lift progress display",
+        description: "Present current values, targets and progress in a clear visual summary.",
+      },
+      {
+        id: "V1.125",
+        title: "Strength history validation",
+        description: "Ensure lift records remain correctly connected to their source training sessions.",
+      },
+      {
+        id: "V1.127",
+        title: "Strength tracking empty states",
+        description: "Provide guidance when the athlete has not yet tracked a lift or recorded performance data.",
+      },
+      {
+        id: "V1.129",
+        title: "Strength tracking QA",
+        description: "Test tracked-lift management, history, targets, progress and personal-record behaviour.",
+      },
+      {
+        id: "V1.130",
+        title: "Strength Tracking checkpoint",
+        description: "Confirm that core lift tracking works reliably from session entry through to progress review.",
+      },
+    ],
+  },
+  {
+    id: "recovery-readiness",
+    title: "Recovery & Readiness",
+    milestone: "V1.150",
+    description: "Provide simple, private, non-medical readiness check-ins covering energy, soreness, sleep quality, and recent recovery patterns.",
+    steps: [
+      {
+        id: "V1.131",
+        title: "Readiness data model",
+        description: "Create the database structure for storing simple readiness and recovery responses.",
+      },
+      {
+        id: "V1.133",
+        title: "Readiness check-in",
+        description: "Create a short athlete check-in that can be completed without interrupting training use.",
+      },
+      {
+        id: "V1.135",
+        title: "Energy rating",
+        description: "Allow the athlete to record a simple self-reported energy level.",
+      },
+      {
+        id: "V1.137",
+        title: "Soreness rating",
+        description: "Allow the athlete to record a simple general soreness level.",
+      },
+      {
+        id: "V1.139",
+        title: "Sleep rating",
+        description: "Allow the athlete to record a simple subjective assessment of sleep quality.",
+      },
+      {
+        id: "V1.141",
+        title: "Readiness summary",
+        description: "Present recent readiness responses without providing medical interpretation.",
+      },
+      {
+        id: "V1.143",
+        title: "Readiness history",
+        description: "Allow the athlete to review previous readiness check-ins over time.",
+      },
+      {
+        id: "V1.145",
+        title: "Readiness privacy controls",
+        description: "Ensure readiness information follows the athlete's privacy and account-mode rules.",
+      },
+      {
+        id: "V1.147",
+        title: "Readiness safe-language review",
+        description: "Review labels and guidance so the feature does not imply diagnosis or medical advice.",
+      },
+      {
+        id: "V1.149",
+        title: "Recovery and readiness QA",
+        description: "Test check-in creation, history, privacy and safe display behaviour.",
+      },
+      {
+        id: "V1.150",
+        title: "Recovery & Readiness checkpoint",
+        description: "Confirm that the initial readiness feature is stable, private and appropriately limited.",
+      },
+    ],
+  },
+  {
+    id: "goals-progression",
+    title: "Goals & Progression",
+    milestone: "V1.170",
+    description: "Allow athletes to create appropriate strength goals and follow progress using reliable data recorded through training sessions.",
+    steps: [
+      {
+        id: "V1.151",
+        title: "Goals data model",
+        description: "Create the database structure used to store athlete goals and their progress.",
+      },
+      {
+        id: "V1.153",
+        title: "Create strength goal",
+        description: "Allow an athlete to create a goal connected to an eligible tracked lift.",
+      },
+      {
+        id: "V1.155",
+        title: "Edit goal",
+        description: "Allow a goal's target and permitted settings to be updated.",
+      },
+      {
+        id: "V1.157",
+        title: "Archive goal",
+        description: "Allow a goal to be closed without removing its historical progress.",
+      },
+      {
+        id: "V1.159",
+        title: "Goal progress calculation",
+        description: "Calculate progress towards a goal using the athlete's recorded training data.",
+      },
+      {
+        id: "V1.161",
+        title: "Goal progress display",
+        description: "Display the current value, target value and progress towards completion.",
+      },
+      {
+        id: "V1.163",
+        title: "Goal completion",
+        description: "Recognise when a target has been achieved and preserve the completed goal.",
+      },
+      {
+        id: "V1.165",
+        title: "Goal history",
+        description: "Allow active, completed and archived goals to be reviewed.",
+      },
+      {
+        id: "V1.167",
+        title: "Youth goal restrictions",
+        description: "Apply the V1 youth-mode rules to prevent inappropriate or restricted goal types.",
+      },
+      {
+        id: "V1.169",
+        title: "Goals QA",
+        description: "Test goal creation, progress, completion, history and age-mode restrictions.",
+      },
+      {
+        id: "V1.170",
+        title: "Goals & Progression checkpoint",
+        description: "Confirm that goals are driven by reliable training data and follow account-mode rules.",
+      },
+    ],
+  },
+  {
+    id: "analytics-reporting",
+    title: "Analytics & Reporting",
+    milestone: "V1.185",
+    description: "Transform recorded training and strength data into clear, accurate, and understandable progress summaries and trends.",
+    steps: [
+      {
+        id: "V1.171",
+        title: "Analytics data queries",
+        description: "Create the queries needed to summarise training and strength data.",
+      },
+      {
+        id: "V1.173",
+        title: "Training volume summary",
+        description: "Calculate and display a simple summary of recorded training volume.",
+      },
+      {
+        id: "V1.175",
+        title: "Weekly training trend",
+        description: "Show how recorded training activity changes across recent weeks.",
+      },
+      {
+        id: "V1.177",
+        title: "Strength progress chart",
+        description: "Display the athlete's recorded progress for an individual tracked lift.",
+      },
+      {
+        id: "V1.179",
+        title: "Personal-record timeline",
+        description: "Present confirmed personal records in chronological order.",
+      },
+      {
+        id: "V1.181",
+        title: "Analytics empty states",
+        description: "Explain when more training data is needed before a useful chart or summary can be shown.",
+      },
+      {
+        id: "V1.183",
+        title: "Analytics accuracy review",
+        description: "Verify that summaries and charts match the underlying session and lift records.",
+      },
+      {
+        id: "V1.184",
+        title: "Analytics performance review",
+        description: "Check that analytics queries and charts load acceptably as training history grows.",
+      },
+      {
+        id: "V1.185",
+        title: "Analytics & Reporting checkpoint",
+        description: "Confirm that V1 analytics are accurate, understandable and useful for personal progress review.",
+      },
+    ],
+  },
+  {
+    id: "mvp-polish-launch",
+    title: "MVP Polish & Launch",
+    milestone: "V1.200",
+    description: "Test, secure, refine, and validate the complete Version 1 experience before releasing it to a small closed-alpha testing group.",
+    steps: [
+      {
+        id: "V1.186",
+        title: "End-to-end workflow testing",
+        description: "Test the complete journey from account creation through training and progress review.",
+      },
+      {
+        id: "V1.187",
+        title: "Mobile layout review",
+        description: "Review core V1 pages at the supported mobile screen sizes.",
+      },
+      {
+        id: "V1.188",
+        title: "Desktop layout review",
+        description: "Review core V1 pages at the supported desktop screen sizes.",
+      },
+      {
+        id: "V1.189",
+        title: "Accessibility review",
+        description: "Review keyboard access, labels, contrast and important interface states.",
+      },
+      {
+        id: "V1.190",
+        title: "Loading-state review",
+        description: "Confirm that important pages clearly communicate when data is loading.",
+      },
+      {
+        id: "V1.191",
+        title: "Error-state review",
+        description: "Confirm that expected errors provide safe and understandable recovery options.",
+      },
+      {
+        id: "V1.192",
+        title: "Privacy and youth-rules review",
+        description: "Verify that V1 privacy controls and youth-mode restrictions are consistently applied.",
+      },
+      {
+        id: "V1.193",
+        title: "Database security review",
+        description: "Review database access policies and confirm that users can only access permitted records.",
+      },
+      {
+        id: "V1.194",
+        title: "Performance review",
+        description: "Identify and correct significant V1 page-loading or interaction delays.",
+      },
+      {
+        id: "V1.195",
+        title: "Bug-fix round",
+        description: "Resolve release-blocking issues found during the complete V1 test pass.",
+      },
+      {
+        id: "V1.196",
+        title: "Personal-use release",
+        description: "Deploy the V1 candidate for regular personal use before inviting additional testers.",
+      },
+      {
+        id: "V1.197",
+        title: "Personal-use validation",
+        description: "Use the app in normal training and record any issues that were not visible during development testing.",
+      },
+      {
+        id: "V1.198",
+        title: "Closed-alpha preparation",
+        description: "Prepare the app, tester access and essential feedback process for a small trusted group.",
+      },
+      {
+        id: "V1.199",
+        title: "V1 Closed Alpha checkpoint",
+        description: "Confirm the app is ready for controlled use by the founder and a small group of trusted testers.",
+      },
+      {
+        id: "V1.200",
+        title: "Version 1 Closed Alpha release",
+        description:
+          "Confirm Version 1 is approved and released for controlled use by the founder and a small group of trusted testers.",
+      },
+    ],
+  },
+
 ];

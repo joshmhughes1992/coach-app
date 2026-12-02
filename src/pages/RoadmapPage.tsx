@@ -44,7 +44,7 @@ export default function RoadmapPage() {
                     <div className="main-column">
                         <div className="card">
                             <div className="card-header">
-                                <h2>Current Phase</h2>
+                                <h2>Current Milestone</h2>
                             </div>
 
                             <h3>{currentGroup.title}</h3>
@@ -158,35 +158,35 @@ export default function RoadmapPage() {
 
                     <div className="right-column">
                         <div className="card">
-  <div className="card-header">
-    <h2>Version1 Release Journey</h2>
-    <span>Closed Alpha</span>
-  </div>
+                            <div className="card-header">
+                                <h2>Version 1 Release Journey</h2>
+                                <span>Closed Alpha</span>
+                            </div>
 
-  {roadmapGroups.map((group) => {
-    const isComplete = group.id === "foundation"
-    const isActive = group.id === "authentication"
+                            {roadmapGroups.map((group) => {
+                                const isComplete = group.id === "foundation"
+                                const isActive = group.id === "authentication"
 
-    const status = isComplete
-      ? "Complete"
-      : isActive
-        ? "In Progress"
-        : "Upcoming"
+                                const status = isComplete
+                                    ? "Complete"
+                                    : isActive
+                                        ? "In Progress"
+                                        : "Upcoming"
 
-    return (
-      <div
-        key={group.id}
-        className={`roadmap-item ${isActive ? "active" : ""}`}
-      >
-        <span>
-          {group.checkpoint} · {group.title}
-        </span>
+                                return (
+                                    <div
+                                        key={group.id}
+                                        className={`roadmap-item ${isActive ? "active" : ""}`}
+                                    >
+                                        <span>
+                                            {group.milestone} – {group.title}
+                                        </span>
 
-        <strong>{status}</strong>
-      </div>
-    )
-  })}
-</div>
+                                        <strong>{status}</strong>
+                                    </div>
+                                )
+                            })}
+                        </div>
                         <div className="card">
                             <h2>Next Milestone</h2>
 
