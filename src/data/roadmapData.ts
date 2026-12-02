@@ -14,6 +14,7 @@ export interface RoadmapGroup {
   title: string;
   milestone: string;
   description: string;
+  checkpoint: string;
   steps: RoadmapStep[];
 }
 
@@ -24,6 +25,7 @@ export const roadmapGroups: RoadmapGroup[] = [
     id: "foundation",
     title: "Foundation",
     milestone: "V1.010",
+    checkpoint: "V1.010",
     description:
       "Establish the project structure, development environment, application shell, data connection, and working practices required to build the Strength Coach application safely.",
     steps: [
@@ -94,6 +96,7 @@ export const roadmapGroups: RoadmapGroup[] = [
     id: "authentication",
     title: "Authentication",
     milestone: "V1.030",
+    checkpoint: "V1.030",
     description:
       "Build and verify the complete account access, session management, profile-routing, privacy, and authentication recovery foundation.",
     steps: [
@@ -224,6 +227,7 @@ export const roadmapGroups: RoadmapGroup[] = [
     id: "dashboard",
     title: "Dashboard",
     milestone: "V1.060",
+    checkpoint: "V1.060",
     description:
       "Build the athlete dashboard and provide a clear, responsive overview of training, recovery, goals, recent activity, and the next useful action.",
     steps: [
@@ -414,6 +418,7 @@ export const roadmapGroups: RoadmapGroup[] = [
     id: "training-sessions",
     title: "Training Sessions",
     milestone: "V1.100",
+    checkpoint: "V1.100",
     description:
       "Build the core workflow for creating, recording, completing, reviewing, and managing athlete training sessions.",
     steps: [

@@ -10,6 +10,8 @@ import {
     remainingSteps,
     rollingTimelineSteps,
 } from "../utils/roadmap";
+import { roadmapGroups } from "../data/roadmapData"
+
 import type { StepStatus } from "../data/roadmapData";
 
 export default function RoadmapPage() {
@@ -156,39 +158,35 @@ export default function RoadmapPage() {
 
                     <div className="right-column">
                         <div className="card">
-                            <h2>Roadmap Overview</h2>
+  <div className="card-header">
+    <h2>Version1 Release Journey</h2>
+    <span>Closed Alpha</span>
+  </div>
 
-                            <div className="roadmap-item">
-                                <span>V1 Athlete App</span>
-                                <strong>60%</strong>
-                            </div>
+  {roadmapGroups.map((group) => {
+    const isComplete = group.id === "foundation"
+    const isActive = group.id === "authentication"
 
-                            <div className="roadmap-item">
-                                <span>V2 Digital Coach</span>
-                                <strong>0%</strong>
-                            </div>
+    const status = isComplete
+      ? "Complete"
+      : isActive
+        ? "In Progress"
+        : "Upcoming"
 
-                            <div className="roadmap-item">
-                                <span>V3 Public Launch</span>
-                                <strong>0%</strong>
-                            </div>
+    return (
+      <div
+        key={group.id}
+        className={`roadmap-item ${isActive ? "active" : ""}`}
+      >
+        <span>
+          {group.checkpoint} · {group.title}
+        </span>
 
-                            <div className="roadmap-item">
-                                <span>V4 Premium AI</span>
-                                <strong>0%</strong>
-                            </div>
-
-                            <div className="roadmap-item">
-                                <span>V5 Coach Platform</span>
-                                <strong>0%</strong>
-                            </div>
-
-                            <div className="roadmap-item">
-                                <span>V6 Parent Platform</span>
-                                <strong>0%</strong>
-                            </div>
-                        </div>
-
+        <strong>{status}</strong>
+      </div>
+    )
+  })}
+</div>
                         <div className="card">
                             <h2>Next Milestone</h2>
 
