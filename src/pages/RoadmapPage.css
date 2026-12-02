@@ -187,7 +187,7 @@ body {
 
 .development-path-layout {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 1.15fr 1fr;
   gap: 24px;
 }
 
@@ -253,7 +253,7 @@ body {
   font-weight: 600;
 }
 
-.timeline-dot.completed {
+.timeline-dot.complete {
   background: #16a34a;
 }
 

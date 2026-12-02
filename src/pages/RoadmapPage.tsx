@@ -79,29 +79,11 @@ export default function RoadmapPage() {
                         <div className="card checklist-card">
                             <div className="card-header">
                                 <h2>Pathway Progress</h2>
-                                <span>{currentGroup.steps.length} Steps</span>
+                                <span>{rollingTimelineSteps.length}-Step View</span>
                             </div>
                             <div className="development-path-layout">
 
                                 <div className="development-path-left">
-
-                                    <div className="timeline-item milestone-item">
-
-                                        <div className="timeline-marker">
-
-                                            <div className="timeline-dot complete" />
-
-                                            <div className="timeline-line" />
-
-                                        </div>
-
-                                        <div className="timeline-content milestone-content">
-
-                                            {currentGroup.milestone} - {currentGroup.title}
-
-                                        </div>
-
-                                    </div>
 
                                     {rollingTimelineSteps.map((step, index) => {
                                         const stepIndex = allSteps.findIndex(
