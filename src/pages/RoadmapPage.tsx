@@ -158,11 +158,7 @@ export default function RoadmapPage() {
                                                 </div>
 
                                                 <div
-                                                    className={
-                                                        status === "active"
-                                                            ? "timeline-content active"
-                                                            : "timeline-content"
-                                                    }
+                                                    className={`timeline-content ${status}`}
                                                 >
                                                     {step.id} - {step.title}
                                                 </div>
@@ -259,34 +255,7 @@ export default function RoadmapPage() {
                                 <br />
                                 31 Jan 2027
                             </p>
-                        </div>
-
-                        <div className="card">
-                            <h2>Project Metrics</h2>
-
-                            <div className="metric-list">
-                                <div>
-                                    Progress <strong>60%</strong>
-                                </div>
-
-                                <div>
-                                    Completed <strong>6</strong>
-                                </div>
-
-                                <div>
-                                    Active <strong>4</strong>
-                                </div>
-
-                                <div>
-                                    Remaining <strong>6</strong>
-                                </div>
-
-                                <div>
-                                    Release Readiness
-                                    <strong>38%</strong>
-                                </div>
-                            </div>
-                        </div>
+                        </div>                  
                     </div>
                 </div>
             </main>

@@ -42,32 +42,53 @@ export const rollingTimelineSteps =
     rollingTimelineEndIndex
   );
 
-export const completedSteps =
-  currentStepIndex;
-
-export const totalSteps =
-  allSteps.length;
-
-export const remainingSteps =
-  totalSteps - completedSteps;
-
-export const progressPercentage =
-  Math.round(
-    (completedSteps / totalSteps) * 100
-  );
-
 const foundCurrentGroup =
-  roadmapGroups.find(group =>
+  roadmapGroups.find((group) =>
     group.steps.some(
-      step => step.id === CURRENT_STEP
+      (step) => step.id === CURRENT_STEP
     )
-  );
+  )
 
 if (!foundCurrentGroup) {
   throw new Error(
     `No roadmap group contains "${CURRENT_STEP}".`
-  );
+  )
 }
 
 export const currentGroup =
-  foundCurrentGroup;
+  foundCurrentGroup
+
+const currentMilestoneIndex =
+  allSteps.findIndex(
+    (step) =>
+      step.id === currentGroup.milestone
+  )
+
+if (currentMilestoneIndex === -1) {
+  throw new Error(
+    `Current milestone "${currentGroup.milestone}" was not found.`
+  )
+}
+
+export const milestoneSteps =
+  allSteps.slice(
+    0,
+    currentMilestoneIndex + 1
+  )
+
+export const completedSteps =
+  currentStepIndex
+
+export const totalSteps =
+  milestoneSteps.length
+
+export const remainingSteps =
+  totalSteps - completedSteps
+
+export const progressPercentage =
+  totalSteps > 0
+    ? Math.round(
+        (completedSteps / totalSteps) * 100
+      )
+    : 0
+    
