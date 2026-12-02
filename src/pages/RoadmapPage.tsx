@@ -127,12 +127,13 @@ export default function RoadmapPage() {
                                     <p>
                                         {currentStep.id} - {currentStep.title}
                                     </p>
+                                    <p>{currentStep.description}</p>
 
                                     <h3>Up Next</h3>
-
                                     <p>
                                         {nextStep?.id} - {nextStep?.title}
                                     </p>
+                                    <p>{nextStep?.description}</p>
 
                                 </div>
 
