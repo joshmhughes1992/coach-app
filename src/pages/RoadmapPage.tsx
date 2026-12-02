@@ -9,8 +9,11 @@ import {
 } from "../utils/roadmap";
 
 export default function RoadmapPage() {
+    if (!currentGroup) {
+        return null;
+    }
     const finalGroupStep =
-        currentGroup?.steps[currentGroup.steps.length - 1];
+        currentGroup.steps[currentGroup.steps.length - 1];
     return (
         <div className="roadmap-layout">
             <aside className="sidebar">
@@ -41,7 +44,7 @@ export default function RoadmapPage() {
                                 <h2>Current Phase</h2>
                             </div>
 
-                            <h3>{currentGroup?.title}</h3>
+                            <h3>{currentGroup.title}</h3>
 
                             <p className="phase-subtitle">
                                 Through {finalGroupStep?.id}
@@ -75,17 +78,23 @@ export default function RoadmapPage() {
                         <div className="card checklist-card">
                             <div className="card-header">
                                 <h2>Pathway Progress</h2>
-                                <span>{currentGroup?.steps.length} Steps</span>
+                                <span>{currentGroup.steps.length} Steps</span>
                             </div>
                             <div className="development-path-layout">
 
                                 <div className="development-path-left">
-                                    {currentGroup?.steps.map(step => (
+                                    {currentGroup.steps.map((step, index) => (
+
                                         <div key={step.id} className="timeline-item">
 
                                             <div className="timeline-marker">
+
                                                 <div className="timeline-dot" />
-                                                <div className="timeline-line" />
+
+                                                {index !== currentGroup.steps.length - 1 && (
+                                                    <div className="timeline-line" />
+                                                )}
+
                                             </div>
 
                                             <div className="timeline-content">
@@ -93,6 +102,7 @@ export default function RoadmapPage() {
                                             </div>
 
                                         </div>
+
                                     ))}
 
                                 </div>

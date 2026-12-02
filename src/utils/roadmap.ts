@@ -25,8 +25,4 @@ export const currentGroup =
     group.steps.some(
       step => step.id === CURRENT_STEP
     )
-  );
-
-  export const currentMilestone =
-  currentGroup?.milestone;
-  
+  )!;
