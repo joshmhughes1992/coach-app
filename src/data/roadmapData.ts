@@ -833,8 +833,8 @@ export const roadmapGroups: RoadmapGroup[] = [
     ],
   },
   {
-    id: "mvp-polish-launch",
-    title: "MVP Polish & Launch",
+    id: "final-checks-launch",
+    title: "Final Checks & Launch",
     milestone: "V1.200",
     description: "Test, secure, refine, and validate the complete Version 1 experience before releasing it to a small closed-alpha testing group.",
     steps: [
