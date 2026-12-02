@@ -10,13 +10,53 @@ import {
     remainingSteps,
     rollingTimelineSteps,
 } from "../utils/roadmap";
-import { roadmapGroups } from "../data/roadmapData"
+import { roadmapGroups, releaseTargets, } from "../data/roadmapData"
 
 import type { StepStatus } from "../data/roadmapData";
 
 export default function RoadmapPage() {
     const finalGroupStep =
         currentGroup.steps[currentGroup.steps.length - 1];
+    const getVersionNumber = (version: string) => {
+        const match = version.match(/^V(\d+)\.(\d+)$/)
+
+        if (!match) {
+            return 0
+        }
+
+        const majorVersion = Number(match[1])
+        const minorVersion = Number(match[2])
+
+        return majorVersion * 1000 + minorVersion
+    }
+    const currentVersionNumber = getVersionNumber(currentStep.id)
+
+    const nextReleaseTarget =
+        releaseTargets.find(
+            (target) =>
+                getVersionNumber(target.id) >= currentVersionNumber
+        ) ?? releaseTargets[releaseTargets.length - 1]
+
+    const activeGroupIndex = roadmapGroups.findIndex(
+        (group) => group.id === currentGroup.id
+    )
+
+    const targetVersionNumber = getVersionNumber(nextReleaseTarget.id)
+
+    const rollingReleaseGroups = roadmapGroups.filter((group, index) => {
+        const groupVersionNumber = getVersionNumber(group.milestone)
+
+        const isPreviousGroup = index === activeGroupIndex - 1
+        const isCurrentOrLaterGroup = index >= activeGroupIndex
+        const isBeforeOrAtTarget =
+            groupVersionNumber < targetVersionNumber
+
+        return (
+            isPreviousGroup ||
+            (isCurrentOrLaterGroup && isBeforeOrAtTarget)
+        )
+    })
+
     return (
         <div className="roadmap-layout">
             <aside className="sidebar">
@@ -159,19 +199,25 @@ export default function RoadmapPage() {
                     <div className="right-column">
                         <div className="card">
                             <div className="card-header">
-                                <h2>Version 1 Release Journey</h2>
-                                <span>Closed Alpha</span>
+                                <h2>Release Journey</h2>
                             </div>
 
-                            {roadmapGroups.map((group) => {
-                                const isComplete = group.id === "foundation"
-                                const isActive = group.id === "authentication"
+                            {rollingReleaseGroups.map((group) => {
+                                const groupIndex = roadmapGroups.findIndex(
+                                    (roadmapGroup) => roadmapGroup.id === group.id
+                                )
+
+                                const isComplete = groupIndex < activeGroupIndex
+                                const isActive = groupIndex === activeGroupIndex
+                                const isNext = groupIndex === activeGroupIndex + 1
 
                                 const status = isComplete
                                     ? "Complete"
                                     : isActive
                                         ? "In Progress"
-                                        : "Upcoming"
+                                        : isNext
+                                            ? "Next"
+                                            : "Planned"
 
                                 return (
                                     <div
@@ -186,11 +232,21 @@ export default function RoadmapPage() {
                                     </div>
                                 )
                             })}
+
+                            {nextReleaseTarget && (
+                                <div className="roadmap-item target">
+                                    <span>
+                                        {nextReleaseTarget.id} – {nextReleaseTarget.title}
+                                    </span>
+
+                                    <strong>Target</strong>
+                                </div>
+                            )}
                         </div>
                         <div className="card">
                             <h2>Next Milestone</h2>
 
-                            <h3>V1.99 Closed Alpha</h3>
+                            <h3>V1.99 Personal Alpha</h3>
 
                             <p>
                                 Target users:

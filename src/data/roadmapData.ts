@@ -17,7 +17,30 @@ export interface RoadmapGroup {
   steps: RoadmapStep[];
 }
 
+export interface ReleaseTarget {
+  id: string
+  title: string
+}
 export const CURRENT_STEP = "V1.011";
+
+export const releaseTargets: ReleaseTarget[] = [
+  {
+    id: "V1.200",
+    title: "Core Athlete App Ready",
+  },
+  {
+    id: "V1.500",
+    title: "Trusted Closed Alpha",
+  },
+  {
+    id: "V1.800",
+    title: "Expanded Alpha",
+  },
+  {
+    id: "V2.000",
+    title: "V2 Development Boundary",
+  },
+]
 
 export const roadmapGroups: RoadmapGroup[] = [
   {
@@ -564,7 +587,7 @@ export const roadmapGroups: RoadmapGroup[] = [
 
     ],
   },
-  
+
   {
     id: "strength-tracking",
     title: "Strength Tracking",
@@ -832,9 +855,10 @@ export const roadmapGroups: RoadmapGroup[] = [
       },
     ],
   },
+
   {
-    id: "final-checks-launch",
-    title: "Final Checks & Launch",
+    id: "stable-personal-launch",
+    title: "Stable Personal Alpha",
     milestone: "V1.200",
     description: "Test, secure, refine, and validate the complete Version 1 experience before releasing it to a small closed-alpha testing group.",
     steps: [
@@ -911,10 +935,904 @@ export const roadmapGroups: RoadmapGroup[] = [
       {
         id: "V1.200",
         title: "Version 1 Closed Alpha release",
-        description:
-          "Confirm Version 1 is approved and released for controlled use by the founder and a small group of trusted testers.",
+        description: "Confirm Version 1 is approved and released for controlled use by the founder and a small group of trusted testers.",
       },
     ],
   },
 
-];
+  {
+    id: "data-reliability",
+    title: "Data Reliability",
+    milestone: "V1.240",
+    description: "Strengthen saving, recovery, history integrity, account-data handling, backup planning, and protection against data loss or duplication during genuine personal use.",
+    steps: [
+      {
+        id: "V1.201",
+        title: "Personal-use logging period",
+        description:
+          "Begin recording issues discovered through real usage.",
+      },
+      {
+        id: "V1.205",
+        title: "Duplicate-record prevention",
+        description:
+          "Prevent repeated submissions from creating duplicates.",
+      },
+      {
+        id: "V1.210",
+        title: "Save-confirmation consistency",
+        description:
+          "Make it clear when changes have been stored.",
+      },
+      {
+        id: "V1.215",
+        title: "Interrupted-action recovery",
+        description:
+          "Improve behaviour after refreshes, dropped connections and accidental navigation.",
+      },
+      {
+        id: "V1.220",
+        title: "Historical-data integrity review",
+        description:
+          "Confirm later changes do not rewrite completed records unexpectedly.",
+      },
+      {
+        id: "V1.225",
+        title: "Account data export foundation",
+        description:
+          "Establish a supported method for retrieving personal records.",
+      },
+      {
+        id: "V1.230",
+        title: "Account data deletion foundation",
+        description:
+          "Establish a controlled deletion process.",
+      },
+      {
+        id: "V1.235",
+        title: "Backup and restoration review",
+        description:
+          "Review how important data could be recovered.",
+      },
+      {
+        id: "V1.239",
+        title: "Data-reliability testing",
+        description:
+          "Test common and unusual data changes.",
+      },
+      {
+        id: "V1.240",
+        title: "Data Reliability checkpoint",
+        description:
+          "Confirm that real usage has not revealed unresolved critical data-loss, duplication or history-corruption problems. Save states must be understandable, with an agreed approach to account-data export and deletion.",
+      },
+    ],
+  },
+
+  {
+    id: "everyday-usability-insights",
+    title: "Everyday Usability & Insights",
+    milestone: "V1.300",
+    description:
+      "Improve the repeated-use experience across mobile and desktop, reduce friction during training, introduce private journal functionality, and provide useful basic training insights.",
+    steps: [
+      {
+        id: "V1.241",
+        title: "Repeated-action review",
+        description:
+          "Identify friction in actions performed every training day.",
+      },
+      {
+        id: "V1.245",
+        title: "Session-entry efficiency",
+        description:
+          "Reduce unnecessary interactions during an active workout.",
+      },
+      {
+        id: "V1.250",
+        title: "Navigation refinement",
+        description:
+          "Improve movement between high-frequency areas.",
+      },
+      {
+        id: "V1.255",
+        title: "Mobile-use refinement",
+        description:
+          "Improve controls used during training on a phone.",
+      },
+      {
+        id: "V1.260",
+        title: "Desktop-use refinement",
+        description:
+          "Improve analysis and planning on larger displays.",
+      },
+      {
+        id: "V1.265",
+        title: "Personal journal foundation",
+        description:
+          "Allow private training reflections beyond session notes.",
+      },
+      {
+        id: "V1.270",
+        title: "Journal and session linking",
+        description:
+          "Connect reflections to dates or sessions.",
+      },
+      {
+        id: "V1.275",
+        title: "Basic analytics overview",
+        description:
+          "Summarise useful activity without overwhelming the athlete.",
+      },
+      {
+        id: "V1.280",
+        title: "Exercise-frequency insight",
+        description:
+          "Show how often supported exercises have been performed.",
+      },
+      {
+        id: "V1.285",
+        title: "Training-volume overview",
+        description:
+          "Summarise volume with clear limitations.",
+      },
+      {
+        id: "V1.290",
+        title: "Consistency overview",
+        description:
+          "Show training frequency over an appropriate period.",
+      },
+      {
+        id: "V1.295",
+        title: "Insight wording review",
+        description:
+          "Avoid medical or guaranteed conclusions.",
+      },
+      {
+        id: "V1.299",
+        title: "Everyday usability testing",
+        description:
+          "Test the improved repeated-use workflow.",
+      },
+      {
+        id: "V1.300",
+        title: "Everyday Usability checkpoint",
+        description:
+          "Confirm that the app supports regular training without persistent friction. Mobile recording, desktop review, navigation, journal use and basic analytics must work together coherently.",
+      },
+    ],
+  },
+
+  {
+    id: "privacy-security-accessibility",
+    title: "Privacy, Security & Accessibility",
+    milestone: "V1.360",
+    description: "Review account access controls, sensitive-data handling, privacy language, keyboard support, screen-reader structure, colour, contrast, motion, focus, and accessibility regression risks.",
+    steps: [
+      {
+        id: "V1.301",
+        title: "Database access-policy review",
+        description:
+          "Verify account-level access controls across stored data.",
+      },
+      {
+        id: "V1.310",
+        title: "Authentication abuse review",
+        description:
+          "Review common misuse and repeated-attempt scenarios.",
+      },
+      {
+        id: "V1.320",
+        title: "Sensitive-field review",
+        description:
+          "Minimise collection and exposure of sensitive information.",
+      },
+      {
+        id: "V1.330",
+        title: "Privacy-language review",
+        description:
+          "Explain what is collected and why.",
+      },
+      {
+        id: "V1.340",
+        title: "Keyboard-access review",
+        description:
+          "Test core workflows without pointer input.",
+      },
+      {
+        id: "V1.345",
+        title: "Screen-reader structure review",
+        description:
+          "Improve landmarks, labels and reading order.",
+      },
+      {
+        id: "V1.350",
+        title: "Colour and contrast review",
+        description:
+          "Ensure state does not rely solely on colour.",
+      },
+      {
+        id: "V1.355",
+        title: "Reduced-motion and focus review",
+        description:
+          "Check motion preferences and visible focus.",
+      },
+      {
+        id: "V1.359",
+        title: "Accessibility regression testing",
+        description:
+          "Recheck core workflows after changes.",
+      },
+      {
+        id: "V1.360",
+        title: "Privacy, Security and Accessibility checkpoint",
+        description:
+          "Confirm that core data is protected by reviewed access policies, sensitive information is limited, privacy wording is understandable, and essential workflows meet the agreed accessibility baseline.",
+      },
+    ],
+  },
+
+  {
+    id: "stable-personal-alpha",
+    title: "Stable Personal Alpha",
+    milestone: "V1.400",
+    description:
+      "Validate the app through sustained personal use across repeated training cycles, growing data history, recurring workflows, critical fixes, and a final internal stability assessment.",
+    steps: [
+      {
+        id: "V1.361",
+        title: "Sustained-use test period",
+        description:
+          "Use the app consistently across repeated training cycles.",
+      },
+      {
+        id: "V1.370",
+        title: "Long-history performance review",
+        description:
+          "Check behaviour as session and set history grows.",
+      },
+      {
+        id: "V1.375",
+        title: "Personal workflow gap review",
+        description:
+          "Record recurring needs not covered by the current product.",
+      },
+      {
+        id: "V1.380",
+        title: "Critical personal-use fixes",
+        description:
+          "Resolve problems that repeatedly interrupt real usage.",
+      },
+      {
+        id: "V1.385",
+        title: "Non-essential scope review",
+        description:
+          "Defer features that do not support the V1 objective.",
+      },
+      {
+        id: "V1.390",
+        title: "Stable Personal Alpha assessment",
+        description:
+          "Compare the app against stability criteria.",
+      },
+      {
+        id: "V1.399",
+        title: "Stable Personal Alpha acceptance",
+        description:
+          "Complete the final internal review.",
+      },
+      {
+        id: "V1.400",
+        title: "Stable Personal Alpha milestone",
+        description:
+          "Confirm that the founder has used the app over a sustained period with meaningful accumulated data. Core workflows must remain dependable, with no known critical issue routinely preventing training, corrupting records or exposing another account's information.",
+      },
+    ],
+  },
+
+  {
+    id: "trusted-closed-alpha",
+    title: "Trusted Closed Alpha",
+    milestone: "V1.500",
+    description:
+      "Prepare the application, onboarding, account isolation, tester consent, feedback, support, recovery, monitoring, rollback, deployment, and invitation processes for a small trusted adult testing group.",
+    steps: [
+      {
+        id: "V1.401",
+        title: "Tester account-isolation test",
+        description:
+          "Verify each tester sees only authorised information.",
+      },
+      {
+        id: "V1.410",
+        title: "First-time onboarding review",
+        description:
+          "Test whether a new user can begin without verbal instruction.",
+      },
+      {
+        id: "V1.420",
+        title: "Closed Alpha disclosure",
+        description:
+          "Explain that the product is unfinished and being tested.",
+      },
+      {
+        id: "V1.425",
+        title: "Tester consent and privacy acknowledgement",
+        description:
+          "Present testing and data-use information.",
+      },
+      {
+        id: "V1.430",
+        title: "Feedback submission flow",
+        description:
+          "Allow testers to report problems and suggestions.",
+      },
+      {
+        id: "V1.435",
+        title: "Bug-report context capture",
+        description:
+          "Collect enough non-sensitive information to reproduce issues.",
+      },
+      {
+        id: "V1.440",
+        title: "Tester support process",
+        description:
+          "Establish how testers obtain help.",
+      },
+      {
+        id: "V1.445",
+        title: "Account recovery verification",
+        description:
+          "Confirm testers can recover access.",
+      },
+      {
+        id: "V1.450",
+        title: "Tester data deletion process",
+        description:
+          "Verify appropriate deletion.",
+      },
+      {
+        id: "V1.455",
+        title: "Production-like environment review",
+        description:
+          "Separate real testing from unsafe local assumptions.",
+      },
+      {
+        id: "V1.460",
+        title: "Release configuration review",
+        description:
+          "Check environment variables, redirects and deployment settings.",
+      },
+      {
+        id: "V1.465",
+        title: "Monitoring foundation",
+        description:
+          "Add proportionate visibility of failures.",
+      },
+      {
+        id: "V1.470",
+        title: "Closed Alpha rollback plan",
+        description:
+          "Define the response to serious release problems.",
+      },
+      {
+        id: "V1.475",
+        title: "Tester seed-data removal",
+        description:
+          "Remove fake or founder-specific data.",
+      },
+      {
+        id: "V1.480",
+        title: "Multi-user load check",
+        description:
+          "Check expected small-scale concurrent use.",
+      },
+      {
+        id: "V1.485",
+        title: "Closed Alpha critical-path testing",
+        description:
+          "Test signup through repeated use.",
+      },
+      {
+        id: "V1.490",
+        title: "Tester invitation process",
+        description:
+          "Define how trusted testers are added.",
+      },
+      {
+        id: "V1.495",
+        title: "Closed Alpha readiness review",
+        description:
+          "Check all entry criteria.",
+      },
+      {
+        id: "V1.499",
+        title: "Closed Alpha release approval",
+        description:
+          "Approve the limited tester release.",
+      },
+      {
+        id: "V1.500",
+        title: "Trusted Closed Alpha milestone",
+        description:
+          "Confirm that the app is ready for controlled use by the founder and two to five trusted adult testers. Accounts must be isolated, onboarding must work, support and feedback routes must exist, and testers must understand that the app is unfinished.",
+      },
+    ],
+  },
+
+  {
+    id: "stable-closed-alpha",
+    title: "Stable Closed Alpha",
+    milestone: "V1.600",
+    description:
+      "Validate the app through genuine use by the trusted Closed Alpha group, review onboarding and workflows, resolve critical issues, and confirm stable use beyond the founder.",
+    steps: [
+      {
+        id: "V1.501",
+        title: "Closed Alpha launch",
+        description:
+          "Enable access for the approved tester group.",
+      },
+      {
+        id: "V1.510",
+        title: "Onboarding feedback review",
+        description:
+          "Identify confusion during first use.",
+      },
+      {
+        id: "V1.520",
+        title: "Workflow completion review",
+        description:
+          "Check whether testers can record real training.",
+      },
+      {
+        id: "V1.530",
+        title: "Tester data-quality review",
+        description:
+          "Identify unexpected inputs and usage patterns.",
+      },
+      {
+        id: "V1.540",
+        title: "Cross-device testing",
+        description:
+          "Review tester devices and browsers.",
+      },
+      {
+        id: "V1.550",
+        title: "Closed Alpha issue triage",
+        description:
+          "Classify issues by severity and frequency.",
+      },
+      {
+        id: "V1.560",
+        title: "Critical Alpha fixes",
+        description:
+          "Resolve security, data-loss and workflow-blocking problems.",
+      },
+      {
+        id: "V1.570",
+        title: "High-friction workflow fixes",
+        description:
+          "Address repeated usability failures.",
+      },
+      {
+        id: "V1.580",
+        title: "Feature-value review",
+        description:
+          "Identify features testers use and understand.",
+      },
+      {
+        id: "V1.590",
+        title: "Closed Alpha stability assessment",
+        description:
+          "Evaluate readiness for wider controlled testing.",
+      },
+      {
+        id: "V1.599",
+        title: "Closed Alpha completion review",
+        description:
+          "Confirm that critical findings are addressed.",
+      },
+      {
+        id: "V1.600",
+        title: "Stable Closed Alpha milestone",
+        description:
+          "Confirm that a small independent adult tester group has completed real workflows and the most serious findings have been resolved. The app must demonstrate account separation and repeatable use beyond the founder.",
+      },
+    ],
+  },
+
+  {
+    id: "closed-beta-preparation",
+    title: "Closed Beta",
+    milestone: "V1.700",
+    description:
+      "Define the supported V1 beta scope, improve onboarding and help, establish operational processes, and prepare the app for a broader but still controlled adult testing group.",
+    steps: [
+      {
+        id: "V1.601",
+        title: "Beta scope definition",
+        description:
+          "Define features officially included in the V1 beta.",
+      },
+      {
+        id: "V1.610",
+        title: "Supported-platform definition",
+        description:
+          "Document supported devices and browsers.",
+      },
+      {
+        id: "V1.620",
+        title: "Beta onboarding refinement",
+        description:
+          "Improve onboarding using findings from Closed Alpha.",
+      },
+      {
+        id: "V1.630",
+        title: "In-app help foundation",
+        description:
+          "Add concise guidance for unfamiliar workflows.",
+      },
+      {
+        id: "V1.640",
+        title: "Beta feedback categorisation",
+        description:
+          "Separate bugs, usability problems and feature requests.",
+      },
+      {
+        id: "V1.650",
+        title: "Operational monitoring review",
+        description:
+          "Improve visibility of failures and availability.",
+      },
+      {
+        id: "V1.660",
+        title: "Performance baseline",
+        description:
+          "Establish acceptable loading behaviour.",
+      },
+      {
+        id: "V1.670",
+        title: "Privacy documentation draft",
+        description:
+          "Prepare user-facing privacy information.",
+      },
+      {
+        id: "V1.675",
+        title: "Terms and product-boundary draft",
+        description:
+          "Explain the service, limitations and responsibilities.",
+      },
+      {
+        id: "V1.680",
+        title: "Data-retention rules",
+        description:
+          "Define retention of supported data categories.",
+      },
+      {
+        id: "V1.685",
+        title: "Incident-response foundation",
+        description:
+          "Define the handling of security or privacy issues.",
+      },
+      {
+        id: "V1.690",
+        title: "Beta release testing",
+        description:
+          "Test supported end-to-end workflows.",
+      },
+      {
+        id: "V1.699",
+        title: "Closed Beta readiness review",
+        description:
+          "Approve or defer wider testing.",
+      },
+      {
+        id: "V1.700",
+        title: "Closed Beta milestone",
+        description:
+          "Confirm that the app is ready for a broader but controlled adult beta. Scope and platforms must be defined, onboarding and help must not assume personal contact, and privacy, incident and rollback processes must exist.",
+      },
+    ],
+  },
+
+  {
+    id: "beta-validation",
+    title: "Beta Validation",
+    milestone: "V1.800",
+    description:
+      "Validate the app with a controlled group beyond close testers, review activation and workflow completion, resolve prioritised issues, and determine whether public-release preparation can begin.",
+    steps: [
+      {
+        id: "V1.701",
+        title: "Controlled beta launch",
+        description:
+          "Begin access for the approved beta cohort.",
+      },
+      {
+        id: "V1.710",
+        title: "Beta activation review",
+        description:
+          "Measure whether users reach the core workflow.",
+      },
+      {
+        id: "V1.720",
+        title: "Workflow abandonment review",
+        description:
+          "Identify where users fail to complete actions.",
+      },
+      {
+        id: "V1.730",
+        title: "Beta support review",
+        description:
+          "Analyse recurring support needs.",
+      },
+      {
+        id: "V1.740",
+        title: "Performance under beta use",
+        description:
+          "Review loading, queries and failures.",
+      },
+      {
+        id: "V1.750",
+        title: "Long-term account-data review",
+        description:
+          "Check growing user histories.",
+      },
+      {
+        id: "V1.760",
+        title: "Beta accessibility feedback",
+        description:
+          "Review reported access problems.",
+      },
+      {
+        id: "V1.770",
+        title: "Beta privacy feedback",
+        description:
+          "Identify unclear data use or controls.",
+      },
+      {
+        id: "V1.780",
+        title: "Beta issue-resolution cycle",
+        description:
+          "Resolve prioritised defects and usability problems.",
+      },
+      {
+        id: "V1.790",
+        title: "V1 scope-lock proposal",
+        description:
+          "Propose the final public-release feature boundary.",
+      },
+      {
+        id: "V1.799",
+        title: "Beta validation review",
+        description:
+          "Determine whether public-release preparation can begin.",
+      },
+      {
+        id: "V1.800",
+        title: "Beta Validation milestone",
+        description:
+          "Confirm that the app has supported a controlled group beyond close testers. Core workflows must be understandable, accumulated data must remain stable, performance must be acceptable, and release-critical work must be separated from post-V1 enhancements.",
+      },
+    ],
+  },
+
+  {
+    id: "public-release-candidate",
+    title: "Public Release Candidate",
+    milestone: "V1.900",
+    description:
+      "Freeze the V1 scope, resolve release-critical defects, complete final security, privacy, accessibility and performance reviews, and prepare the first feature-complete public release candidate.",
+    steps: [
+      {
+        id: "V1.801",
+        title: "V1 feature freeze",
+        description:
+          "Stop adding non-critical V1 features.",
+      },
+      {
+        id: "V1.810",
+        title: "Release-critical defect list",
+        description:
+          "Identify every problem blocking public readiness.",
+      },
+      {
+        id: "V1.820",
+        title: "Security review",
+        description:
+          "Review authentication, policies, secrets and attack surfaces.",
+      },
+      {
+        id: "V1.830",
+        title: "Privacy and retention review",
+        description:
+          "Finalise data use, retention, export and deletion.",
+      },
+      {
+        id: "V1.840",
+        title: "Accessibility conformance review",
+        description:
+          "Conduct the agreed final accessibility assessment.",
+      },
+      {
+        id: "V1.850",
+        title: "Production performance review",
+        description:
+          "Confirm acceptable behaviour in production.",
+      },
+      {
+        id: "V1.860",
+        title: "Production monitoring and alerts",
+        description:
+          "Establish operational alerts and failure visibility.",
+      },
+      {
+        id: "V1.870",
+        title: "Public onboarding polish",
+        description:
+          "Finalise onboarding for users with no prior context.",
+      },
+      {
+        id: "V1.875",
+        title: "Public help content",
+        description:
+          "Prepare concise help for supported functions.",
+      },
+      {
+        id: "V1.880",
+        title: "Privacy notice finalisation",
+        description:
+          "Complete public-facing privacy information.",
+      },
+      {
+        id: "V1.885",
+        title: "Terms and disclaimer finalisation",
+        description:
+          "Complete product terms and limitations.",
+      },
+      {
+        id: "V1.890",
+        title: "App metadata and release presentation",
+        description:
+          "Prepare product descriptions and release material.",
+      },
+      {
+        id: "V1.895",
+        title: "Release Candidate regression test",
+        description:
+          "Retest every release-critical workflow.",
+      },
+      {
+        id: "V1.899",
+        title: "Release Candidate approval review",
+        description:
+          "Decide whether the build can become the release candidate.",
+      },
+      {
+        id: "V1.900",
+        title: "Public Release Candidate milestone",
+        description:
+          "Confirm that the first public version is feature-complete and scope-frozen. Critical functionality must pass regression testing, with public onboarding, help, privacy information and product-boundary information ready.",
+      },
+    ],
+  },
+
+  {
+    id: "public-readiness",
+    title: "V1 Public-Ready",
+    milestone: "V2.000",
+    description:
+      "Validate the release candidate in production configuration, resolve final release-blocking findings, confirm support and recovery processes, and approve the standalone V1 Athlete App as public-ready.",
+    steps: [
+      {
+        id: "V1.901",
+        title: "Release Candidate deployment",
+        description:
+          "Deploy the candidate into production configuration.",
+      },
+      {
+        id: "V1.910",
+        title: "Production smoke testing",
+        description:
+          "Verify critical workflows in the release environment.",
+      },
+      {
+        id: "V1.920",
+        title: "Account lifecycle validation",
+        description:
+          "Test signup, verification, recovery, use and deletion.",
+      },
+      {
+        id: "V1.930",
+        title: "Data lifecycle validation",
+        description:
+          "Verify creation, editing, export, retention and deletion.",
+      },
+      {
+        id: "V1.940",
+        title: "Final security findings resolution",
+        description:
+          "Resolve release-blocking security issues.",
+      },
+      {
+        id: "V1.945",
+        title: "Final privacy findings resolution",
+        description:
+          "Resolve release-blocking privacy issues.",
+      },
+      {
+        id: "V1.950",
+        title: "Final accessibility findings resolution",
+        description:
+          "Resolve agreed accessibility blockers.",
+      },
+      {
+        id: "V1.955",
+        title: "Final performance findings resolution",
+        description:
+          "Resolve release-blocking performance problems.",
+      },
+      {
+        id: "V1.960",
+        title: "Support-readiness check",
+        description:
+          "Confirm that user problems can be received and handled.",
+      },
+      {
+        id: "V1.965",
+        title: "Incident and rollback rehearsal",
+        description:
+          "Test the response to a serious release problem.",
+      },
+      {
+        id: "V1.970",
+        title: "Final backup and recovery check",
+        description:
+          "Confirm the production recovery approach.",
+      },
+      {
+        id: "V1.975",
+        title: "Launch-scope confirmation",
+        description:
+          "Confirm which functions will be publicly supported.",
+      },
+      {
+        id: "V1.980",
+        title: "Deferred-feature review",
+        description: "Hide or clearly mark unfinished future features.",
+      },
+      {
+        id: "V1.985",
+        title: "Final release notes",
+        description: "Document V1 capabilities, limitations and known issues.",
+      },
+      {
+        id: "V1.990",
+        title: "Founder release review",
+        description: "Review the complete V1 acceptance criteria.",
+      },
+      {
+        id: "V1.995",
+        title: "Public-readiness approval",
+        description: "Decide whether the app meets the V1 standard.",
+      },
+      {
+        id: "V1.998",
+        title: "V1 release build",
+        description: "Create and identify the approved V1 build.",
+      },
+      {
+        id: "V1.999",
+        title: "V1 Athlete App complete and public-ready",
+        description: "Confirm that the standalone adult Athlete App has completed its first full product-development cycle. Core workflows must be usable, tested and supported; release-critical security, privacy, accessibility and performance findings must be resolved; and monitoring, incident-response and rollback arrangements must exist. Public launch remains a separate founder decision.",
+      },
+      {
+        id: "V2.000",
+        title: "V2 development boundary",
+        description: "Confirm that the standalone V1 Athlete App is complete and public-ready, closing the V1 development cycle and establishing the starting boundary for Version 2 development. Public launch remains a separate founder decision.",
+      },
+    ],
+  },
+
+]
