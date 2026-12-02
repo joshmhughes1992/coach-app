@@ -1,7 +1,12 @@
+export type StepStatus =
+  | "complete"
+  | "active"
+  | "upcoming";
+
 export interface RoadmapStep {
   id: string;
   title: string;
-  description?: string;
+  description: string;
 }
 
 export interface RoadmapGroup {
@@ -18,9 +23,9 @@ export const roadmapGroups: RoadmapGroup[] = [
   {
     id: "foundation",
     title: "Foundation",
-    milestone: "V1.000",
+    milestone: "V1.010",
     description:
-      "Establish the technical foundation, project structure, development environment, and core application architecture.",
+      "Establish the project structure, development environment, application shell, data connection, and working practices required to build the Strength Coach application safely.",
     steps: [
       {
         id: "V1.001",
@@ -76,15 +81,21 @@ export const roadmapGroups: RoadmapGroup[] = [
         description:
           "Establish the GitHub, commit, testing, and development workflow for the project.",
       },
+      {
+        id: "V1.010",
+        title: "Foundation checkpoint",
+        description:
+          "Confirm that the project structure, routes, application shell, Supabase connection, database foundation, and development workflow are stable before authentication development begins.",
+      },
     ],
   },
 
   {
     id: "authentication",
     title: "Authentication",
-    milestone: "V1.010",
+    milestone: "V1.030",
     description:
-      "Build the account access, session management, and profile-routing foundation for app users.",
+      "Build and verify the complete account access, session management, profile-routing, privacy, and authentication recovery foundation.",
     steps: [
       {
         id: "V1.011",
@@ -136,9 +147,75 @@ export const roadmapGroups: RoadmapGroup[] = [
       },
       {
         id: "V1.019",
-        title: "Auth testing",
+        title: "Authentication error handling",
         description:
-          "Test successful, failed, interrupted, and expired authentication scenarios.",
+          "Display clear and safe messages when login, signup, or session restoration fails.",
+      },
+      {
+        id: "V1.020",
+        title: "Email verification",
+        description:
+          "Require and confirm email verification where appropriate before granting full account access.",
+      },
+      {
+        id: "V1.021",
+        title: "Authentication callback",
+        description:
+          "Handle authentication callbacks and direct users to the correct page after verification or recovery.",
+      },
+      {
+        id: "V1.022",
+        title: "Profile route checks",
+        description:
+          "Check whether an authenticated user has completed profile setup before selecting the correct destination.",
+      },
+      {
+        id: "V1.023",
+        title: "Onboarding route protection",
+        description:
+          "Ensure only users who still need to complete onboarding are directed to the onboarding flow.",
+      },
+      {
+        id: "V1.024",
+        title: "Dashboard route protection",
+        description:
+          "Ensure only authenticated users with completed profiles can access the main dashboard.",
+      },
+      {
+        id: "V1.025",
+        title: "Authentication loading states",
+        description:
+          "Show clear loading states while authentication and profile checks are being completed.",
+      },
+      {
+        id: "V1.026",
+        title: "Authentication retry flow",
+        description:
+          "Allow failed profile or session checks to be retried without forcing the user to restart the application.",
+      },
+      {
+        id: "V1.027",
+        title: "Privacy settings access",
+        description:
+          "Ensure authenticated users can securely access and manage the available privacy settings.",
+      },
+      {
+        id: "V1.028",
+        title: "Authentication security review",
+        description:
+          "Review authentication routes, session handling, redirects, and user-data access for obvious security weaknesses.",
+      },
+      {
+        id: "V1.029",
+        title: "Authentication testing",
+        description:
+          "Test successful, failed, interrupted, expired, and recovered authentication scenarios.",
+      },
+      {
+        id: "V1.030",
+        title: "Authentication checkpoint",
+        description:
+          "Confirm that login, signup, verification, recovery, protected routes, onboarding, profile routing, session persistence, privacy access, and logout are working before dashboard development continues.",
       },
     ],
   },
@@ -146,9 +223,9 @@ export const roadmapGroups: RoadmapGroup[] = [
   {
     id: "dashboard",
     title: "Dashboard",
-    milestone: "V1.030",
+    milestone: "V1.060",
     description:
-      "Build the athlete dashboard and provide a clear overview of training, recovery, and progress.",
+      "Build the athlete dashboard and provide a clear, responsive overview of training, recovery, goals, recent activity, and the next useful action.",
     steps: [
       {
         id: "V1.031",
@@ -194,15 +271,141 @@ export const roadmapGroups: RoadmapGroup[] = [
       },
       {
         id: "V1.038",
-        title: "Dashboard responsiveness",
+        title: "Session summary card",
         description:
-          "Ensure the dashboard remains usable across supported screen sizes.",
+          "Show a concise summary of the athlete's most recent completed training session.",
       },
       {
         id: "V1.039",
+        title: "Strength progress card",
+        description:
+          "Display a concise indication of recent strength-training progress.",
+      },
+      {
+        id: "V1.040",
+        title: "Bodyweight summary card",
+        description:
+          "Show the latest bodyweight entry and recent trend where bodyweight tracking is enabled.",
+      },
+      {
+        id: "V1.041",
+        title: "Goal progress indicators",
+        description:
+          "Add clear visual indicators showing progress toward active athlete goals.",
+      },
+      {
+        id: "V1.042",
+        title: "Training consistency summary",
+        description:
+          "Show recent training frequency and consistency in a concise dashboard summary.",
+      },
+      {
+        id: "V1.043",
+        title: "Upcoming session summary",
+        description:
+          "Show the next planned training session and the information needed to prepare for it.",
+      },
+      {
+        id: "V1.044",
+        title: "Dashboard empty states",
+        description:
+          "Provide useful guidance when an athlete has no sessions, goals, readiness entries, or progress data.",
+      },
+      {
+        id: "V1.045",
+        title: "Dashboard loading states",
+        description:
+          "Provide consistent loading feedback while dashboard data is being retrieved.",
+      },
+      {
+        id: "V1.046",
+        title: "Dashboard error states",
+        description:
+          "Show clear recovery options when dashboard information cannot be loaded.",
+      },
+      {
+        id: "V1.047",
+        title: "Dashboard data queries",
+        description:
+          "Create the queries required to retrieve the latest dashboard information from Supabase.",
+      },
+      {
+        id: "V1.048",
+        title: "Dashboard data refresh",
+        description:
+          "Refresh affected dashboard information after the athlete records or changes data.",
+      },
+      {
+        id: "V1.049",
+        title: "Dashboard navigation links",
+        description:
+          "Connect dashboard cards and actions to the correct detailed application pages.",
+      },
+      {
+        id: "V1.050",
+        title: "Dashboard card consistency",
+        description:
+          "Standardise card spacing, typography, labels, and interaction patterns across the dashboard.",
+      },
+      {
+        id: "V1.051",
+        title: "Dashboard accessibility",
+        description:
+          "Improve keyboard access, semantic structure, focus behaviour, and assistive-technology support.",
+      },
+      {
+        id: "V1.052",
+        title: "Dashboard privacy review",
+        description:
+          "Confirm that dashboard cards display only information appropriate for the signed-in user and account mode.",
+      },
+      {
+        id: "V1.053",
+        title: "Small-screen layout",
+        description:
+          "Adapt the dashboard layout for phones and other narrow displays.",
+      },
+      {
+        id: "V1.054",
+        title: "Tablet layout",
+        description:
+          "Adapt card positioning and navigation for tablet-sized displays.",
+      },
+      {
+        id: "V1.055",
+        title: "Desktop layout",
+        description:
+          "Optimise the dashboard for standard desktop and laptop display widths.",
+      },
+      {
+        id: "V1.056",
+        title: "Wide-screen layout",
+        description:
+          "Use available space effectively on wide and ultra-wide monitors without reducing readability.",
+      },
+      {
+        id: "V1.057",
+        title: "Dashboard performance review",
+        description:
+          "Review dashboard rendering and data loading to identify avoidable delays or repeated queries.",
+      },
+      {
+        id: "V1.058",
+        title: "Dashboard usability review",
+        description:
+          "Check whether the dashboard clearly communicates current status, useful actions, and next steps.",
+      },
+      {
+        id: "V1.059",
         title: "Dashboard testing",
         description:
-          "Test dashboard content, navigation, responsiveness, and empty states.",
+          "Test dashboard content, navigation, responsiveness, accessibility, loading, error, and empty states.",
+      },
+      {
+        id: "V1.060",
+        title: "Dashboard checkpoint",
+        description:
+          "Confirm that the athlete dashboard is responsive, accessible, data-driven, useful at a glance, and ready to support the training-session workflow.",
       },
     ],
   },
@@ -210,9 +413,9 @@ export const roadmapGroups: RoadmapGroup[] = [
   {
     id: "training-sessions",
     title: "Training Sessions",
-    milestone: "V1.060",
+    milestone: "V1.100",
     description:
-      "Build the core workflow for creating, recording, reviewing, and managing training sessions.",
+      "Build the core workflow for creating, recording, completing, reviewing, and managing athlete training sessions.",
     steps: [
       {
         id: "V1.061",
@@ -264,9 +467,9 @@ export const roadmapGroups: RoadmapGroup[] = [
       },
       {
         id: "V1.069",
-        title: "Training session testing",
+        title: "Initial training-session testing",
         description:
-          "Test session creation, editing, recording, completion, and deletion workflows.",
+          "Test the initial session creation, editing, exercise selection, set recording, history, calendar, and deletion workflows.",
       },
     ],
   },

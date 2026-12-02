@@ -1,21 +1,20 @@
 import './RoadmapPage.css'
 import {
+    allSteps,
     currentGroup,
     currentStep,
+    currentStepIndex,
     nextStep,
     progressPercentage,
     completedSteps,
     remainingSteps,
+    rollingTimelineSteps,
 } from "../utils/roadmap";
 import type { StepStatus } from "../data/roadmapData";
 
 export default function RoadmapPage() {
     const finalGroupStep =
         currentGroup.steps[currentGroup.steps.length - 1];
-    const currentStepIndexInGroup =
-        currentGroup.steps.findIndex(
-            step => step.id === currentStep.id
-        );
     return (
         <div className="roadmap-layout">
             <aside className="sidebar">
@@ -86,44 +85,64 @@ export default function RoadmapPage() {
 
                                 <div className="development-path-left">
 
-                                    {currentGroup.steps.map((step, index) => {
+                                    <div className="timeline-item milestone-item">
+
+                                        <div className="timeline-marker">
+
+                                            <div className="timeline-dot complete" />
+
+                                            <div className="timeline-line" />
+
+                                        </div>
+
+                                        <div className="timeline-content milestone-content">
+
+                                            {currentGroup.milestone} - {currentGroup.title}
+
+                                        </div>
+
+                                    </div>
+
+                                    {rollingTimelineSteps.map((step, index) => {
+                                        const stepIndex = allSteps.findIndex(
+                                            roadmapStep => roadmapStep.id === step.id
+                                        );
 
                                         let status: StepStatus = "upcoming";
 
-                                        if (index < currentStepIndexInGroup) {
+                                        if (stepIndex < currentStepIndex) {
                                             status = "complete";
                                         }
 
-                                        if (step.id === currentStep.id) {
+                                        if (stepIndex === currentStepIndex) {
                                             status = "active";
                                         }
 
                                         return (
-
-                                            <div key={step.id} className="timeline-item">
-
+                                            <div
+                                                key={step.id}
+                                                className="timeline-item"
+                                            >
                                                 <div className="timeline-marker">
+                                                    <div
+                                                        className={`timeline-dot ${status}`}
+                                                    />
 
-                                                    <div className={`timeline-dot ${status}`} />
-
-                                                    {index !== currentGroup.steps.length - 1 && (
+                                                    {index !== rollingTimelineSteps.length - 1 && (
                                                         <div className="timeline-line" />
                                                     )}
-
                                                 </div>
 
                                                 <div
                                                     className={
-                                                        step.id === currentStep.id
+                                                        status === "active"
                                                             ? "timeline-content active"
                                                             : "timeline-content"
                                                     }
                                                 >
                                                     {step.id} - {step.title}
                                                 </div>
-
                                             </div>
-
                                         );
                                     })}
 
