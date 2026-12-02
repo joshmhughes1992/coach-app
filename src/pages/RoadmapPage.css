@@ -239,3 +239,28 @@ body {
   display: flex;
   align-items: center;
 }
+
+.timeline-dot.active {
+  background: #7c3aed;
+}
+
+.timeline-dot.upcoming {
+  background: #cbd5e1;
+}
+
+.timeline-content.active {
+  color: #7c3aed;
+  font-weight: 600;
+}
+
+.timeline-dot.completed {
+  background: #16a34a;
+}
+
+.timeline-dot.active {
+  background: #7c3aed;
+}
+
+.timeline-dot.upcoming {
+  background: #cbd5e1;
+}

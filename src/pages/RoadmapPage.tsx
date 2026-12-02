@@ -83,27 +83,42 @@ export default function RoadmapPage() {
                             <div className="development-path-layout">
 
                                 <div className="development-path-left">
-                                    {currentGroup.steps.map((step, index) => (
+                                    {currentGroup.steps.map((step, index) => {
 
-                                        <div key={step.id} className="timeline-item">
+                                        let status = "upcoming";
 
-                                            <div className="timeline-marker">
+                                        if (step.id === currentStep.id) {
+                                            status = "active";
+                                        }
 
-                                                <div className="timeline-dot" />
+                                        return (
 
-                                                {index !== currentGroup.steps.length - 1 && (
-                                                    <div className="timeline-line" />
-                                                )}
+                                            <div key={step.id} className="timeline-item">
+
+                                                <div className="timeline-marker">
+
+                                                    <div className={`timeline-dot ${status}`} />
+
+                                                    {index !== currentGroup.steps.length - 1 && (
+                                                        <div className="timeline-line" />
+                                                    )}
+
+                                                </div>
+
+                                                <div
+                                                    className={
+                                                        step.id === currentStep.id
+                                                            ? "timeline-content active"
+                                                            : "timeline-content"
+                                                    }
+                                                >
+                                                    {step.id} - {step.title}
+                                                </div>
 
                                             </div>
 
-                                            <div className="timeline-content">
-                                                {step.id} - {step.title}
-                                            </div>
-
-                                        </div>
-
-                                    ))}
+                                        );
+                                    })}
 
                                 </div>
 
