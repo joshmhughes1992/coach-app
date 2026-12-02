@@ -70,28 +70,35 @@ export default function RoadmapPage() {
 
                         <div className="card checklist-card">
                             <div className="card-header">
-                                <h2>Development Path</h2>
-                                <span>16 Items</span>
+                                <h2>Pathway Progress</h2>
+                                <span>{currentGroup?.steps.length} Steps</span>
                             </div>
-                            <p>
-                                Current Step:
-                                <br />
-                                {currentStep.id}
-                            </p>
+                            <div className="development-path-layout">
 
-                            <p>
-                                {currentStep.title}
-                            </p>
+                                <div className="development-path-left">
+                                    {currentGroup?.steps.map(step => (
+                                        <p key={step.id}>
+                                            {step.id} - {step.title}
+                                        </p>
+                                    ))}
 
-                            <p>
-                                Next Step:
-                                <br />
-                                {nextStep?.id}
-                            </p>
+                                </div>
 
-                            <p>
-                                {nextStep?.title}
-                            </p>
+                                <div className="development-path-right">
+                                    <h3>Active Work</h3>
+                                    <p>
+                                        {currentStep.id} - {currentStep.title}
+                                    </p>
+
+                                    <h3>Up Next</h3>
+
+                                    <p>
+                                        {nextStep?.id} - {nextStep?.title}
+                                    </p>
+
+                                </div>
+
+                            </div>
 
                         </div>
 

@@ -184,3 +184,18 @@ body {
     padding: 12px 0;
     border-bottom: 1px solid #f1f5f9;
 }
+
+.development-path-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+}
+
+.development-path-left {
+  border-right: 1px solid #e5e7eb;
+  padding-right: 24px;
+}
+
+.development-path-right {
+  padding-left: 8px;
+}
