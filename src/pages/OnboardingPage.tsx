@@ -61,6 +61,13 @@ function normalizeExerciseName(value: string) {
   return value.trim().toLocaleLowerCase()
 }
 
+function createUniqueId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID()
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+}
+
 function getInitialBodyweightTimeline(targetDate: string) {
   if (!isTodayOrFutureISODate(targetDate)) return '8'
   const [year, month, day] = targetDate.split('-').map(Number)
@@ -138,7 +145,7 @@ export function OnboardingPage() {
       (lift) => normalizeExerciseName(lift.name) === normalizeExerciseName(name),
     )
     const liftToAdd = archivedLift ?? {
-      id: crypto.randomUUID(),
+      id: createUniqueId(),
       name,
       goalType: 'oneRepMax' as const,
       targetValue: 0,
@@ -184,7 +191,7 @@ export function OnboardingPage() {
       saveOnboardingData(email, nextProfile)
       if (step === 3) {
         setIsSaving(true)
-        await saveProfile(user.id, nextProfile.fullName)
+        await saveProfile(user.id, nextProfile.fullName, true)
       }
       setProfile(nextProfile)
       if (step < 3) {

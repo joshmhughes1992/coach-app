@@ -45,6 +45,7 @@ function ProfileRoute({
   const [profileCheck, setProfileCheck] = useState<{
     userId: string
     retryCount: number
+    page: 'dashboard' | 'onboarding'
     path?: string
     error?: string
   } | null>(null)
@@ -55,13 +56,14 @@ function ProfileRoute({
 
     void getAuthenticatedPath(userId)
       .then((path) => {
-        if (active) setProfileCheck({ userId, retryCount, path })
+        if (active) setProfileCheck({ userId, retryCount, page, path })
       })
       .catch((caughtError: unknown) => {
         if (active) {
           setProfileCheck({
             userId,
             retryCount,
+            page,
             error: caughtError instanceof Error
               ? caughtError.message
               : 'We could not check your profile. Check your internet connection and try again.',
@@ -72,7 +74,7 @@ function ProfileRoute({
     return () => {
       active = false
     }
-  }, [isLoading, retryCount, userId])
+  }, [isLoading, page, retryCount, userId])
 
   if (isLoading) return <p role="status">Restoring your session…</p>
   if (initializationError) {
@@ -85,6 +87,7 @@ function ProfileRoute({
   if (!user) return <Navigate to="/login" replace />
 
   const currentCheck = profileCheck?.userId === user.id &&
+    profileCheck.page === page &&
     profileCheck.retryCount === retryCount
     ? profileCheck
     : null

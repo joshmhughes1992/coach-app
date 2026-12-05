@@ -239,32 +239,45 @@ describe('performance-focused experience', () => {
   })
 
   it('searches and quick-adds primary lifts, and supports custom lifts', async () => {
+    const randomUuidDescriptor = Object.getOwnPropertyDescriptor(globalThis.crypto, 'randomUUID')
+    Object.defineProperty(globalThis.crypto, 'randomUUID', {
+      configurable: true,
+      value: undefined,
+    })
     const user = userEvent.setup()
-    renderWithAuth(<OnboardingPage />)
-    await reachKeyExercises(user)
+    try {
+      renderWithAuth(<OnboardingPage />)
+      await reachKeyExercises(user)
 
-    expect(screen.getByRole('heading', { name: 'Key Exercises' })).toBeInTheDocument()
-    expect(screen.getByText('Choose up to 4 primary lifts you want the app to track closely.'))
-      .toBeInTheDocument()
-    expect(screen.getByText('These should be the exercises most important to your current training goals. You can still log and track other exercises later.'))
-      .toBeInTheDocument()
-    expect(screen.getByText('0 of 4 selected')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Popular Strength Lifts' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Key Exercises' })).toBeInTheDocument()
+      expect(screen.getByText('Choose up to 4 primary lifts you want the app to track closely.'))
+        .toBeInTheDocument()
+      expect(screen.getByText('These should be the exercises most important to your current training goals. You can still log and track other exercises later.'))
+        .toBeInTheDocument()
+      expect(screen.getByText('0 of 4 selected')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Popular Strength Lifts' })).toBeInTheDocument()
 
-    const searchResults = () => within(screen.getByRole('list', { name: 'Exercise search results' }))
-    await user.type(screen.getByRole('searchbox', { name: 'Search exercises' }), 'dead')
-    expect(searchResults().getByRole('button', { name: 'Add Deadlift' })).toBeEnabled()
-    await user.click(searchResults().getByRole('button', { name: 'Add Deadlift' }))
-    expect(screen.getByText('1 of 4 selected')).toBeInTheDocument()
-    expect(within(screen.getByRole('list', { name: 'Selected primary lifts' })).getByText(/Deadlift/))
-      .toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Popular Strength Lifts' })).not.toBeInTheDocument()
+      const searchResults = () => within(screen.getByRole('list', { name: 'Exercise search results' }))
+      await user.type(screen.getByRole('searchbox', { name: 'Search exercises' }), 'dead')
+      expect(searchResults().getByRole('button', { name: 'Add Deadlift' })).toBeEnabled()
+      await user.click(searchResults().getByRole('button', { name: 'Add Deadlift' }))
+      expect(screen.getByText('1 of 4 selected')).toBeInTheDocument()
+      expect(within(screen.getByRole('list', { name: 'Selected primary lifts' })).getByText(/Deadlift/))
+        .toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Popular Strength Lifts' })).not.toBeInTheDocument()
 
-    await user.type(screen.getByRole('textbox', { name: 'Custom exercise' }), 'Power Clean')
-    await user.click(screen.getByRole('button', { name: 'Add custom' }))
-    expect(screen.getByText('2 of 4 selected')).toBeInTheDocument()
-    expect(within(screen.getByRole('list', { name: 'Selected primary lifts' })).getByText(/Power Clean/))
-      .toBeInTheDocument()
+      await user.type(screen.getByRole('textbox', { name: 'Custom exercise' }), 'Power Clean')
+      await user.click(screen.getByRole('button', { name: 'Add custom' }))
+      expect(screen.getByText('2 of 4 selected')).toBeInTheDocument()
+      expect(within(screen.getByRole('list', { name: 'Selected primary lifts' })).getByText(/Power Clean/))
+        .toBeInTheDocument()
+    } finally {
+      if (randomUuidDescriptor) {
+        Object.defineProperty(globalThis.crypto, 'randomUUID', randomUuidDescriptor)
+      } else {
+        Reflect.deleteProperty(globalThis.crypto, 'randomUUID')
+      }
+    }
   })
 
   it('requires at least one primary lift before completing onboarding', async () => {
@@ -291,7 +304,7 @@ describe('performance-focused experience', () => {
     await reachKeyExercises(user)
     await user.click(screen.getByRole('button', { name: /Complete profile/ }))
 
-    expect(profileServiceMocks.saveProfile).toHaveBeenCalledWith('test-user', 'Alex Morgan')
+    expect(profileServiceMocks.saveProfile).toHaveBeenCalledWith('test-user', 'Alex Morgan', true)
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'We could not save your profile. Check your internet connection and try again.',
     )

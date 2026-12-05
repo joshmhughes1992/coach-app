@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AuthError } from '@supabase/supabase-js'
 import type { ReactNode } from 'react'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext, type AuthContextValue } from '../auth/context'
 import { AppRoutes } from '../App'
@@ -55,6 +55,15 @@ function createAuthValue(overrides: Partial<AuthContextValue> = {}): AuthContext
 function LocationProbe() {
   const location = useLocation()
   return <output aria-label="Current route">{location.pathname}</output>
+}
+
+function NavigationControl() {
+  const navigate = useNavigate()
+  return (
+    <button type="button" onClick={() => navigate('/dashboard')}>
+      Open dashboard
+    </button>
+  )
 }
 
 function renderWithAuth(ui: ReactNode, auth: AuthContextValue, initialEntry = '/') {
@@ -162,6 +171,33 @@ describe('Supabase authentication flows', () => {
       expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
     })
     expect(screen.queryByText('Build your profile')).not.toBeInTheDocument()
+  })
+
+  it('reruns the profile check when onboarding completion changes the destination', async () => {
+    const user = userEvent.setup()
+    profileMocks.profileExists.mockResolvedValue(false)
+
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <NavigationControl />
+        <LocationProbe />
+      </>,
+      createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+      '/onboarding',
+    )
+
+    expect(await screen.findByText('Build your profile')).toBeInTheDocument()
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/onboarding')
+    expect(profileMocks.profileExists).toHaveBeenCalledTimes(1)
+
+    profileMocks.profileExists.mockResolvedValue(true)
+    await user.click(screen.getByRole('button', { name: 'Open dashboard' }))
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
+    })
+    expect(profileMocks.profileExists).toHaveBeenCalledTimes(2)
   })
 
   it('shows profile loading while the Supabase existence check is pending', async () => {

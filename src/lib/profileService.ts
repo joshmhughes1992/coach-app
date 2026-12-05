@@ -18,7 +18,7 @@ export async function profileExists(userId: string) {
   try {
     const { data, error } = await supabase
       .from('profiles')
-      .select('user_id')
+      .select('user_id, onboarding_completed')
       .eq('user_id', userId)
       .maybeSingle()
 
@@ -26,7 +26,7 @@ export async function profileExists(userId: string) {
       throw new Error(getProfileErrorMessage(error, 'load'))
     }
 
-    return data !== null
+    return data?.onboarding_completed === true
   } catch (caughtError) {
     if (caughtError instanceof TypeError) {
       throw new Error(
@@ -38,7 +38,11 @@ export async function profileExists(userId: string) {
   }
 }
 
-export async function saveProfile(userId: string, displayName: string) {
+export async function saveProfile(
+  userId: string,
+  displayName: string,
+  onboardingCompleted: boolean,
+) {
   const normalizedDisplayName = displayName.trim()
   if (!normalizedDisplayName) {
     throw new Error('Enter your display name before saving your profile.')
@@ -48,7 +52,11 @@ export async function saveProfile(userId: string, displayName: string) {
     const { error } = await supabase
       .from('profiles')
       .upsert(
-        { user_id: userId, display_name: normalizedDisplayName },
+        {
+          user_id: userId,
+          display_name: normalizedDisplayName,
+          onboarding_completed: onboardingCompleted,
+        },
         { onConflict: 'user_id' },
       )
 
