@@ -120,33 +120,101 @@ describe('Supabase authentication flows', () => {
     expect(auth.signInWithGoogle).toHaveBeenCalledOnce()
   })
 
-  it('requests password reset with neutral success and failure messages', async () => {
+  it('navigates from login to forgot password with the entered email', async () => {
+    const user = userEvent.setup()
+    const auth = createAuthValue()
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      auth,
+      '/login',
+    )
+
+    await user.type(screen.getByLabelText('Email'), TEST_EMAIL)
+    expect(screen.queryByRole('button', { name: 'Send reset link' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('link', { name: 'Forgot password?' }))
+
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/auth/forgot-password')
+    expect(screen.getByRole('heading', { name: 'Forgot your password?' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Email')).toHaveValue(TEST_EMAIL)
+
+    await user.clear(screen.getByLabelText('Email'))
+    await user.type(screen.getByLabelText('Email'), 'edited@example.com')
+    expect(screen.getByLabelText('Email')).toHaveValue('edited@example.com')
+  })
+
+  it('directly opens forgot password with an empty editable email field', () => {
+    renderWithAuth(
+      <AppRoutes />,
+      createAuthValue(),
+      '/auth/forgot-password',
+    )
+
+    expect(screen.getByRole('heading', { name: 'Forgot your password?' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Email')).toHaveValue('')
+
+    const emailField = screen.getByLabelText('Email')
+    expect(emailField).not.toBeDisabled()
+  })
+
+  it('rejects empty and invalid forgot-password emails', async () => {
     const user = userEvent.setup()
     const auth = createAuthValue({
       sendPasswordResetEmail: vi.fn(async () => null),
     })
-    const { unmount } = renderWithAuth(<LoginPage />, auth)
+    renderWithAuth(<AppRoutes />, auth, '/auth/forgot-password')
+
+    await user.click(screen.getByRole('button', { name: 'Send reset link' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Enter your email address.')
+    expect(auth.sendPasswordResetEmail).not.toHaveBeenCalled()
+
+    await user.type(screen.getByLabelText('Email'), 'not-an-email')
+    await user.click(screen.getByRole('button', { name: 'Send reset link' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Enter a valid email address.')
+    expect(auth.sendPasswordResetEmail).not.toHaveBeenCalled()
+  })
+
+  it('requests a forgot-password reset with neutral success wording', async () => {
+    const user = userEvent.setup()
+    const auth = createAuthValue({
+      sendPasswordResetEmail: vi.fn(async () => null),
+    })
+    renderWithAuth(<AppRoutes />, auth, '/auth/forgot-password')
 
     await user.type(screen.getByLabelText('Email'), TEST_EMAIL)
-    await user.click(screen.getByRole('button', { name: 'Forgot password?' }))
     await user.click(screen.getByRole('button', { name: 'Send reset link' }))
 
     expect(auth.sendPasswordResetEmail).toHaveBeenCalledWith(TEST_EMAIL)
     expect(await screen.findByRole('status')).toHaveTextContent(
       'If an account exists for this email, a password reset link will be sent.',
     )
+  })
 
-    unmount()
-    const failingAuth = createAuthValue({
+  it('shows a safe forgot-password request failure and links back to login', async () => {
+    const user = userEvent.setup()
+    const auth = createAuthValue({
       sendPasswordResetEmail: vi.fn(async () => new AuthError('Reset unavailable')),
     })
-    renderWithAuth(<LoginPage />, failingAuth)
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      auth,
+      '/auth/forgot-password',
+    )
+
     await user.type(screen.getByLabelText('Email'), TEST_EMAIL)
-    await user.click(screen.getByRole('button', { name: 'Forgot password?' }))
     await user.click(screen.getByRole('button', { name: 'Send reset link' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'We could not send a password reset email. Please try again.',
     )
+
+    await user.click(screen.getByRole('link', { name: 'Back to login' }))
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/login')
   })
 
   it('does not create accounts when passwords do not match', async () => {
