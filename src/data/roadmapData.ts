@@ -1280,9 +1280,9 @@ export const roadmapGroups: RoadmapGroup[] = [
       },
       {
         id: "V1.445",
-        title: "Account recovery verification",
+        title: "Account recovery and email delivery verification",
         description:
-          "Confirm testers can recover access.",
+          "Configure and verify production-capable authentication email delivery before Trusted Closed Alpha. Review password-reset rate limits with a preferred user experience of approximately two to three requests within a 10–15 minute period where supported. When a limit is reached, show clear guidance explaining when the user can try again, while preserving neutral wording that does not reveal whether an account exists. Test delivery, expired links, reused links, resend behaviour and successful recovery.",
       },
       {
         id: "V1.450",
