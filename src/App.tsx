@@ -78,6 +78,7 @@ function ProfileRoute({
   } = useAuth()
   const [isRetrying, setIsRetrying] = useState(false)
   const userId = user?.id
+  const email = user?.email ?? null
   const [retryCount, setRetryCount] = useState(0)
   const [profileCheck, setProfileCheck] = useState<{
     userId: string
@@ -91,7 +92,7 @@ function ProfileRoute({
     if (isLoading || !userId) return
     let active = true
 
-    void getAuthenticatedPath(userId)
+    void getAuthenticatedPath(userId, email)
       .then((path) => {
         if (active) setProfileCheck({ userId, retryCount, page, path })
       })
@@ -111,7 +112,7 @@ function ProfileRoute({
     return () => {
       active = false
     }
-  }, [isLoading, page, retryCount, userId])
+  }, [email, isLoading, page, retryCount, userId])
 
   if (isLoading) {
     return (

@@ -47,6 +47,7 @@ export function PrivacySettingsPage() {
   const [error, setError] = useState(initialState.error)
   const [message, setMessage] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   if (error && !profile) {
     return (
@@ -62,6 +63,7 @@ export function PrivacySettingsPage() {
   }
 
   if (profile && !profile.completed) return <Navigate to="/onboarding" replace />
+  if (!profile) return <Navigate to="/onboarding" replace />
 
   function saveProfile(updatedProfile: Profile, successMessage: string) {
     if (!email) return
@@ -143,18 +145,27 @@ export function PrivacySettingsPage() {
   }
 
   async function deleteAllUserData() {
-    if (!email) return
+    if (!email || isDeleting) return
+    setIsDeleting(true)
+    setError('')
+    setMessage('')
     try {
       const signOutError = await signOut()
-      if (signOutError) throw signOutError
+      if (signOutError) {
+        setError('We could not delete your local data. Please try again.')
+        setConfirmDelete(true)
+        return
+      }
       deleteOnboardingData(email)
       deleteWorkoutHistory(email)
       deleteBodyweightLog(email)
       navigate('/', { replace: true })
-    } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : 'Unable to delete your local data.')
+    } catch {
+      setError('We could not delete your local data. Please try again.')
       setMessage('')
-      setConfirmDelete(false)
+      setConfirmDelete(true)
+    } finally {
+      setIsDeleting(false)
     }
   }
 
@@ -315,9 +326,10 @@ export function PrivacySettingsPage() {
                   <button
                     className="outline-action outline-action--danger"
                     type="button"
+                    disabled={isDeleting}
                     onClick={deleteAllUserData}
                   >
-                    Confirm delete
+                    {isDeleting ? 'Deleting data…' : 'Confirm delete'}
                   </button>
                   <button className="outline-action" type="button" onClick={() => setConfirmDelete(false)}>
                     Cancel

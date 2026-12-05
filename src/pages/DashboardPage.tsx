@@ -156,6 +156,9 @@ export function DashboardPage() {
             Your account profile is saved, but this browser does not have the additional training details
             needed for the dashboard. Those details are still stored locally and are not part of the profiles table.
           </p>
+          <Link className="button button--primary" to="/onboarding">
+            Set up training details again
+          </Link>
         </section>
       </main>
     )

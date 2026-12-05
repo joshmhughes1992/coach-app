@@ -9,7 +9,8 @@ import { AppRoutes } from '../App'
 import { MemberHeader } from '../components/MemberHeader'
 import { LoginPage } from './LoginPage'
 import { SignupPage } from './SignupPage'
-import { TEST_EMAIL } from '../test/fixtures/users'
+import { adultUser, TEST_EMAIL } from '../test/fixtures/users'
+import { saveOnboardingData } from '../lib/onboardingStorage'
 
 const profileMocks = vi.hoisted(() => ({
   profileExists: vi.fn(),
@@ -510,6 +511,7 @@ describe('Supabase authentication flows', () => {
 
   it('skips onboarding when the authenticated user already has a profile row', async () => {
     profileMocks.profileExists.mockResolvedValue(true)
+    saveOnboardingData(TEST_EMAIL, adultUser)
 
     renderWithAuth(
       <>
@@ -545,12 +547,66 @@ describe('Supabase authentication flows', () => {
     expect(profileMocks.profileExists).toHaveBeenCalledTimes(1)
 
     profileMocks.profileExists.mockResolvedValue(true)
+    saveOnboardingData(TEST_EMAIL, adultUser)
     await user.click(screen.getByRole('button', { name: 'Open dashboard' }))
 
     await waitFor(() => {
       expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
     })
     expect(profileMocks.profileExists).toHaveBeenCalledTimes(2)
+  })
+
+  it('routes a completed Supabase profile with missing local profile to onboarding', async () => {
+    profileMocks.profileExists.mockResolvedValue(true)
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+      '/dashboard',
+    )
+
+    expect(await screen.findByRole('heading', { name: 'Build your profile' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/onboarding')
+  })
+
+  it('routes a completed Supabase profile with incomplete local profile to onboarding', async () => {
+    profileMocks.profileExists.mockResolvedValue(true)
+    saveOnboardingData(TEST_EMAIL, { ...adultUser, completed: false })
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+      '/dashboard',
+    )
+
+    expect(await screen.findByRole('heading', { name: 'Build your profile' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/onboarding')
+  })
+
+  it('allows recreated local onboarding data to permit dashboard access', async () => {
+    const user = userEvent.setup()
+    profileMocks.profileExists.mockResolvedValue(true)
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <NavigationControl />
+        <LocationProbe />
+      </>,
+      createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+      '/dashboard',
+    )
+
+    expect(await screen.findByRole('heading', { name: 'Build your profile' })).toBeInTheDocument()
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    await user.click(screen.getByRole('button', { name: 'Open dashboard' }))
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
+    })
   })
 
   it('shows profile loading while the Supabase existence check is pending', async () => {
@@ -575,6 +631,47 @@ describe('Supabase authentication flows', () => {
 
     expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
     expect(screen.queryByText('Build your profile')).not.toBeInTheDocument()
+  })
+
+  it('redirects logged-out users from privacy settings to login', () => {
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      createAuthValue(),
+      '/settings/privacy',
+    )
+
+    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/login')
+  })
+
+  it('redirects authenticated incomplete profiles from privacy settings to onboarding', async () => {
+    profileMocks.profileExists.mockResolvedValue(false)
+    renderWithAuth(
+      <AppRoutes />,
+      createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+      '/settings/privacy',
+    )
+
+    expect(await screen.findByRole('heading', { name: 'Build your profile' })).toBeInTheDocument()
+  })
+
+  it('renders privacy settings for authenticated completed profiles', () => {
+    profileMocks.profileExists.mockResolvedValue(true)
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+      '/settings/privacy',
+    )
+
+    expect(screen.getByRole('heading', { name: 'Privacy' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/settings/privacy')
   })
 
   it('shows protected-route session retry feedback and retries initialization', async () => {
@@ -613,6 +710,7 @@ describe('Supabase authentication flows', () => {
 
   it('retries a failed profile-existence check and preserves completed routing', async () => {
     const user = userEvent.setup()
+    saveOnboardingData(TEST_EMAIL, adultUser)
     profileMocks.profileExists
       .mockRejectedValueOnce(new Error('We could not check your profile. Check your internet connection and try again.'))
       .mockResolvedValueOnce(true)

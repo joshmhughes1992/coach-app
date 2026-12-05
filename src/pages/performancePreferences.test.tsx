@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { AuthError } from '@supabase/supabase-js'
 import type { ReactNode } from 'react'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { describe, expect, it, beforeEach, vi } from 'vitest'
 import { AuthContext, type AuthContextValue } from '../auth/context'
 import { AppRoutes } from '../App'
@@ -13,6 +14,7 @@ import { PrivacySettingsPage } from './PrivacySettingsPage'
 import { canUseBodyweightFeatures } from '../lib/age'
 import { readBodyweightLog, saveBodyweightLog } from '../lib/bodyweightStorage'
 import { readOnboardingData, saveOnboardingData } from '../lib/onboardingStorage'
+import { readWorkoutHistory, saveWorkoutHistory } from '../lib/workoutStorage'
 import { getTargetDateAfterDuration } from '../lib/goalDates'
 import {
   adultUser,
@@ -56,10 +58,14 @@ const authValue = {
   signOut: async () => null,
 } satisfies AuthContextValue
 
-function renderWithAuth(ui: ReactNode, initialEntry = '/') {
+function renderWithAuth(
+  ui: ReactNode,
+  initialEntry = '/',
+  authOverrides: Partial<AuthContextValue> = {},
+) {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
-      <AuthContext.Provider value={authValue}>{ui}</AuthContext.Provider>
+      <AuthContext.Provider value={{ ...authValue, ...authOverrides }}>{ui}</AuthContext.Provider>
     </MemoryRouter>,
   )
 }
@@ -442,6 +448,27 @@ describe('performance-focused experience', () => {
     )
   })
 
+  it('offers a setup recovery action for missing local training details', async () => {
+    const user = userEvent.setup()
+    renderWithAuth(
+      <>
+        <DashboardPage />
+        <Routes>
+          <Route path="/onboarding" element={<h1>Build your profile</h1>} />
+        </Routes>
+      </>,
+      '/dashboard',
+    )
+
+    expect(screen.getByRole('heading', {
+      name: 'Training details are unavailable in this browser',
+    })).toBeInTheDocument()
+    await user.click(screen.getByRole('link', {
+      name: 'Set up training details again',
+    }))
+    expect(screen.getByRole('heading', { name: 'Build your profile' })).toBeInTheDocument()
+  })
+
   it('allows adult users to toggle the setting without deleting saved data', async () => {
     const user = userEvent.setup()
     saveOnboardingData(TEST_EMAIL, adultUser)
@@ -486,6 +513,152 @@ describe('performance-focused experience', () => {
     expect(preference).not.toBeChecked()
     expect(screen.getByRole('navigation', { name: 'Member navigation' }))
       .not.toHaveTextContent(/weight/i)
+  })
+
+  it('changes benchmark privacy preferences and restores them after remount', async () => {
+    const user = userEvent.setup()
+    saveOnboardingData(TEST_EMAIL, {
+      ...adultUser,
+      benchmarkProfile: 'male',
+    })
+    const { unmount } = renderWithAuth(<PrivacySettingsPage />)
+
+    const projectionPreference = screen.getByRole('checkbox', {
+      name: 'Use benchmark profile to improve strength standards and projections',
+    })
+    expect(projectionPreference).toBeChecked()
+    await user.click(projectionPreference)
+    expect(readOnboardingData(TEST_EMAIL)?.privacySettings.useBenchmarkProfileForProjections).toBe(false)
+
+    unmount()
+    renderWithAuth(<PrivacySettingsPage />)
+    expect(screen.getByRole('checkbox', {
+      name: 'Use benchmark profile to improve strength standards and projections',
+    })).not.toBeChecked()
+  })
+
+  it('disabling benchmark storage removes the saved benchmark profile', async () => {
+    const user = userEvent.setup()
+    saveOnboardingData(TEST_EMAIL, {
+      ...adultUser,
+      benchmarkProfile: 'female',
+    })
+    renderWithAuth(<PrivacySettingsPage />)
+
+    await user.click(screen.getByRole('checkbox', {
+      name: 'Store benchmark profile',
+    }))
+
+    expect(readOnboardingData(TEST_EMAIL)?.privacySettings.storeBenchmarkProfile).toBe(false)
+    expect(readOnboardingData(TEST_EMAIL)?.benchmarkProfile).toBeNull()
+    expect(document.querySelector('select')).toBeDisabled()
+  })
+
+  it('exports existing local privacy and supported data', async () => {
+    saveOnboardingData(TEST_EMAIL, {
+      ...adultUser,
+      benchmarkProfile: 'nonBinary',
+    })
+    saveBodyweightLog(TEST_EMAIL, adultUser, bodyweightMeasurements)
+
+    const createObjectURL = vi.fn((blob: Blob) => {
+      void blob
+      return 'blob:privacy-export'
+    })
+    const revokeObjectURL = vi.fn()
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: createObjectURL,
+    })
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      configurable: true,
+      value: revokeObjectURL,
+    })
+    const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined)
+    const user = userEvent.setup()
+    renderWithAuth(<PrivacySettingsPage />)
+
+    await user.click(screen.getByRole('button', { name: 'Export my data' }))
+
+    expect(createObjectURL).toHaveBeenCalledOnce()
+    const blob = createObjectURL.mock.calls[0][0] as Blob
+    const text = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result))
+      reader.onerror = () => reject(reader.error)
+      reader.readAsText(blob)
+    })
+    const exported = JSON.parse(text) as {
+      benchmarkProfile: string
+      privacyPreferences: { storeBenchmarkProfile: boolean }
+      profile: { benchmarkProfile: string }
+      bodyweightLog: unknown[]
+    }
+    expect(exported.benchmarkProfile).toBe('nonBinary')
+    expect(exported.privacyPreferences.storeBenchmarkProfile).toBe(true)
+    expect(exported.profile.benchmarkProfile).toBe('nonBinary')
+    expect(exported.bodyweightLog).toHaveLength(2)
+    expect(anchorClick).toHaveBeenCalledOnce()
+    expect(screen.getByRole('status')).toHaveTextContent('Your data export is ready.')
+
+    anchorClick.mockRestore()
+  })
+
+  it('shows pending deletion and prevents duplicate confirmation requests', async () => {
+    const user = userEvent.setup()
+    let resolveSignOut!: (value: AuthError | null) => void
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, [])
+    saveBodyweightLog(TEST_EMAIL, adultUser, bodyweightMeasurements)
+
+    const signOut = vi.fn(() => new Promise<AuthError | null>((resolve) => {
+      resolveSignOut = resolve
+    }))
+    renderWithAuth(
+      <PrivacySettingsPage />,
+      '/',
+      { signOut },
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Delete all local data' }))
+    await user.click(screen.getByRole('button', { name: 'Confirm delete' }))
+    await user.click(screen.getByRole('button', { name: 'Deleting data…' }))
+
+    expect(screen.getByRole('button', { name: 'Deleting data…' })).toBeDisabled()
+    expect(signOut).toHaveBeenCalledTimes(1)
+
+    resolveSignOut(null)
+    await waitFor(() => {
+      expect(readOnboardingData(TEST_EMAIL)).toBeNull()
+      expect(readWorkoutHistory(TEST_EMAIL)).toEqual([])
+      expect(readBodyweightLog(TEST_EMAIL)).toEqual([])
+    })
+  })
+
+  it('restores deletion after sign-out failure and shows safe wording', async () => {
+    const user = userEvent.setup()
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    const signOut = vi.fn(async () => ({
+      code: 'unexpected',
+      status: 500,
+      message: 'Raw Supabase sign-out detail',
+    } as unknown as AuthError))
+    renderWithAuth(
+      <PrivacySettingsPage />,
+      '/',
+      { signOut },
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Delete all local data' }))
+    await user.click(screen.getByRole('button', { name: 'Confirm delete' }))
+
+    expect(await screen.findByText(
+      'We could not delete your local data. Please try again.',
+    )).toBeInTheDocument()
+    expect(screen.queryByText(/Raw Supabase sign-out detail/)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Confirm delete' })).toBeEnabled()
+    expect(readOnboardingData(TEST_EMAIL)).not.toBeNull()
   })
 
   it.each(['/weight-goals', '/weight-history', '/weight-projections'])(
