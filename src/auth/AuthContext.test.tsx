@@ -88,6 +88,89 @@ describe('AuthProvider', () => {
     await waitFor(() => expect(screen.getByText('Session restoration failed')).toBeInTheDocument())
   })
 
+  it('retries session initialization once and restores a successful session', async () => {
+    const user = userEvent.setup()
+    authMocks.getSession
+      .mockResolvedValueOnce({
+        data: { session: null },
+        error: new Error('Session restoration failed'),
+      })
+      .mockResolvedValueOnce({
+        data: { session: { user: { email: 'retried@example.com' } } },
+        error: null,
+      })
+
+    function RetryProbe() {
+      const auth = useAuth()
+      return (
+        <>
+          <output>{auth.isLoading ? 'loading' : auth.initializationError ?? auth.email ?? 'signed out'}</output>
+          <button type="button" onClick={() => void auth.retrySessionInitialization()}>
+            Retry session
+          </button>
+        </>
+      )
+    }
+
+    render(
+      <AuthProvider>
+        <RetryProbe />
+      </AuthProvider>,
+    )
+
+    await waitFor(() => expect(screen.getByText('Session restoration failed')).toBeInTheDocument())
+    await user.click(screen.getByRole('button', { name: 'Retry session' }))
+
+    await waitFor(() => expect(screen.getByText('retried@example.com')).toBeInTheDocument())
+    expect(authMocks.getSession).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps a failed retry recoverable and prevents overlapping retries', async () => {
+    const user = userEvent.setup()
+    let resolveRetry!: (value: {
+      data: { session: unknown }
+      error: Error | null
+    }) => void
+    authMocks.getSession
+      .mockResolvedValueOnce({
+        data: { session: null },
+        error: new Error('Session restoration failed'),
+      })
+      .mockReturnValueOnce(new Promise((resolve) => {
+        resolveRetry = resolve
+      }))
+
+    function RetryProbe() {
+      const auth = useAuth()
+      return (
+        <>
+          <output>{auth.initializationError ?? 'no error'}</output>
+          <button type="button" onClick={() => void auth.retrySessionInitialization()}>
+            Retry session
+          </button>
+        </>
+      )
+    }
+
+    render(
+      <AuthProvider>
+        <RetryProbe />
+      </AuthProvider>,
+    )
+
+    await waitFor(() => expect(screen.getByText('Session restoration failed')).toBeInTheDocument())
+    await user.click(screen.getByRole('button', { name: 'Retry session' }))
+    await user.click(screen.getByRole('button', { name: 'Retry session' }))
+    expect(authMocks.getSession).toHaveBeenCalledTimes(2)
+
+    resolveRetry({
+      data: { session: null },
+      error: new Error('Retry still unavailable'),
+    })
+
+    await waitFor(() => expect(screen.getByText('Retry still unavailable')).toBeInTheDocument())
+  })
+
   it('uses Supabase for password, email-link, Google OAuth, and logout actions', async () => {
     const user = userEvent.setup()
     function AuthActionsProbe() {

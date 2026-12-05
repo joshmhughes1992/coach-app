@@ -22,12 +22,41 @@ import './App.css'
 import './flows.css'
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { user, isLoading, initializationError } = useAuth()
-  if (isLoading) return <p role="status">Restoring your session…</p>
+  const {
+    user,
+    isLoading,
+    initializationError,
+    retrySessionInitialization,
+  } = useAuth()
+  const [isRetrying, setIsRetrying] = useState(false)
+  if (isLoading) {
+    return (
+      <p role="status">
+        {isRetrying ? 'Trying again…' : 'Restoring your session…'}
+      </p>
+    )
+  }
   if (initializationError) {
     return (
       <main className="flow-page">
         <p className="flow-error" role="alert">{initializationError}</p>
+        {isRetrying && <p role="status">Trying again…</p>}
+        <button
+          className="outline-action"
+          type="button"
+          disabled={isRetrying}
+          onClick={async () => {
+            if (isRetrying) return
+            setIsRetrying(true)
+            try {
+              await retrySessionInitialization()
+            } finally {
+              setIsRetrying(false)
+            }
+          }}
+        >
+          {isRetrying ? 'Trying again…' : 'Try again'}
+        </button>
       </main>
     )
   }
@@ -41,7 +70,13 @@ function ProfileRoute({
   page: 'dashboard' | 'onboarding'
   children: ReactNode
 }) {
-  const { user, isLoading, initializationError } = useAuth()
+  const {
+    user,
+    isLoading,
+    initializationError,
+    retrySessionInitialization,
+  } = useAuth()
+  const [isRetrying, setIsRetrying] = useState(false)
   const userId = user?.id
   const [retryCount, setRetryCount] = useState(0)
   const [profileCheck, setProfileCheck] = useState<{
@@ -78,11 +113,34 @@ function ProfileRoute({
     }
   }, [isLoading, page, retryCount, userId])
 
-  if (isLoading) return <p role="status">Restoring your session…</p>
+  if (isLoading) {
+    return (
+      <p role="status">
+        {isRetrying ? 'Trying again…' : 'Restoring your session…'}
+      </p>
+    )
+  }
   if (initializationError) {
     return (
       <main className="flow-page">
         <p className="flow-error" role="alert">{initializationError}</p>
+        {isRetrying && <p role="status">Trying again…</p>}
+        <button
+          className="outline-action"
+          type="button"
+          disabled={isRetrying}
+          onClick={async () => {
+            if (isRetrying) return
+            setIsRetrying(true)
+            try {
+              await retrySessionInitialization()
+            } finally {
+              setIsRetrying(false)
+            }
+          }}
+        >
+          {isRetrying ? 'Trying again…' : 'Try again'}
+        </button>
       </main>
     )
   }

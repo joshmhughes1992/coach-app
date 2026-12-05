@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { FlowLayout } from '../components/FlowLayout'
@@ -9,12 +10,14 @@ export function AuthCallbackPage() {
     isLoading,
     initializationError,
     isPasswordRecovery,
+    retrySessionInitialization,
   } = useAuth()
+  const [isRetrying, setIsRetrying] = useState(false)
 
   if (isLoading) {
     return (
       <FlowLayout title="Completing sign in" description="Verifying your Supabase session.">
-        <p role="status">Please wait…</p>
+        <p role="status">{isRetrying ? 'Trying again…' : 'Please wait…'}</p>
       </FlowLayout>
     )
   }
@@ -23,6 +26,23 @@ export function AuthCallbackPage() {
     return (
       <FlowLayout title="Unable to complete sign in" description="Your authentication session could not be restored.">
         <p className="flow-error" role="alert">{initializationError}</p>
+        {isRetrying && <p role="status">Trying again…</p>}
+        <button
+          className="outline-action"
+          type="button"
+          disabled={isRetrying}
+          onClick={async () => {
+            if (isRetrying) return
+            setIsRetrying(true)
+            try {
+              await retrySessionInitialization()
+            } finally {
+              setIsRetrying(false)
+            }
+          }}
+        >
+          {isRetrying ? 'Trying again…' : 'Try again'}
+        </button>
         <Link className="flow-text-link" to="/login">Return to login</Link>
       </FlowLayout>
     )

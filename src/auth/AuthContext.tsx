@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { AuthContext } from './context'
 import { supabase } from '../lib/supabase'
@@ -8,6 +8,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true)
   const [initializationError, setInitializationError] = useState<string | null>(null)
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false)
+  const retrySessionInitializationPending = useRef(false)
 
   useEffect(() => {
     let active = true
@@ -93,6 +94,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { error } = await supabase.auth.updateUser({ password })
       if (!error) setIsPasswordRecovery(false)
       return error
+    },
+    async retrySessionInitialization() {
+      if (retrySessionInitializationPending.current) return
+      retrySessionInitializationPending.current = true
+      setIsLoading(true)
+      setInitializationError(null)
+      try {
+        const { data, error } = await supabase.auth.getSession()
+        if (error) {
+          setInitializationError(error.message)
+          return
+        }
+        setSession(data.session)
+      } catch (caughtError: unknown) {
+        setInitializationError(
+          caughtError instanceof Error
+            ? caughtError.message
+            : 'Unable to restore your Supabase session.',
+        )
+      } finally {
+        retrySessionInitializationPending.current = false
+        setIsLoading(false)
+      }
     },
     isPasswordRecovery,
     async signInWithGoogle() {

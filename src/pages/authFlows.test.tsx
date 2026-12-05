@@ -48,6 +48,7 @@ function createAuthValue(overrides: Partial<AuthContextValue> = {}): AuthContext
     sendMagicLink: vi.fn(async () => null),
     sendPasswordResetEmail: vi.fn(async () => null),
     updatePassword: vi.fn(async () => null),
+    retrySessionInitialization: vi.fn(async () => undefined),
     isPasswordRecovery: false,
     signInWithGoogle: vi.fn(async () => null),
     signOut: vi.fn(async () => null),
@@ -576,6 +577,64 @@ describe('Supabase authentication flows', () => {
     expect(screen.queryByText('Build your profile')).not.toBeInTheDocument()
   })
 
+  it('shows protected-route session retry feedback and retries initialization', async () => {
+    const user = userEvent.setup()
+    let resolveRetry!: () => void
+    const auth = createAuthValue({
+      initializationError: 'Session restoration failed',
+      retrySessionInitialization: vi.fn(() => new Promise<void>((resolve) => {
+        resolveRetry = resolve
+      })),
+    })
+    renderWithAuth(<AppRoutes />, auth, '/dashboard')
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(auth.retrySessionInitialization).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('status')).toHaveTextContent('Trying again…')
+    resolveRetry()
+  })
+
+  it('shows callback session retry feedback and retries initialization', async () => {
+    const user = userEvent.setup()
+    let resolveRetry!: () => void
+    const auth = createAuthValue({
+      initializationError: 'Session restoration failed',
+      retrySessionInitialization: vi.fn(() => new Promise<void>((resolve) => {
+        resolveRetry = resolve
+      })),
+    })
+    renderWithAuth(<AppRoutes />, auth, '/auth/callback')
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(auth.retrySessionInitialization).toHaveBeenCalledTimes(1)
+    expect(await screen.findByRole('status')).toHaveTextContent('Trying again…')
+    resolveRetry()
+  })
+
+  it('retries a failed profile-existence check and preserves completed routing', async () => {
+    const user = userEvent.setup()
+    profileMocks.profileExists
+      .mockRejectedValueOnce(new Error('We could not check your profile. Check your internet connection and try again.'))
+      .mockResolvedValueOnce(true)
+
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+      '/dashboard',
+    )
+
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
+    })
+    expect(profileMocks.profileExists).toHaveBeenCalledTimes(2)
+  })
+
   it('renders the development roadmap without an authenticated user', () => {
     renderWithAuth(
       <>
@@ -671,7 +730,7 @@ describe('Supabase authentication flows', () => {
       '/member',
     )
 
-    await user.click(screen.getByRole('button', { name: 'Log out' }))
+    await user.click(screen.getByRole('button', { name: 'Sign out' }))
     expect(auth.signOut).toHaveBeenCalledOnce()
     expect(await screen.findByText('Signed out')).toBeInTheDocument()
     expect(screen.getByLabelText('Current route')).toHaveTextContent('/')
@@ -699,7 +758,7 @@ describe('Supabase authentication flows', () => {
       '/member',
     )
 
-    await user.click(screen.getByRole('button', { name: 'Log out' }))
+    await user.click(screen.getByRole('button', { name: 'Sign out' }))
     await user.click(screen.getByRole('button', { name: 'Signing out…' }))
     expect(screen.getByRole('button', { name: 'Signing out…' })).toBeDisabled()
     expect(auth.signOut).toHaveBeenCalledTimes(1)
@@ -719,11 +778,11 @@ describe('Supabase authentication flows', () => {
     })
     renderWithAuth(<MemberHeader />, auth)
 
-    await user.click(screen.getByRole('button', { name: 'Log out' }))
+    await user.click(screen.getByRole('button', { name: 'Sign out' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'We could not log out. Please try again.',
+      'We could not sign you out. Please try again.',
     )
-    expect(screen.getByRole('button', { name: 'Log out' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeEnabled()
     expect(screen.queryByText('Logout unavailable')).not.toBeInTheDocument()
   })
 })

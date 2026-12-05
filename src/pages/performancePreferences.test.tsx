@@ -50,6 +50,7 @@ const authValue = {
   sendMagicLink: async () => null,
   sendPasswordResetEmail: async () => null,
   updatePassword: async () => null,
+  retrySessionInitialization: async () => undefined,
   isPasswordRecovery: false,
   signInWithGoogle: async () => null,
   signOut: async () => null,
