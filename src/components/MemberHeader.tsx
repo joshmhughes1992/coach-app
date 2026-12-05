@@ -7,18 +7,23 @@ export function MemberHeader() {
   const navigate = useNavigate()
   const { email, signOut } = useAuth()
   const [logoutError, setLogoutError] = useState('')
+  const [isSigningOut, setIsSigningOut] = useState(false)
 
   async function handleSignOut() {
+    if (isSigningOut) return
     setLogoutError('')
+    setIsSigningOut(true)
     try {
       const error = await signOut()
       if (error) {
-        setLogoutError(error.message)
+        setLogoutError('We could not sign you out. Please try again.')
         return
       }
       navigate('/', { replace: true })
-    } catch (caughtError) {
-      setLogoutError(caughtError instanceof Error ? caughtError.message : 'Unable to log out.')
+    } catch {
+      setLogoutError('We could not sign you out. Please try again.')
+    } finally {
+      setIsSigningOut(false)
     }
   }
 
@@ -32,7 +37,14 @@ export function MemberHeader() {
       </nav>
       <div className="dashboard-user">
         <span>{email}</span>
-        <button className="outline-action" type="button" onClick={handleSignOut}>Log out</button>
+        <button
+          className="outline-action"
+          type="button"
+          disabled={isSigningOut}
+          onClick={handleSignOut}
+        >
+          {isSigningOut ? 'Signing out…' : 'Sign out'}
+        </button>
       </div>
       {logoutError && <p className="flow-error" role="alert">{logoutError}</p>}
     </header>

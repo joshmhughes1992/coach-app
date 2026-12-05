@@ -16,6 +16,7 @@ export function SignupPage() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isGoogleSigningIn, setIsGoogleSigningIn] = useState(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -44,18 +45,19 @@ export function SignupPage() {
   }
 
   async function handleGoogleSignUp() {
+    if (isGoogleSigningIn) return
     setError('')
     setMessage('')
-    setIsSubmitting(true)
+    setIsGoogleSigningIn(true)
     try {
       const googleError = await signInWithGoogle()
       if (googleError) {
         setError(GOOGLE_AUTH_ERROR)
-        setIsSubmitting(false)
       }
     } catch {
       setError(GOOGLE_AUTH_ERROR)
-      setIsSubmitting(false)
+    } finally {
+      setIsGoogleSigningIn(false)
     }
   }
 
@@ -106,11 +108,11 @@ export function SignupPage() {
       <button
         className="google-button"
         type="button"
-        disabled={isSubmitting}
+        disabled={isGoogleSigningIn}
         onClick={() => void handleGoogleSignUp()}
       >
         <span className="google-g" aria-hidden="true">G</span>
-        Continue with Google
+        {isGoogleSigningIn ? 'Connecting to Google…' : 'Continue with Google'}
       </button>
 
       {message && <p className="flow-message" role="status">{message}</p>}

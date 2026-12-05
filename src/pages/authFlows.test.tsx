@@ -163,6 +163,60 @@ describe('Supabase authentication flows', () => {
     expect(auth.signInWithGoogle).toHaveBeenCalledOnce()
   })
 
+  it('shows pending Google and magic-link states and prevents duplicate requests', async () => {
+    const user = userEvent.setup()
+    let resolveMagicLink!: (value: AuthError | null) => void
+    let resolveGoogle!: (value: AuthError | null) => void
+    const auth = createAuthValue({
+      sendMagicLink: vi.fn(() => new Promise<AuthError | null>((resolve) => {
+        resolveMagicLink = resolve
+      })),
+      signInWithGoogle: vi.fn(() => new Promise<AuthError | null>((resolve) => {
+        resolveGoogle = resolve
+      })),
+    })
+    renderWithAuth(<LoginPage />, auth)
+
+    await user.type(screen.getByLabelText('Email'), TEST_EMAIL)
+    await user.click(screen.getByRole('button', { name: 'Email me a magic link' }))
+    await user.click(screen.getByRole('button', { name: 'Sending sign-in link…' }))
+    expect(screen.getByRole('button', { name: 'Sending sign-in link…' })).toBeDisabled()
+    expect(auth.sendMagicLink).toHaveBeenCalledTimes(1)
+
+    await user.click(screen.getByRole('button', { name: 'Continue with Google' }))
+    await user.click(screen.getByRole('button', { name: 'Connecting to Google…' }))
+    expect(screen.getByRole('button', { name: 'Connecting to Google…' })).toBeDisabled()
+    expect(auth.signInWithGoogle).toHaveBeenCalledTimes(1)
+
+    resolveMagicLink(null)
+    resolveGoogle(null)
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Email me a magic link' })).toBeEnabled()
+      expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeEnabled()
+    })
+  })
+
+  it('shows pending Google state and prevents duplicate signup requests', async () => {
+    const user = userEvent.setup()
+    let resolveGoogle!: (value: AuthError | null) => void
+    const auth = createAuthValue({
+      signInWithGoogle: vi.fn(() => new Promise<AuthError | null>((resolve) => {
+        resolveGoogle = resolve
+      })),
+    })
+    renderWithAuth(<SignupPage />, auth)
+
+    await user.click(screen.getByRole('button', { name: 'Continue with Google' }))
+    await user.click(screen.getByRole('button', { name: 'Connecting to Google…' }))
+    expect(screen.getByRole('button', { name: 'Connecting to Google…' })).toBeDisabled()
+    expect(auth.signInWithGoogle).toHaveBeenCalledTimes(1)
+
+    resolveGoogle(null)
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeEnabled()
+    })
+  })
+
   it('navigates from login to forgot password with the entered email', async () => {
     const user = userEvent.setup()
     const auth = createAuthValue()
@@ -623,6 +677,39 @@ describe('Supabase authentication flows', () => {
     expect(screen.getByLabelText('Current route')).toHaveTextContent('/')
   })
 
+  it('shows pending logout state and prevents duplicate sign-out requests', async () => {
+    const user = userEvent.setup()
+    let resolveSignOut!: (value: AuthError | null) => void
+    const auth = createAuthValue({
+      user: authenticatedUser,
+      email: TEST_EMAIL,
+      signOut: vi.fn(() => new Promise<AuthError | null>((resolve) => {
+        resolveSignOut = resolve
+      })),
+    })
+    renderWithAuth(
+      <>
+        <Routes>
+          <Route path="/member" element={<MemberHeader />} />
+          <Route path="/" element={<p>Signed out</p>} />
+        </Routes>
+        <LocationProbe />
+      </>,
+      auth,
+      '/member',
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Log out' }))
+    await user.click(screen.getByRole('button', { name: 'Signing out…' }))
+    expect(screen.getByRole('button', { name: 'Signing out…' })).toBeDisabled()
+    expect(auth.signOut).toHaveBeenCalledTimes(1)
+
+    resolveSignOut(null)
+    await waitFor(() => {
+      expect(screen.getByLabelText('Current route')).toHaveTextContent('/')
+    })
+  })
+
   it('surfaces Supabase sign-out failures without silently redirecting', async () => {
     const user = userEvent.setup()
     const auth = createAuthValue({
@@ -633,6 +720,10 @@ describe('Supabase authentication flows', () => {
     renderWithAuth(<MemberHeader />, auth)
 
     await user.click(screen.getByRole('button', { name: 'Log out' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Logout unavailable')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'We could not log out. Please try again.',
+    )
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeEnabled()
+    expect(screen.queryByText('Logout unavailable')).not.toBeInTheDocument()
   })
 })

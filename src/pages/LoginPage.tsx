@@ -24,6 +24,8 @@ export function LoginPage() {
   )
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isGoogleSigningIn, setIsGoogleSigningIn] = useState(false)
+  const [isSendingMagicLink, setIsSendingMagicLink] = useState(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -47,9 +49,10 @@ export function LoginPage() {
   }
 
   async function handleMagicLink() {
+    if (isSendingMagicLink) return
     setError('')
     setMessage('')
-    setIsSubmitting(true)
+    setIsSendingMagicLink(true)
     try {
       const magicLinkError = await sendMagicLink(email)
       if (magicLinkError) {
@@ -60,23 +63,24 @@ export function LoginPage() {
     } catch (caughtError) {
       setError(normalizeMagicLinkError(caughtError))
     } finally {
-      setIsSubmitting(false)
+      setIsSendingMagicLink(false)
     }
   }
 
   async function handleGoogleSignIn() {
+    if (isGoogleSigningIn) return
     setError('')
     setMessage('')
-    setIsSubmitting(true)
+    setIsGoogleSigningIn(true)
     try {
       const googleError = await signInWithGoogle()
       if (googleError) {
         setError(GOOGLE_AUTH_ERROR)
-        setIsSubmitting(false)
       }
     } catch {
       setError(GOOGLE_AUTH_ERROR)
-      setIsSubmitting(false)
+    } finally {
+      setIsGoogleSigningIn(false)
     }
   }
 
@@ -121,20 +125,20 @@ export function LoginPage() {
       <button
         className="outline-action"
         type="button"
-        disabled={isSubmitting || !email.trim()}
+        disabled={isSendingMagicLink || !email.trim()}
         onClick={() => void handleMagicLink()}
       >
-        Email me a magic link
+        {isSendingMagicLink ? 'Sending sign-in link…' : 'Email me a magic link'}
       </button>
       <div className="flow-divider"><span>or</span></div>
       <button
         className="google-button"
         type="button"
-        disabled={isSubmitting}
+        disabled={isGoogleSigningIn}
         onClick={() => void handleGoogleSignIn()}
       >
         <span className="google-g" aria-hidden="true">G</span>
-        Continue with Google
+        {isGoogleSigningIn ? 'Connecting to Google…' : 'Continue with Google'}
       </button>
 
       <p className="flow-switch">
