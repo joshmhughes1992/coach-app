@@ -522,6 +522,20 @@ describe('Supabase authentication flows', () => {
     expect(screen.queryByText('Build your profile')).not.toBeInTheDocument()
   })
 
+  it('renders the development roadmap without an authenticated user', () => {
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      createAuthValue(),
+      '/roadmap',
+    )
+
+    expect(screen.getByRole('heading', { name: 'Development Roadmap' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/roadmap')
+  })
+
   it('rejects direct reset-page access without a recovery session', () => {
     renderWithAuth(
       <AppRoutes />,

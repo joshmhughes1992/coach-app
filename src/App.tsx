@@ -179,9 +179,9 @@ export function AppRoutes() {
       <Route
         path="/roadmap"
         element={
-          <ProtectedRoute>
-            <RoadmapPage />
-          </ProtectedRoute>
+          import.meta.env.DEV
+            ? <RoadmapPage />
+            : <Navigate to="/" replace />
         }
       />
       <Route
