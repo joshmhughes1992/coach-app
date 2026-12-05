@@ -58,7 +58,7 @@ export default function RoadmapPage() {
     )
 
     return (
-        <div className="roadmap-layout">
+        <div className="roadmap-page roadmap-layout">
             <aside className="sidebar">
                 <div className="logo-placeholder">
                     LOGO
