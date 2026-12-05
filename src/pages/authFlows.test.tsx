@@ -106,6 +106,49 @@ describe('Supabase authentication flows', () => {
     expect(profileMocks.profileExists).toHaveBeenCalledWith(authenticatedUser.id)
   })
 
+  it('shows safe invalid-credential and login-network errors', async () => {
+    const user = userEvent.setup()
+    const auth = createAuthValue({
+      signInWithPassword: vi.fn(async () => ({
+        user: null,
+        session: null,
+        error: {
+          code: 'invalid_credentials',
+          status: 400,
+          message: 'Raw invalid credential provider detail',
+        } as AuthError,
+      })),
+    })
+    const { unmount } = renderWithAuth(<LoginPage />, auth)
+    await user.type(screen.getByLabelText('Email'), TEST_EMAIL)
+    await user.type(screen.getByLabelText('Password'), 'wrong-password')
+    await user.click(screen.getByRole('button', { name: 'Log in with password' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Email or password is incorrect.',
+    )
+    expect(screen.queryByText(/Raw invalid credential provider detail/)).not.toBeInTheDocument()
+
+    unmount()
+    const networkAuth = createAuthValue({
+      signInWithPassword: vi.fn(async () => ({
+        user: null,
+        session: null,
+        error: {
+          code: 'network_error',
+          status: 503,
+          message: 'Raw network detail',
+        } as AuthError,
+      })),
+    })
+    renderWithAuth(<LoginPage />, networkAuth)
+    await user.type(screen.getByLabelText('Email'), TEST_EMAIL)
+    await user.type(screen.getByLabelText('Password'), 'a-secure-password')
+    await user.click(screen.getByRole('button', { name: 'Log in with password' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'We could not sign you in. Check your connection and try again.',
+    )
+  })
+
   it('sends email magic links and starts Google OAuth from login', async () => {
     const user = userEvent.setup()
     const auth = createAuthValue()
@@ -217,6 +260,25 @@ describe('Supabase authentication flows', () => {
     expect(screen.getByLabelText('Current route')).toHaveTextContent('/login')
   })
 
+  it('shows neutral forgot-password rate-limit wording', async () => {
+    const user = userEvent.setup()
+    const auth = createAuthValue({
+      sendPasswordResetEmail: vi.fn(async () => ({
+        code: 'over_email_send_rate_limit',
+        status: 429,
+        message: 'Raw reset rate-limit detail',
+      } as AuthError)),
+    })
+    renderWithAuth(<AppRoutes />, auth, '/auth/forgot-password')
+
+    await user.type(screen.getByLabelText('Email'), TEST_EMAIL)
+    await user.click(screen.getByRole('button', { name: 'Send reset link' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Too many email requests have been made. Please wait before trying again.',
+    )
+    expect(screen.queryByText(/Raw reset rate-limit detail/)).not.toBeInTheDocument()
+  })
+
   it('does not create accounts when passwords do not match', async () => {
     const user = userEvent.setup()
     const auth = createAuthValue()
@@ -229,6 +291,115 @@ describe('Supabase authentication flows', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Passwords do not match.')
     expect(auth.signUpWithPassword).not.toHaveBeenCalled()
+  })
+
+  it('shows safe signup failures and neutral existing-account guidance', async () => {
+    const user = userEvent.setup()
+    const auth = createAuthValue({
+      signUpWithPassword: vi.fn(async () => ({
+        user: null,
+        session: null,
+        error: {
+          code: 'user_already_exists',
+          status: 422,
+          message: 'Raw user already registered detail',
+        } as AuthError,
+      })),
+    })
+    const { unmount } = renderWithAuth(<SignupPage />, auth)
+    await user.type(screen.getByLabelText('Email'), TEST_EMAIL)
+    await user.type(screen.getByLabelText('Password'), 'a-secure-password')
+    await user.type(screen.getByLabelText('Confirm password'), 'a-secure-password')
+    await user.click(screen.getByRole('button', { name: 'Create account with email' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'We could not create an account with these details. Try signing in or reset your password.',
+    )
+    expect(screen.queryByText(/Raw user already registered detail/)).not.toBeInTheDocument()
+
+    unmount()
+    const weakPasswordAuth = createAuthValue({
+      signUpWithPassword: vi.fn(async () => ({
+        user: null,
+        session: null,
+        error: {
+          code: 'weak_password',
+          status: 422,
+          message: 'Raw weak password detail',
+        } as AuthError,
+      })),
+    })
+    renderWithAuth(<SignupPage />, weakPasswordAuth)
+    await user.type(screen.getByLabelText('Email'), TEST_EMAIL)
+    await user.type(screen.getByLabelText('Password'), 'a-secure-password')
+    await user.type(screen.getByLabelText('Confirm password'), 'a-secure-password')
+    await user.click(screen.getByRole('button', { name: 'Create account with email' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Use a stronger password with at least 8 characters.',
+    )
+  })
+
+  it('shows safe Google initiation failures on login and signup', async () => {
+    const user = userEvent.setup()
+    const loginAuth = createAuthValue({
+      signInWithGoogle: vi.fn(async () => ({
+        code: 'oauth_error',
+        status: 400,
+        message: 'Raw OAuth provider detail',
+      } as AuthError)),
+    })
+    const { unmount } = renderWithAuth(<LoginPage />, loginAuth)
+    await user.click(screen.getByRole('button', { name: 'Continue with Google' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Unable to continue with Google. Please try again.',
+    )
+    expect(screen.queryByText(/Raw OAuth provider detail/)).not.toBeInTheDocument()
+
+    unmount()
+    const signupAuth = createAuthValue({
+      signInWithGoogle: vi.fn(async () => ({
+        code: 'oauth_error',
+        status: 400,
+        message: 'Raw OAuth provider detail',
+      } as AuthError)),
+    })
+    renderWithAuth(<SignupPage />, signupAuth)
+    await user.click(screen.getByRole('button', { name: 'Continue with Google' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Unable to continue with Google. Please try again.',
+    )
+  })
+
+  it('shows safe magic-link failure and rate-limit wording', async () => {
+    const user = userEvent.setup()
+    const auth = createAuthValue({
+      sendMagicLink: vi.fn(async () => ({
+        code: 'email_send_failed',
+        status: 500,
+        message: 'Raw magic-link delivery detail',
+      } as AuthError)),
+    })
+    const { unmount } = renderWithAuth(<LoginPage />, auth)
+    await user.type(screen.getByLabelText('Email'), TEST_EMAIL)
+    await user.click(screen.getByRole('button', { name: 'Email me a magic link' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'We could not send a sign-in link. Please try again.',
+    )
+    expect(screen.queryByText(/Raw magic-link delivery detail/)).not.toBeInTheDocument()
+
+    unmount()
+    const rateLimitedAuth = createAuthValue({
+      sendMagicLink: vi.fn(async () => ({
+        code: 'over_email_send_rate_limit',
+        status: 429,
+        message: 'Raw rate-limit detail',
+      } as AuthError)),
+    })
+    renderWithAuth(<LoginPage />, rateLimitedAuth)
+    await user.type(screen.getByLabelText('Email'), TEST_EMAIL)
+    await user.click(screen.getByRole('button', { name: 'Email me a magic link' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Too many email requests have been made. Please wait before trying again.',
+    )
   })
 
   it('creates email/password accounts and explains the email-confirmation step', async () => {

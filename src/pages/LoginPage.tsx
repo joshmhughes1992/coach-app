@@ -2,6 +2,11 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { FlowLayout } from '../components/FlowLayout'
+import {
+  GOOGLE_AUTH_ERROR,
+  normalizeLoginError,
+  normalizeMagicLinkError,
+} from '../lib/authErrors'
 
 export function LoginPage() {
   const navigate = useNavigate()
@@ -28,14 +33,14 @@ export function LoginPage() {
     try {
       const result = await signInWithPassword(email, password)
       if (result.error) {
-        setError(result.error.message)
+        setError(normalizeLoginError(result.error))
       } else if (result.user) {
         navigate('/dashboard', { replace: true })
       } else {
         setError('Supabase did not return an authenticated user. Please try again.')
       }
     } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : 'Unable to sign in.')
+      setError(normalizeLoginError(caughtError))
     } finally {
       setIsSubmitting(false)
     }
@@ -48,12 +53,12 @@ export function LoginPage() {
     try {
       const magicLinkError = await sendMagicLink(email)
       if (magicLinkError) {
-        setError(magicLinkError.message)
+        setError(normalizeMagicLinkError(magicLinkError))
       } else {
         setMessage('Check your email for a secure sign-in link.')
       }
     } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : 'Unable to send a sign-in link.')
+      setError(normalizeMagicLinkError(caughtError))
     } finally {
       setIsSubmitting(false)
     }
@@ -66,11 +71,11 @@ export function LoginPage() {
     try {
       const googleError = await signInWithGoogle()
       if (googleError) {
-        setError(googleError.message)
+        setError(GOOGLE_AUTH_ERROR)
         setIsSubmitting(false)
       }
-    } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : 'Unable to start Google sign-in.')
+    } catch {
+      setError(GOOGLE_AUTH_ERROR)
       setIsSubmitting(false)
     }
   }

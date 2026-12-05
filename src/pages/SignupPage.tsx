@@ -2,6 +2,10 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { FlowLayout } from '../components/FlowLayout'
+import {
+  GOOGLE_AUTH_ERROR,
+  normalizeSignupError,
+} from '../lib/authErrors'
 
 export function SignupPage() {
   const navigate = useNavigate()
@@ -26,14 +30,14 @@ export function SignupPage() {
     try {
       const result = await signUpWithPassword(email, password)
       if (result.error) {
-        setError(result.error.message)
+        setError(normalizeSignupError(result.error))
       } else if (result.session && result.user) {
         navigate('/dashboard', { replace: true })
       } else {
         setMessage('Check your email to confirm your account. You will be redirected to profile setup afterward.')
       }
     } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : 'Unable to create your account.')
+      setError(normalizeSignupError(caughtError))
     } finally {
       setIsSubmitting(false)
     }
@@ -46,11 +50,11 @@ export function SignupPage() {
     try {
       const googleError = await signInWithGoogle()
       if (googleError) {
-        setError(googleError.message)
+        setError(GOOGLE_AUTH_ERROR)
         setIsSubmitting(false)
       }
-    } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : 'Unable to start Google sign-in.')
+    } catch {
+      setError(GOOGLE_AUTH_ERROR)
       setIsSubmitting(false)
     }
   }

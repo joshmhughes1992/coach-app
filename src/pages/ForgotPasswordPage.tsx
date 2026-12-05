@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { FlowLayout } from '../components/FlowLayout'
+import { normalizePasswordResetError } from '../lib/authErrors'
 
 function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
@@ -35,12 +36,12 @@ export default function ForgotPasswordPage() {
     try {
       const resetError = await sendPasswordResetEmail(email)
       if (resetError) {
-        setError('We could not send a password reset email. Please try again.')
+        setError(normalizePasswordResetError(resetError))
       } else {
         setMessage('If an account exists for this email, a password reset link will be sent.')
       }
-    } catch {
-      setError('We could not send a password reset email. Please try again.')
+    } catch (caughtError) {
+      setError(normalizePasswordResetError(caughtError))
     } finally {
       setIsSubmitting(false)
     }
