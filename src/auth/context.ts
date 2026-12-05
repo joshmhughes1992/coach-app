@@ -18,6 +18,9 @@ export type AuthContextValue = {
     error: AuthError | null
   }>
   sendMagicLink: (email: string) => Promise<AuthError | null>
+  sendPasswordResetEmail: (email: string) => Promise<AuthError | null>
+  updatePassword: (password: string) => Promise<AuthError | null>
+  isPasswordRecovery: boolean
   signInWithGoogle: () => Promise<AuthError | null>
   signOut: () => Promise<AuthError | null>
 }

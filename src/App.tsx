@@ -14,6 +14,7 @@ import { CoachingTransparencyPage } from './pages/CoachingTransparencyPage'
 import { GoalPlannerPage } from './pages/GoalPlannerPage'
 import { WorkoutsPage } from './pages/WorkoutsPage'
 import { AuthCallbackPage } from './pages/AuthCallbackPage'
+import PasswordResetPage from './pages/PasswordResetPage'
 import RoadmapPage from './pages/RoadmapPage'
 import DevelopmentPathPage from "./pages/DevelopmentPathPage";
 import './App.css'
@@ -116,6 +117,7 @@ export function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/auth/callback" element={<AuthCallbackPage />} />
+      <Route path="/auth/reset-password" element={<PasswordResetPage />} />
       <Route
         path="/onboarding"
         element={

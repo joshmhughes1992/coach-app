@@ -48,6 +48,9 @@ const authValue = {
   signInWithPassword: async () => ({ user: null, session: null, error: null }),
   signUpWithPassword: async () => ({ user: null, session: null, error: null }),
   sendMagicLink: async () => null,
+  sendPasswordResetEmail: async () => null,
+  updatePassword: async () => null,
+  isPasswordRecovery: false,
   signInWithGoogle: async () => null,
   signOut: async () => null,
 } satisfies AuthContextValue

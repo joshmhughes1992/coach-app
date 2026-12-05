@@ -11,6 +11,8 @@ const authMocks = vi.hoisted(() => ({
   signUp: vi.fn(),
   signInWithOtp: vi.fn(),
   signInWithOAuth: vi.fn(),
+  resetPasswordForEmail: vi.fn(),
+  updateUser: vi.fn(),
   signOut: vi.fn(),
 }))
 
@@ -47,6 +49,8 @@ describe('AuthProvider', () => {
     })
     authMocks.signInWithOtp.mockResolvedValue({ error: null })
     authMocks.signInWithOAuth.mockResolvedValue({ error: null })
+    authMocks.resetPasswordForEmail.mockResolvedValue({ error: null })
+    authMocks.updateUser.mockResolvedValue({ error: null })
     authMocks.signOut.mockResolvedValue({ error: null })
   })
 
@@ -99,6 +103,12 @@ describe('AuthProvider', () => {
           <button onClick={() => void auth.sendMagicLink(' User@Example.com ')}>
             Send magic link
           </button>
+          <button onClick={() => void auth.sendPasswordResetEmail(' User@Example.com ')}>
+            Send password reset
+          </button>
+          <button onClick={() => void auth.updatePassword('new-password')}>
+            Update password
+          </button>
           <button onClick={() => void auth.signInWithGoogle()}>Google sign in</button>
           <button onClick={() => void auth.signOut()}>Sign out</button>
         </>
@@ -114,6 +124,8 @@ describe('AuthProvider', () => {
     await user.click(screen.getByRole('button', { name: 'Password sign in' }))
     await user.click(screen.getByRole('button', { name: 'Password sign up' }))
     await user.click(screen.getByRole('button', { name: 'Send magic link' }))
+    await user.click(screen.getByRole('button', { name: 'Send password reset' }))
+    await user.click(screen.getByRole('button', { name: 'Update password' }))
     await user.click(screen.getByRole('button', { name: 'Google sign in' }))
     await user.click(screen.getByRole('button', { name: 'Sign out' }))
 
@@ -133,10 +145,41 @@ describe('AuthProvider', () => {
         shouldCreateUser: false,
       },
     })
+    expect(authMocks.resetPasswordForEmail).toHaveBeenCalledWith(
+      'user@example.com',
+      { redirectTo: `${window.location.origin}/auth/callback` },
+    )
+    expect(authMocks.updateUser).toHaveBeenCalledWith({ password: 'new-password' })
     expect(authMocks.signInWithOAuth).toHaveBeenCalledWith({
       provider: 'google',
       options: { redirectTo: `${window.location.origin}/auth/callback` },
     })
     expect(authMocks.signOut).toHaveBeenCalledOnce()
+  })
+
+  it('sets recovery state only for PASSWORD_RECOVERY events', async () => {
+    authMocks.onAuthStateChange.mockImplementation((
+      callback: (event: string, session: unknown) => void,
+    ) => {
+      callback('PASSWORD_RECOVERY', {
+        user: { email: 'restored@example.com' },
+      })
+      return {
+        data: { subscription: { unsubscribe: vi.fn() } },
+      }
+    })
+
+    function RecoveryProbe() {
+      const { isPasswordRecovery } = useAuth()
+      return <output>{isPasswordRecovery ? 'recovery' : 'not recovery'}</output>
+    }
+
+    render(
+      <AuthProvider>
+        <RecoveryProbe />
+      </AuthProvider>,
+    )
+
+    await waitFor(() => expect(screen.getByText('recovery')).toBeInTheDocument())
   })
 })

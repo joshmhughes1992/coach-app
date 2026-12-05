@@ -46,6 +46,9 @@ function createAuthValue(overrides: Partial<AuthContextValue> = {}): AuthContext
       error: null,
     })),
     sendMagicLink: vi.fn(async () => null),
+    sendPasswordResetEmail: vi.fn(async () => null),
+    updatePassword: vi.fn(async () => null),
+    isPasswordRecovery: false,
     signInWithGoogle: vi.fn(async () => null),
     signOut: vi.fn(async () => null),
     ...overrides,
@@ -117,6 +120,35 @@ describe('Supabase authentication flows', () => {
     expect(auth.signInWithGoogle).toHaveBeenCalledOnce()
   })
 
+  it('requests password reset with neutral success and failure messages', async () => {
+    const user = userEvent.setup()
+    const auth = createAuthValue({
+      sendPasswordResetEmail: vi.fn(async () => null),
+    })
+    const { unmount } = renderWithAuth(<LoginPage />, auth)
+
+    await user.type(screen.getByLabelText('Email'), TEST_EMAIL)
+    await user.click(screen.getByRole('button', { name: 'Forgot password?' }))
+    await user.click(screen.getByRole('button', { name: 'Send reset link' }))
+
+    expect(auth.sendPasswordResetEmail).toHaveBeenCalledWith(TEST_EMAIL)
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'If an account exists for this email, a password reset link will be sent.',
+    )
+
+    unmount()
+    const failingAuth = createAuthValue({
+      sendPasswordResetEmail: vi.fn(async () => new AuthError('Reset unavailable')),
+    })
+    renderWithAuth(<LoginPage />, failingAuth)
+    await user.type(screen.getByLabelText('Email'), TEST_EMAIL)
+    await user.click(screen.getByRole('button', { name: 'Forgot password?' }))
+    await user.click(screen.getByRole('button', { name: 'Send reset link' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'We could not send a password reset email. Please try again.',
+    )
+  })
+
   it('does not create accounts when passwords do not match', async () => {
     const user = userEvent.setup()
     const auth = createAuthValue()
@@ -153,6 +185,33 @@ describe('Supabase authentication flows', () => {
     )
 
     expect(await screen.findByText('Build your profile')).toBeInTheDocument()
+  })
+
+  it('routes a valid password recovery session to the reset-password page', () => {
+    renderWithAuth(
+      <AppRoutes />,
+      createAuthValue({
+        user: authenticatedUser,
+        email: TEST_EMAIL,
+        isPasswordRecovery: true,
+      }),
+      '/auth/callback',
+    )
+
+    expect(screen.getByRole('heading', { name: 'Choose a new password' })).toBeInTheDocument()
+  })
+
+  it('shows a safe error for invalid recovery callbacks', () => {
+    renderWithAuth(
+      <AppRoutes />,
+      createAuthValue(),
+      '/auth/callback?error=access_denied&error_code=otp_expired',
+    )
+
+    expect(screen.getByRole('heading', { name: 'Password reset link unavailable' })).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Request a new password reset link and try again.',
+    )
   })
 
   it('skips onboarding when the authenticated user already has a profile row', async () => {
@@ -222,6 +281,69 @@ describe('Supabase authentication flows', () => {
 
     expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
     expect(screen.queryByText('Build your profile')).not.toBeInTheDocument()
+  })
+
+  it('rejects direct reset-page access without a recovery session', () => {
+    renderWithAuth(
+      <AppRoutes />,
+      createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+      '/auth/reset-password',
+    )
+
+    expect(screen.getByRole('heading', { name: 'Reset link unavailable' })).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Request a new password reset link and try again.',
+    )
+  })
+
+  it('rejects mismatched passwords and updates the password on success', async () => {
+    const user = userEvent.setup()
+    const auth = createAuthValue({
+      user: authenticatedUser,
+      email: TEST_EMAIL,
+      isPasswordRecovery: true,
+      updatePassword: vi.fn(async () => null),
+      signOut: vi.fn(async () => null),
+    })
+    renderWithAuth(<AppRoutes />, auth, '/auth/reset-password')
+
+    await user.type(screen.getByLabelText('New password'), 'new-password')
+    await user.type(screen.getByLabelText('Confirm new password'), 'different-password')
+    await user.click(screen.getByRole('button', { name: 'Update password' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Passwords do not match.')
+    expect(auth.updatePassword).not.toHaveBeenCalled()
+
+    await user.clear(screen.getByLabelText('Confirm new password'))
+    await user.type(screen.getByLabelText('Confirm new password'), 'new-password')
+    await user.click(screen.getByRole('button', { name: 'Update password' }))
+
+    expect(auth.updatePassword).toHaveBeenCalledWith('new-password')
+    expect(auth.signOut).toHaveBeenCalledOnce()
+    expect(await screen.findByText('Welcome back')).toBeInTheDocument()
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Your password was updated. Please sign in.',
+    )
+  })
+
+  it('displays a safe password-update failure', async () => {
+    const user = userEvent.setup()
+    const auth = createAuthValue({
+      user: authenticatedUser,
+      email: TEST_EMAIL,
+      isPasswordRecovery: true,
+      updatePassword: vi.fn(async () => new AuthError('Update unavailable')),
+      signOut: vi.fn(async () => null),
+    })
+    renderWithAuth(<AppRoutes />, auth, '/auth/reset-password')
+
+    await user.type(screen.getByLabelText('New password'), 'new-password')
+    await user.type(screen.getByLabelText('Confirm new password'), 'new-password')
+    await user.click(screen.getByRole('button', { name: 'Update password' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'We could not update your password. The link may have expired. Please request a new reset.',
+    )
+    expect(auth.signOut).not.toHaveBeenCalled()
   })
 
   it('logs out after Supabase confirms sign-out', async () => {

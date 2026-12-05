@@ -1,21 +1,27 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { FlowLayout } from '../components/FlowLayout'
 
 export function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const {
     signInWithPassword,
     sendMagicLink,
+    sendPasswordResetEmail,
     signInWithGoogle,
     initializationError,
   } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState(
+    (location.state as { message?: string } | null)?.message ?? '',
+  )
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [showPasswordReset, setShowPasswordReset] = useState(false)
+  const [resetEmail, setResetEmail] = useState('')
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -72,6 +78,29 @@ export function LoginPage() {
     }
   }
 
+  async function handlePasswordReset(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError('')
+    setMessage('')
+    if (!resetEmail.trim()) {
+      setError('Enter your email address.')
+      return
+    }
+    setIsSubmitting(true)
+    try {
+      const resetError = await sendPasswordResetEmail(resetEmail)
+      if (resetError) {
+        setError('We could not send a password reset email. Please try again.')
+      } else {
+        setMessage('If an account exists for this email, a password reset link will be sent.')
+      }
+    } catch {
+      setError('We could not send a password reset email. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   return (
     <FlowLayout title="Welcome back" description="Log in to pick up where you left off.">
       {initializationError && <p className="flow-error" role="alert">{initializationError}</p>}
@@ -111,6 +140,36 @@ export function LoginPage() {
       >
         Email me a magic link
       </button>
+      <button
+        className="flow-text-link"
+        type="button"
+        onClick={() => {
+          setError('')
+          setMessage('')
+          setResetEmail(email)
+          setShowPasswordReset((current) => !current)
+        }}
+      >
+        Forgot password?
+      </button>
+      {showPasswordReset && (
+        <form className="flow-form" onSubmit={handlePasswordReset}>
+          <label className="flow-field">
+            <span>Email</span>
+            <input
+              autoComplete="email"
+              type="email"
+              value={resetEmail}
+              onChange={(event) => setResetEmail(event.target.value)}
+              placeholder="you@example.com"
+              required
+            />
+          </label>
+          <button className="flow-submit" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? 'Sending reset link…' : 'Send reset link'}
+          </button>
+        </form>
+      )}
       <div className="flow-divider"><span>or</span></div>
       <button
         className="google-button"

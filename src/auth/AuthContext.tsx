@@ -7,12 +7,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [initializationError, setInitializationError] = useState<string | null>(null)
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false)
 
   useEffect(() => {
     let active = true
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession)
       setInitializationError(null)
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsPasswordRecovery(Boolean(nextSession))
+      } else if (
+        event === 'SIGNED_OUT' ||
+        event === 'SIGNED_IN' ||
+        event === 'USER_UPDATED'
+      ) {
+        setIsPasswordRecovery(false)
+      }
       setIsLoading(false)
     })
 
@@ -72,6 +82,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       return error
     },
+    async sendPasswordResetEmail(email: string) {
+      const { error } = await supabase.auth.resetPasswordForEmail(
+        email.trim().toLowerCase(),
+        { redirectTo: `${window.location.origin}/auth/callback` },
+      )
+      return error
+    },
+    async updatePassword(password: string) {
+      const { error } = await supabase.auth.updateUser({ password })
+      if (!error) setIsPasswordRecovery(false)
+      return error
+    },
+    isPasswordRecovery,
     async signInWithGoogle() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -81,9 +104,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     async signOut() {
       const { error } = await supabase.auth.signOut()
+      setIsPasswordRecovery(false)
       return error
     },
-  }), [initializationError, isLoading, session])
+  }), [initializationError, isLoading, isPasswordRecovery, session])
 
   return (
     <AuthContext.Provider value={value}>
