@@ -512,10 +512,9 @@ export function DashboardPage() {
       <section className="dashboard-actions-region" aria-labelledby="dashboard-actions-heading">
         <h2 id="dashboard-actions-heading" className="dashboard-region-heading">Quick actions</h2>
         <div className="dashboard-actions">
-          <Link className="button button--primary" to="/onboarding">Edit profile</Link>
-          <Link className="button button--secondary" to="/goal-planner">Goal action planner</Link>
           <Link className="button button--secondary" to="/workouts">Log workout</Link>
-          <Link className="button button--secondary" to="/coaching-transparency">Why coaching?</Link>
+          <Link className="button button--secondary" to="/goal-planner">Plan goal actions</Link>
+          <Link className="button button--secondary" to="/coaching-transparency">How coaching works</Link>
         </div>
       </section>
     </main>
