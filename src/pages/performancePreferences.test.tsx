@@ -417,8 +417,8 @@ describe('performance-focused experience', () => {
       saveOnboardingData(TEST_EMAIL, profile)
       const { unmount } = renderWithAuth(<DashboardPage />)
 
-      expect(screen.getByText(profile === youthUser ? 'STRENGTH GOALS' : 'TRACKED LIFT GOALS'))
-        .toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Strength goals' })).toBeInTheDocument()
+      expect(screen.queryByText(/Tracked Lift Goals/i)).not.toBeInTheDocument()
       expect(screen.getByText(profile.lifts[0].name)).toBeInTheDocument()
       expect(screen.queryByText(/BODYWEIGHT GOAL|BODYWEIGHT TREND|BODYWEIGHT INSIGHTS/i))
         .not.toBeInTheDocument()
@@ -428,11 +428,119 @@ describe('performance-focused experience', () => {
         expect(screen.getByText('TRAINING CONSISTENCY')).toBeInTheDocument()
         expect(screen.getByText('EFFORT TREND')).toBeInTheDocument()
         expect(screen.queryByText('READINESS TREND')).not.toBeInTheDocument()
-        expect(screen.getByText(/Best 1RM/)).toBeInTheDocument()
       }
 
       unmount()
     }
+  })
+
+  it('renders a compact Strength goals summary with honest incomplete and target-date states', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    renderWithAuth(<DashboardPage />)
+
+    const goalsRegion = screen.getByRole('region', { name: 'Primary summary' })
+    const goalsHeading = within(goalsRegion).getByRole('heading', { name: 'Strength goals' })
+    const goalsCard = goalsHeading.closest('article')
+    expect(goalsCard).not.toBeNull()
+    const summary = within(goalsCard as HTMLElement)
+    expect(summary.getByRole('list')).toBeInTheDocument()
+    expect(summary.getAllByRole('listitem')).toHaveLength(1)
+    expect(summary.getByText('Bench Press')).toBeInTheDocument()
+    expect(summary.getByText('Estimated 1RM')).toBeInTheDocument()
+    expect(summary.getByText('— / 100 kg')).toBeInTheDocument()
+    expect(summary.getByText('Target date: July 2027')).toBeInTheDocument()
+    expect(summary.getByText('Log this exercise to see progress toward the goal.')).toBeInTheDocument()
+    expect(summary.queryByText(/Best 1RM|30 days|Confidence|Factors used|Likely|Conservative/i))
+      .not.toBeInTheDocument()
+    expect(summary.getByRole('link', { name: 'View goal details' }))
+      .toHaveAttribute('href', '/exercises/bench-press')
+  })
+
+  it('renders one compact row per supported goal and supports no-target-date and complete states', () => {
+    const secondGoal = {
+      id: 'back-squat',
+      name: 'Back Squat',
+      goalType: 'workingWeight' as const,
+      targetValue: 120,
+      targetReps: 5,
+      history: [],
+    }
+    saveOnboardingData(TEST_EMAIL, {
+      ...adultUser,
+      lifts: [
+        adultUser.lifts[0],
+        secondGoal,
+      ],
+    })
+    saveWorkoutHistory(TEST_EMAIL, [
+      createWorkoutSession('bench-older', '2026-11-26', 1, 'Bench Press'),
+      createWorkoutSession('squat-complete', '2026-11-27', 1, 'Back Squat'),
+      createWorkoutSession('bench-latest', '2026-11-28', 1, 'Bench Press'),
+    ])
+
+    renderWithAuth(<DashboardPage />)
+
+    const goalsHeading = screen.getByRole('heading', { name: 'Strength goals' })
+    const goalsCard = goalsHeading.closest('article')
+    const summary = within(goalsCard as HTMLElement)
+    expect(summary.getAllByRole('listitem')).toHaveLength(2)
+    expect(summary.getByText('Bench Press')).toBeInTheDocument()
+    expect(summary.getByText('Back Squat')).toBeInTheDocument()
+    expect(summary.getByText('No target date')).toBeInTheDocument()
+  })
+
+  it('uses existing achievement evidence for Goal complete and does not calculate a progress chart', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, [
+      {
+        ...createWorkoutSession('bench-complete-one', '2026-11-27', 1, 'Bench Press'),
+        entries: [{
+          ...createWorkoutSession('bench-complete-one', '2026-11-27', 1, 'Bench Press').entries[0],
+          exerciseName: 'Bench Press',
+          weight: '100',
+          reps: '1',
+          effort: 'green',
+        }],
+      },
+      {
+        ...createWorkoutSession('bench-complete-two', '2026-11-28', 1, 'Bench Press'),
+        entries: [{
+          ...createWorkoutSession('bench-complete-two', '2026-11-28', 1, 'Bench Press').entries[0],
+          exerciseName: 'Bench Press',
+          weight: '100',
+          reps: '1',
+          effort: 'green',
+        }],
+      },
+    ])
+    renderWithAuth(<DashboardPage />)
+
+    const goalsHeading = screen.getByRole('heading', { name: 'Strength goals' })
+    const goalsCard = goalsHeading.closest('article')
+    const summary = within(goalsCard as HTMLElement)
+    expect(summary.getAllByText('Goal complete').length).toBeGreaterThan(0)
+    expect(summary.getAllByText('✓ Goal Complete').length).toBeGreaterThan(0)
+    expect(summary.queryByRole('progressbar')).not.toBeInTheDocument()
+  })
+
+  it('renders at most the current supported maximum of four strength goals', () => {
+    const goals = Array.from({ length: 5 }, (_, index) => ({
+      id: `lift-${index + 1}`,
+      name: `Lift ${index + 1}`,
+      goalType: 'oneRepMax' as const,
+      targetValue: 100 + index,
+      history: [],
+    }))
+    saveOnboardingData(TEST_EMAIL, {
+      ...adultUser,
+      lifts: goals.slice(0, 4),
+    })
+
+    renderWithAuth(<DashboardPage />)
+
+    const goalsHeading = screen.getByRole('heading', { name: 'Strength goals' })
+    const goalsCard = goalsHeading.closest('article')
+    expect(within(goalsCard as HTMLElement).getAllByRole('listitem')).toHaveLength(4)
   })
 
   it('keeps adult Effort History intact without a Readiness card or action', () => {
@@ -465,7 +573,7 @@ describe('performance-focused experience', () => {
     renderWithAuth(<DashboardPage />)
 
     expect(screen.getByText('BODYWEIGHT GOAL')).toBeInTheDocument()
-    expect(screen.getByText('TRACKED LIFT GOALS')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Strength goals' })).toBeInTheDocument()
   })
 
   it('keeps strength goals in the planner while hiding bodyweight goals when disabled', () => {
@@ -611,7 +719,7 @@ describe('performance-focused experience', () => {
 
     expect(screen.getByRole('heading', { name: 'Today’s training' })).toBeInTheDocument()
     expect(screen.getByText('No planned training session yet.')).toBeInTheDocument()
-    expect(screen.getByText('No lifts tracked yet. Add one when you’re ready.')).toBeInTheDocument()
+    expect(screen.getByText('No strength goals tracked yet. Add one when you’re ready.')).toBeInTheDocument()
     expect(screen.getByText('No training sessions recorded yet.')).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Recent activity' })).not.toBeInTheDocument()
     const todaySection = screen.getByRole('heading', { name: 'Today’s training' }).closest('section')

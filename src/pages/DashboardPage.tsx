@@ -8,13 +8,11 @@ import { BodyweightGoalProjectionSummary } from '../components/BodyweightGoalPro
 import { CoachRecommendations } from '../components/CoachRecommendations'
 import { EffortIndicator } from '../components/EffortIndicator'
 import { GoalAchievementCard } from '../components/GoalAchievementCard'
-import { GoalTimelineSummary } from '../components/GoalTimelineSummary'
 import { MemberHeader } from '../components/MemberHeader'
 import { formatGoalDate, localDateString } from '../lib/goalDates'
 import {
   getBodyweightGoalProjection,
   getBodyweightGoalSafety,
-  getStrengthGoalProjection,
 } from '../lib/goalProjections'
 import { readOnboardingData, saveOnboardingData } from '../lib/onboardingStorage'
 import { formatGoalValue, goalTypeLabel } from '../lib/goalFormatting'
@@ -292,22 +290,22 @@ export function DashboardPage() {
       <section className="dashboard-primary-region" aria-labelledby="dashboard-primary-heading">
         <h2 id="dashboard-primary-heading" className="dashboard-region-heading">Primary summary</h2>
         <div className="dashboard-primary-grid">
-          <article className="dashboard-card dashboard-card--lifts">
-            <p className="dashboard-label">{youthMode ? 'STRENGTH GOALS' : 'TRACKED LIFT GOALS'}</p>
+          <article className="dashboard-card dashboard-card--lifts" aria-labelledby="strength-goals-heading">
+            <p className="dashboard-label">GOALS</p>
+            <h2 id="strength-goals-heading" className="strength-goals-heading">Strength goals</h2>
             {liftProgress.length === 0 ? (
-              <p className="dashboard-empty">No lifts tracked yet. Add one when you’re ready.</p>
+              <p className="dashboard-empty">No strength goals tracked yet. Add one when you’re ready.</p>
             ) : (
               <ul className="tracked-lift-goals">
                 {liftProgress.map((lift) => {
                   const hasTarget = Number.isFinite(lift.targetValue) && lift.targetValue > 0
-                  const projection = getStrengthGoalProjection(workouts, profile, lift)
                   const percent = lift.currentValue !== null && hasTarget
                     ? lift.currentValue / lift.targetValue * 100
                     : null
                   return (
                     <li className="tracked-lift-goal" key={lift.id}>
                       <div className="tracked-lift-heading">
-                        <Link to={`/exercises/${encodeURIComponent(lift.id)}`}>{lift.name}</Link>
+                        <strong>{lift.name}</strong>
                         {lift.isGoalAchieved && <span className="goal-complete-badge">✓ Goal Complete</span>}
                       </div>
                       <p className="tracked-lift-type">{goalTypeLabel(lift.goalType)}</p>
@@ -318,37 +316,18 @@ export function DashboardPage() {
                         {' / '}
                         {formatGoalValue(lift, lift.targetValue, profile.weightUnit)}
                       </strong>
-                      {percent === null ? (
-                        <p className="tracked-lift-hint">Log this exercise to see progress.</p>
-                      ) : (
-                        <>
-                          <div
-                            className="tracked-lift-progress-track"
-                            role="progressbar"
-                            aria-label={`${lift.name} goal progress`}
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                            aria-valuenow={Math.min(percent, 100)}
-                          >
-                            <span style={{ width: `${Math.min(percent, 100)}%` }} />
-                          </div>
-                          <p className="tracked-lift-hint">{Math.round(percent)}% of target</p>
-                        </>
-                      )}
-                      <GoalTimelineSummary
-                        exerciseId={lift.id}
-                        goalType={lift.goalType}
-                        projection={projection}
-                        profile={profile}
-                        weightUnit={profile.weightUnit}
-                      />
-                      <p className="tracked-lift-bests">
-                        Best 1RM {lift.best1RM === null ? '—' : formatGoalValue({ goalType: 'oneRepMax' }, lift.best1RM, profile.weightUnit)}
-                        {' · '}3RM {lift.best3RM === null ? '—' : formatGoalValue({ goalType: 'oneRepMax' }, lift.best3RM, profile.weightUnit)}
-                        {' · '}5RM {lift.best5RM === null ? '—' : formatGoalValue({ goalType: 'oneRepMax' }, lift.best5RM, profile.weightUnit)}
+                      <p className="tracked-lift-target-date">
+                        {lift.targetDate ? `Target date: ${formatGoalDate(lift.targetDate)}` : 'No target date'}
                       </p>
+                      {lift.isGoalAchieved ? (
+                        <p className="tracked-lift-hint">Goal complete</p>
+                      ) : percent === null ? (
+                        <p className="tracked-lift-hint">Log this exercise to see progress toward the goal.</p>
+                      ) : (
+                        <p className="tracked-lift-hint">{Math.round(percent)}% of target</p>
+                      )}
                       <Link className="tracked-lift-detail-link" to={`/exercises/${encodeURIComponent(lift.id)}`}>
-                        View exercise details and edit goal
+                        View goal details
                       </Link>
                     </li>
                   )

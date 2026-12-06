@@ -1107,6 +1107,14 @@
   grid-column: 1 / -1;
 }
 
+.strength-goals-heading {
+  margin: 0 0 2px;
+  color: #eff0e9;
+  font-family: var(--display);
+  font-size: 21px;
+  letter-spacing: -0.03em;
+}
+
 .dashboard-card--latest {
   grid-column: 1 / -1;
 }
@@ -1734,11 +1742,10 @@
   gap: 10px;
 }
 
-.tracked-lift-heading > a {
+.tracked-lift-heading > strong {
   color: #e6e9df;
   font-size: 13px;
   font-weight: 650;
-  text-decoration: none;
 }
 
 .tracked-lift-heading > a:hover,
@@ -1770,6 +1777,12 @@
   color: #dce0d4;
   font-size: 12px;
   font-weight: 620;
+}
+
+.tracked-lift-target-date {
+  margin: -2px 0 0;
+  color: #92978b;
+  font-size: 9px;
 }
 
 .tracked-lift-progress-track {
