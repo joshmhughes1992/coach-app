@@ -924,10 +924,65 @@
   font-size: 13px;
 }
 
-.dashboard-grid {
+.dashboard-next-action,
+.dashboard-primary-region,
+.dashboard-secondary-region,
+.dashboard-recommendations,
+.dashboard-actions-region {
+  margin-top: 16px;
+}
+
+.dashboard-next-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid #30342b;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #1a1c17, #151612);
+}
+
+.dashboard-next-action h2 {
+  margin: 4px 0 0;
+  color: #eff0e9;
+  font-family: var(--display);
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+
+.dashboard-region-heading {
+  margin: 0 0 10px;
+  color: #eff0e9;
+  font-family: var(--display);
+  font-size: 18px;
+  letter-spacing: -0.025em;
+}
+
+.dashboard-primary-grid,
+.dashboard-secondary-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+}
+
+.dashboard-primary-grid .dashboard-card--lifts,
+.dashboard-primary-grid .dashboard-card--latest,
+.dashboard-secondary-grid .dashboard-card--effort-history {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 900px) {
+  .dashboard-primary-grid,
+  .dashboard-secondary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-primary-grid .dashboard-card--lifts,
+  .dashboard-primary-grid .dashboard-card--latest,
+  .dashboard-secondary-grid .dashboard-card--effort-history {
+    grid-column: auto;
+  }
 }
 
 .dashboard-card {
@@ -2387,11 +2442,26 @@
     padding: 49px 0 28px;
   }
 
-  .dashboard-grid {
+  .dashboard-next-action {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .dashboard-next-action .button {
+    width: 100%;
+  }
+
+  .dashboard-primary-grid,
+  .dashboard-secondary-grid {
     grid-template-columns: 1fr;
   }
 
-  .dashboard-card--lifts {
+  .dashboard-card--lifts,
+  .dashboard-card--latest,
+  .dashboard-card--effort-history,
+  .dashboard-primary-grid .dashboard-card--lifts,
+  .dashboard-primary-grid .dashboard-card--latest,
+  .dashboard-secondary-grid .dashboard-card--effort-history {
     grid-column: auto;
   }
 

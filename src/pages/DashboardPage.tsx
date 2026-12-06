@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
-import { supabase } from '../lib/supabase'
 import { BodyweightTrendChart } from '../components/BodyweightTrendChart'
 import { AgeAppropriateGuidanceNotice } from '../components/AgeAppropriateGuidanceNotice'
 import { BodyweightLogTracker } from '../components/BodyweightLogTracker'
@@ -105,37 +104,6 @@ export function DashboardPage() {
   const [goalActionError, setGoalActionError] = useState('')
   const workouts = initialState.workouts
   const error = initialState.error
-  const testTrackedLiftsInsert = async () => {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  if (!user) {
-    console.error('No logged in user found')
-    return
-  }
-
-  const { data, error } = await supabase
-    .from('tracked_lifts')
-    .insert([
-      {
-        user_id: user.id,
-        exercise_name: 'TEST Squat',
-        current_value: 215,
-        target_value: 245,
-        unit: 'kg',
-        active: true,
-        goal_type: 'oneRepMax',
-      },
-    ])
-    .select()
-
-  if (error) {
-    console.error('Insert failed', error)
-  } else {
-    console.log('Insert successful', data)
-  }
-}
   if (error) {
     return (
       <main className="flow-page">
@@ -301,7 +269,124 @@ export function DashboardPage() {
       </section>
       <AgeAppropriateGuidanceNotice age={profile.age} />
 
-      <section className="dashboard-grid" aria-label="Training profile summary">
+      <section className="dashboard-next-action" aria-labelledby="dashboard-next-action-heading">
+        <div>
+          <p className="dashboard-label">NEXT USEFUL ACTION</p>
+          <h2 id="dashboard-next-action-heading">
+            {liftProgress.length === 0
+              ? 'Set your first tracked goal'
+              : workouts.length === 0
+                ? 'Start your first training session'
+                : 'Review your goal plan'}
+          </h2>
+        </div>
+        <Link
+          className="button button--primary"
+          to={liftProgress.length === 0
+            ? '/onboarding'
+            : workouts.length === 0
+              ? '/workouts'
+              : '/goal-planner'}
+        >
+          {liftProgress.length === 0
+            ? 'Set tracked goals'
+            : workouts.length === 0
+              ? 'Start training'
+              : 'View goal plan'}
+        </Link>
+      </section>
+
+      <section className="dashboard-primary-region" aria-labelledby="dashboard-primary-heading">
+        <h2 id="dashboard-primary-heading" className="dashboard-region-heading">Primary summary</h2>
+        <div className="dashboard-primary-grid">
+          <article className="dashboard-card dashboard-card--lifts">
+            <p className="dashboard-label">{youthMode ? 'STRENGTH GOALS' : 'TRACKED LIFT GOALS'}</p>
+            {liftProgress.length === 0 ? (
+              <p className="dashboard-empty">No lifts tracked yet. Add one when you’re ready.</p>
+            ) : (
+              <ul className="tracked-lift-goals">
+                {liftProgress.map((lift) => {
+                  const hasTarget = Number.isFinite(lift.targetValue) && lift.targetValue > 0
+                  const projection = getStrengthGoalProjection(workouts, profile, lift)
+                  const percent = lift.currentValue !== null && hasTarget
+                    ? lift.currentValue / lift.targetValue * 100
+                    : null
+                  return (
+                    <li className="tracked-lift-goal" key={lift.id}>
+                      <div className="tracked-lift-heading">
+                        <Link to={`/exercises/${encodeURIComponent(lift.id)}`}>{lift.name}</Link>
+                        {lift.isGoalAchieved && <span className="goal-complete-badge">✓ Goal Complete</span>}
+                      </div>
+                      <p className="tracked-lift-type">{goalTypeLabel(lift.goalType)}</p>
+                      <strong className="tracked-lift-values">
+                        {lift.currentValue === null
+                          ? '—'
+                          : formatGoalValue(lift, lift.currentValue, profile.weightUnit)}
+                        {' / '}
+                        {formatGoalValue(lift, lift.targetValue, profile.weightUnit)}
+                      </strong>
+                      {percent === null ? (
+                        <p className="tracked-lift-hint">Log this exercise to see progress.</p>
+                      ) : (
+                        <>
+                          <div
+                            className="tracked-lift-progress-track"
+                            role="progressbar"
+                            aria-label={`${lift.name} goal progress`}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={Math.min(percent, 100)}
+                          >
+                            <span style={{ width: `${Math.min(percent, 100)}%` }} />
+                          </div>
+                          <p className="tracked-lift-hint">{Math.round(percent)}% of target</p>
+                        </>
+                      )}
+                      <GoalTimelineSummary
+                        exerciseId={lift.id}
+                        goalType={lift.goalType}
+                        projection={projection}
+                        profile={profile}
+                        weightUnit={profile.weightUnit}
+                      />
+                      <p className="tracked-lift-bests">
+                        Best 1RM {lift.best1RM === null ? '—' : formatGoalValue({ goalType: 'oneRepMax' }, lift.best1RM, profile.weightUnit)}
+                        {' · '}3RM {lift.best3RM === null ? '—' : formatGoalValue({ goalType: 'oneRepMax' }, lift.best3RM, profile.weightUnit)}
+                        {' · '}5RM {lift.best5RM === null ? '—' : formatGoalValue({ goalType: 'oneRepMax' }, lift.best5RM, profile.weightUnit)}
+                      </p>
+                      <Link className="tracked-lift-detail-link" to={`/exercises/${encodeURIComponent(lift.id)}`}>
+                        View exercise details and edit goal
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </article>
+          <article className="dashboard-card dashboard-card--latest">
+            <p className="dashboard-label">LATEST WORKOUT</p>
+            {workouts.length > 0 ? (
+              <>
+                <h2>{formatWorkoutDate(workouts[0].date)}</h2>
+                <p className="latest-workout-summary">
+                  {workouts[0].entries.length} {workouts[0].entries.length === 1 ? 'exercise' : 'exercises'}
+                  {' · '}
+                  {workouts[0].entries.map((entry) => entry.exerciseName).join(', ')}
+                </p>
+              </>
+            ) : (
+                <p className="dashboard-empty">No training sessions recorded yet.</p>
+            )}
+            <Link className="button button--secondary latest-workout-link" to="/workouts">
+                {workouts.length > 0 ? 'View workout history' : 'Start training'}
+            </Link>
+          </article>
+        </div>
+      </section>
+
+      <section className="dashboard-secondary-region" aria-labelledby="dashboard-secondary-heading">
+        <h2 id="dashboard-secondary-heading" className="dashboard-region-heading">Supporting summary</h2>
+        <div className="dashboard-secondary-grid">
         {bodyweightFeaturesAvailable && profile.trackBodyweight && bodyweightSafety && bodyweightProjection && (
           <article className="dashboard-card">
             <p className="dashboard-label">BODYWEIGHT GOAL</p>
@@ -386,88 +471,6 @@ export function DashboardPage() {
             </p>
           </article>
         )}
-        <article className="dashboard-card dashboard-card--lifts">
-          <p className="dashboard-label">{youthMode ? 'STRENGTH GOALS' : 'TRACKED LIFT GOALS'}</p>
-          {liftProgress.length === 0 ? (
-            <p className="dashboard-empty">No lifts tracked yet. Add one when you’re ready.</p>
-          ) : (
-            <ul className="tracked-lift-goals">
-              {liftProgress.map((lift) => {
-                const hasTarget = Number.isFinite(lift.targetValue) && lift.targetValue > 0
-                const projection = getStrengthGoalProjection(workouts, profile, lift)
-                const percent = lift.currentValue !== null && hasTarget
-                  ? lift.currentValue / lift.targetValue * 100
-                  : null
-                return (
-                  <li className="tracked-lift-goal" key={lift.id}>
-                    <div className="tracked-lift-heading">
-                      <Link to={`/exercises/${encodeURIComponent(lift.id)}`}>{lift.name}</Link>
-                      {lift.isGoalAchieved && <span className="goal-complete-badge">✓ Goal Complete</span>}
-                    </div>
-                    <p className="tracked-lift-type">{goalTypeLabel(lift.goalType)}</p>
-                    <strong className="tracked-lift-values">
-                      {lift.currentValue === null
-                        ? '—'
-                        : formatGoalValue(lift, lift.currentValue, profile.weightUnit)}
-                      {' / '}
-                      {formatGoalValue(lift, lift.targetValue, profile.weightUnit)}
-                    </strong>
-                    {percent === null ? (
-                      <p className="tracked-lift-hint">Log this exercise to see progress.</p>
-                    ) : (
-                      <>
-                        <div
-                          className="tracked-lift-progress-track"
-                          role="progressbar"
-                          aria-label={`${lift.name} goal progress`}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-valuenow={Math.min(percent, 100)}
-                        >
-                          <span style={{ width: `${Math.min(percent, 100)}%` }} />
-                        </div>
-                        <p className="tracked-lift-hint">{Math.round(percent)}% of target</p>
-                      </>
-                    )}
-                    <GoalTimelineSummary
-                      exerciseId={lift.id}
-                      goalType={lift.goalType}
-                      projection={projection}
-                      profile={profile}
-                      weightUnit={profile.weightUnit}
-                    />
-                    <p className="tracked-lift-bests">
-                      Best 1RM {lift.best1RM === null ? '—' : formatGoalValue({ goalType: 'oneRepMax' }, lift.best1RM, profile.weightUnit)}
-                      {' · '}3RM {lift.best3RM === null ? '—' : formatGoalValue({ goalType: 'oneRepMax' }, lift.best3RM, profile.weightUnit)}
-                      {' · '}5RM {lift.best5RM === null ? '—' : formatGoalValue({ goalType: 'oneRepMax' }, lift.best5RM, profile.weightUnit)}
-                    </p>
-                    <Link className="tracked-lift-detail-link" to={`/exercises/${encodeURIComponent(lift.id)}`}>
-                      View exercise details and edit goal
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </article>
-        <article className="dashboard-card dashboard-card--latest">
-          <p className="dashboard-label">LATEST WORKOUT</p>
-          {workouts.length > 0 ? (
-            <>
-              <h2>{formatWorkoutDate(workouts[0].date)}</h2>
-              <p className="latest-workout-summary">
-                {workouts[0].entries.length} {workouts[0].entries.length === 1 ? 'exercise' : 'exercises'}
-                {' · '}
-                {workouts[0].entries.map((entry) => entry.exerciseName).join(', ')}
-              </p>
-            </>
-          ) : (
-            <p className="dashboard-empty">No workouts logged yet.</p>
-          )}
-          <Link className="button button--secondary latest-workout-link" to="/workouts">
-            {workouts.length > 0 ? 'View workout history' : 'Log your first workout'}
-          </Link>
-        </article>
         <article className="dashboard-card dashboard-card--effort-history">
           <p className="dashboard-label">{youthMode ? 'READINESS TREND' : 'EFFORT HISTORY'}</p>
           {recentEffortEntries.length === 0 ? (
@@ -484,6 +487,7 @@ export function DashboardPage() {
             </ul>
           )}
         </article>
+        </div>
       </section>
 
       {bodyweightFeaturesAvailable && profile.trackBodyweight && (
@@ -507,19 +511,19 @@ export function DashboardPage() {
         />
       )}
 
-      <CoachRecommendations profile={profile} recommendations={recommendations} />
+      <section className="dashboard-recommendations" aria-label="Coaching recommendations">
+        <CoachRecommendations profile={profile} recommendations={recommendations} />
+      </section>
 
-      <div className="dashboard-actions">
-        <Link className="button button--primary" to="/onboarding">Edit profile</Link>
-        <Link className="button button--secondary" to="/goal-planner">Goal action planner</Link>
-        <Link className="button button--secondary" to="/workouts">Log workout</Link>
-        <Link className="button button--secondary" to="/coaching-transparency">Why coaching?</Link>
-        <button 
-        className="button button--secondary" 
-        onClick={testTrackedLiftsInsert}>
-        Test Supabase Lift Insert
-        </button>
-      </div>
+      <section className="dashboard-actions-region" aria-labelledby="dashboard-actions-heading">
+        <h2 id="dashboard-actions-heading" className="dashboard-region-heading">Quick actions</h2>
+        <div className="dashboard-actions">
+          <Link className="button button--primary" to="/onboarding">Edit profile</Link>
+          <Link className="button button--secondary" to="/goal-planner">Goal action planner</Link>
+          <Link className="button button--secondary" to="/workouts">Log workout</Link>
+          <Link className="button button--secondary" to="/coaching-transparency">Why coaching?</Link>
+        </div>
+      </section>
     </main>
   )
 }

@@ -469,6 +469,43 @@ describe('performance-focused experience', () => {
     expect(screen.getByRole('heading', { name: 'Build your profile' })).toBeInTheDocument()
   })
 
+  it('renders the V1.031 dashboard hierarchy and preserves welcome-name capitalization', () => {
+    saveOnboardingData(TEST_EMAIL, {
+      ...adultUser,
+      fullName: 'mAcKenzie Morgan',
+    })
+    renderWithAuth(<DashboardPage />)
+
+    expect(screen.getByRole('heading', { name: 'Welcome, mAcKenzie.' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Primary summary' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Supporting summary' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Quick actions' })).toBeInTheDocument()
+    expect(screen.getByText('NEXT USEFUL ACTION')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Test Supabase Lift Insert' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Edit profile' })).toHaveAttribute('href', '/onboarding')
+    expect(screen.getByRole('link', { name: 'Goal action planner' })).toHaveAttribute('href', '/goal-planner')
+    screen.getAllByRole('link', { name: 'Start training' })
+      .forEach((link) => expect(link).toHaveAttribute('href', '/workouts'))
+    screen.getAllByRole('link', { name: 'Log workout' })
+      .forEach((link) => expect(link).toHaveAttribute('href', '/workouts'))
+    expect(screen.getByRole('link', { name: 'Why coaching?' })).toHaveAttribute('href', '/coaching-transparency')
+  })
+
+  it('shows honest no-lift and no-workout states with a real next action', () => {
+    saveOnboardingData(TEST_EMAIL, {
+      ...adultUser,
+      lifts: [],
+    })
+    renderWithAuth(<DashboardPage />)
+
+    expect(screen.getByRole('heading', { name: 'Set your first tracked goal' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Set tracked goals' })).toHaveAttribute('href', '/onboarding')
+    expect(screen.getByText('No lifts tracked yet. Add one when you’re ready.')).toBeInTheDocument()
+    expect(screen.getByText('No training sessions recorded yet.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Set your first tracked goal' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Start training' })).toHaveAttribute('href', '/workouts')
+  })
+
   it('isolates completed local profile data between two account emails', () => {
     const accountAEmail = 'account-a@example.com'
     const accountBEmail = 'account-b@example.com'
