@@ -25,6 +25,7 @@ import {
   workoutHistory,
   youthUser,
 } from '../test/fixtures/users'
+import type { WorkoutSession } from '../types/Workout'
 
 const profileServiceMocks = vi.hoisted(() => ({
   profileExists: vi.fn(),
@@ -108,6 +109,29 @@ function BrowserBackButton() {
       Browser back
     </button>
   )
+}
+
+function createWorkoutSession(
+  id: string,
+  date: string,
+  entryCount: number,
+  exercisePrefix = 'Exercise',
+): WorkoutSession {
+  return {
+    id,
+    date,
+    weightUnit: 'kg',
+    entries: Array.from({ length: entryCount }, (_, index) => ({
+      id: `${id}-entry-${index}`,
+      exerciseName: `${exercisePrefix} ${index + 1}`,
+      weight: '80',
+      reps: '8',
+      sets: '3',
+      effort: 'red',
+      notes: `${id}-private-note`,
+    })),
+    createdAt: `${date}T12:00:00.000Z`,
+  }
 }
 
 describe('performance-focused experience', () => {
@@ -563,6 +587,7 @@ describe('performance-focused experience', () => {
     expect(screen.getByText('No planned training session yet.')).toBeInTheDocument()
     expect(screen.getByText('No lifts tracked yet. Add one when you’re ready.')).toBeInTheDocument()
     expect(screen.getByText('No training sessions recorded yet.')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Recent activity' })).not.toBeInTheDocument()
     const todaySection = screen.getByRole('heading', { name: 'Today’s training' }).closest('section')
     expect(within(todaySection as HTMLElement).getByRole('link', { name: 'Start training' }))
       .toHaveAttribute('href', '/workouts')
@@ -580,6 +605,87 @@ describe('performance-focused experience', () => {
     expect(within(todaySection as HTMLElement).queryByText(/Bench Press/)).not.toBeInTheDocument()
     expect(screen.getByText('1 exercise · Bench Press')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'View workout history' })).toHaveAttribute('href', '/workouts')
+    expect(screen.queryByRole('region', { name: 'Recent activity' })).not.toBeInTheDocument()
+  })
+
+  it('renders one Recent Activity item for two completed sessions', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    const newest = createWorkoutSession('latest', '2026-12-01', 2, 'Latest Lift')
+    const previous = createWorkoutSession('previous', '2026-11-27', 1, 'Previous Lift')
+    saveWorkoutHistory(TEST_EMAIL, [previous, newest])
+
+    renderWithAuth(<DashboardPage />)
+
+    const recentRegion = screen.getByRole('region', { name: 'Recent activity' })
+    expect(within(recentRegion).getAllByRole('listitem')).toHaveLength(1)
+    expect(within(recentRegion).getByText('27 Nov 2026')).toBeInTheDocument()
+    expect(within(recentRegion).getByText('1 exercise')).toBeInTheDocument()
+    expect(within(recentRegion).queryByText(/Latest Lift|Previous Lift/)).not.toBeInTheDocument()
+    expect(within(recentRegion).queryByText(/private-note|red/i)).not.toBeInTheDocument()
+  })
+
+  it('shows at most three newer-first earlier sessions and keeps Latest Workout newest', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    const sessions = [
+      createWorkoutSession('oldest', '2026-11-10', 2, 'Oldest Exercise'),
+      createWorkoutSession('second-oldest', '2026-11-17', 1, 'Second Exercise'),
+      createWorkoutSession('third', '2026-11-20', 3, 'Third Exercise'),
+      createWorkoutSession('previous', '2026-11-24', 2, 'Previous Exercise'),
+      createWorkoutSession('latest', '2026-12-02', 1, 'Latest Exercise'),
+    ]
+    saveWorkoutHistory(TEST_EMAIL, sessions)
+
+    renderWithAuth(<DashboardPage />)
+
+    const recentRegion = screen.getByRole('region', { name: 'Recent activity' })
+    const items = within(recentRegion).getAllByRole('listitem')
+    expect(items).toHaveLength(3)
+    expect(within(items[0]).getByText('24 Nov 2026')).toBeInTheDocument()
+    expect(within(items[0]).getByText('2 exercises')).toBeInTheDocument()
+    expect(within(items[1]).getByText('20 Nov 2026')).toBeInTheDocument()
+    expect(within(items[1]).getByText('3 exercises')).toBeInTheDocument()
+    expect(within(items[2]).getByText('17 Nov 2026')).toBeInTheDocument()
+    expect(within(items[2]).getByText('1 exercise')).toBeInTheDocument()
+    expect(within(recentRegion).queryByText('10 Nov 2026')).not.toBeInTheDocument()
+    expect(within(recentRegion).queryByText(
+      /Oldest Exercise|Second Exercise|Third Exercise|Previous Exercise|Latest Exercise/i,
+    )).not.toBeInTheDocument()
+    expect(within(recentRegion).queryByText(/private-note|red/i)).not.toBeInTheDocument()
+
+    expect(screen.getByRole('heading', { name: '2 Dec 2026' })).toBeInTheDocument()
+    expect(screen.getByText(/1 exercise · Latest Exercise/)).toBeInTheDocument()
+    expect(within(recentRegion).getByRole('link', { name: 'View training history' }))
+      .toHaveAttribute('href', '/workouts')
+  })
+
+  it('isolates Recent Activity workout history between account emails', () => {
+    const accountAEmail = 'recent-a@example.com'
+    const accountBEmail = 'recent-b@example.com'
+    saveOnboardingData(accountAEmail, adultUser)
+    saveOnboardingData(accountBEmail, adultUser)
+    saveWorkoutHistory(accountAEmail, [
+      createWorkoutSession('a-old', '2026-11-20', 1, 'Account A Old'),
+      createWorkoutSession('a-new', '2026-12-01', 2, 'Account A New'),
+    ])
+    saveWorkoutHistory(accountBEmail, [
+      createWorkoutSession('b-old', '2026-10-20', 1, 'Account B Old'),
+      createWorkoutSession('b-new', '2026-11-01', 1, 'Account B New'),
+    ])
+
+    renderWithAuth(
+      <DashboardPage />,
+      '/dashboard',
+      {
+        email: accountAEmail,
+        user: { ...authValue.user, email: accountAEmail },
+      },
+    )
+
+    const recentRegion = screen.getByRole('region', { name: 'Recent activity' })
+    expect(within(recentRegion).getByText('20 Nov 2026')).toBeInTheDocument()
+    expect(within(recentRegion).queryByText('1 Nov 2026')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '1 Dec 2026' })).toBeInTheDocument()
+    expect(screen.queryByText(/Account B/)).not.toBeInTheDocument()
   })
 
   it('preserves the Dashboard storage-read error state', () => {
@@ -594,6 +700,7 @@ describe('performance-focused experience', () => {
       name: 'We couldn’t load your training data',
     })).toBeInTheDocument()
     expect(screen.getByText('Your saved workout history could not be read.')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Recent activity' })).not.toBeInTheDocument()
   })
 
   it('renders Workouts and Dashboard navigation when crypto.randomUUID is unavailable', async () => {

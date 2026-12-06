@@ -968,7 +968,8 @@
 
 .dashboard-primary-grid .dashboard-card--lifts,
 .dashboard-primary-grid .dashboard-card--latest,
-.dashboard-secondary-grid .dashboard-card--effort-history {
+.dashboard-secondary-grid .dashboard-card--effort-history,
+.dashboard-secondary-grid .dashboard-card--recent {
   grid-column: 1 / -1;
 }
 
@@ -980,7 +981,8 @@
 
   .dashboard-primary-grid .dashboard-card--lifts,
   .dashboard-primary-grid .dashboard-card--latest,
-  .dashboard-secondary-grid .dashboard-card--effort-history {
+  .dashboard-secondary-grid .dashboard-card--effort-history,
+  .dashboard-secondary-grid .dashboard-card--recent {
     grid-column: auto;
   }
 }
@@ -1111,6 +1113,50 @@
 
 .dashboard-card--effort-history {
   grid-column: 1 / -1;
+}
+
+.dashboard-card--recent h2 {
+  margin: 0;
+  color: #eff0e9;
+  font-family: var(--display);
+  font-size: 21px;
+  letter-spacing: -0.03em;
+}
+
+.recent-activity-list {
+  display: grid;
+  gap: 7px;
+  margin: 14px 0 15px;
+  padding: 0;
+  list-style: none;
+}
+
+.recent-activity-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.recent-activity-list time {
+  color: #dce0d4;
+}
+
+.recent-activity-list span {
+  flex: 0 0 auto;
+  color: #a4a99d;
+  text-align: right;
+}
+
+.recent-activity-link {
+  display: inline-flex !important;
+  min-height: 36px !important;
+  padding-inline: 12px !important;
+  font-size: 10px !important;
+  text-decoration: none;
 }
 
 .bodyweight-goal-details {
@@ -2459,10 +2505,17 @@
   .dashboard-card--lifts,
   .dashboard-card--latest,
   .dashboard-card--effort-history,
+  .dashboard-card--recent,
   .dashboard-primary-grid .dashboard-card--lifts,
   .dashboard-primary-grid .dashboard-card--latest,
-  .dashboard-secondary-grid .dashboard-card--effort-history {
+  .dashboard-secondary-grid .dashboard-card--effort-history,
+  .dashboard-secondary-grid .dashboard-card--recent {
     grid-column: auto;
+  }
+
+  .recent-activity-list li {
+    align-items: flex-start;
+    flex-wrap: wrap;
   }
 
   .tracked-lift-heading {

@@ -464,6 +464,28 @@ export function DashboardPage() {
             </p>
           </article>
         )}
+        {workouts.length >= 2 && (
+          <section
+            className="dashboard-card dashboard-card--recent"
+            aria-labelledby="recent-activity-heading"
+          >
+            <p className="dashboard-label">RECENT ACTIVITY</p>
+            <h2 id="recent-activity-heading">Recent activity</h2>
+            <ul className="recent-activity-list">
+              {workouts.slice(1, 4).map((session) => (
+                <li key={session.id}>
+                  <time dateTime={session.date}>{formatWorkoutDate(session.date)}</time>
+                  <span>
+                    {session.entries.length} {session.entries.length === 1 ? 'exercise' : 'exercises'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <Link className="button button--secondary recent-activity-link" to="/workouts">
+              View training history
+            </Link>
+          </section>
+        )}
         <article className="dashboard-card dashboard-card--effort-history">
           <p className="dashboard-label">{youthMode ? 'READINESS TREND' : 'EFFORT HISTORY'}</p>
           {recentEffortEntries.length === 0 ? (
