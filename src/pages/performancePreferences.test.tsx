@@ -425,6 +425,10 @@ describe('performance-focused experience', () => {
         .not.toBeInTheDocument()
       expect(screen.queryByText(/Weight loss rate|Weight gain rate|Target weight/i))
         .not.toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Bodyweight check-in' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Progress over time' })).not.toBeInTheDocument()
+      expect(screen.queryByText(/bodyweight goal date|bodyweight progress may be stalled/i))
+        .not.toBeInTheDocument()
       if (profile === youthUser) {
         expect(screen.getByText('TRAINING CONSISTENCY')).toBeInTheDocument()
         expect(screen.getByRole('heading', { name: 'Training consistency' })).toBeInTheDocument()
@@ -945,6 +949,84 @@ describe('performance-focused experience', () => {
     const todaySection = screen.getByRole('heading', { name: 'Today’s training' }).closest('section')
     expect(within(todaySection as HTMLElement).getByRole('link', { name: 'Start training' }))
       .toHaveAttribute('href', '/workouts')
+  })
+
+  it('scopes the no-effort-history state to the supporting Dashboard summary', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, [])
+    renderWithAuth(<DashboardPage />)
+
+    const supportingSummary = screen.getByRole('region', { name: 'Supporting summary' })
+    expect(within(supportingSummary).getByText('EFFORT HISTORY')).toBeInTheDocument()
+    expect(within(supportingSummary)
+      .getByText('Log a workout to start building your effort history.')).toBeInTheDocument()
+    expect(within(supportingSummary).queryByText(/readiness|recovery|fatigue/i)).not.toBeInTheDocument()
+  })
+
+  it('preserves honest bodyweight no-check-in content for eligible adults', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, [])
+    saveBodyweightLog(TEST_EMAIL, adultUser, [])
+    renderWithAuth(<DashboardPage />)
+
+    const logRegion = screen.getByRole('region', { name: 'Bodyweight check-in' })
+    expect(within(logRegion).getByRole('heading', { name: 'Bodyweight check-in' })).toBeInTheDocument()
+    expect(within(logRegion).getByLabelText('Date')).toBeInTheDocument()
+    expect(within(logRegion).getByLabelText(/Bodyweight \(kg\)/)).toBeInTheDocument()
+    expect(within(logRegion).getByRole('button', { name: 'Save check-in' })).toBeEnabled()
+    expect(within(logRegion).getByText('Recent check-ins')).toBeInTheDocument()
+    expect(within(logRegion).getByText('Your bodyweight check-ins will appear here.')).toBeInTheDocument()
+
+    const trendCard = screen.getByRole('heading', { name: 'Progress over time' }).closest('article')
+    expect(trendCard).not.toBeNull()
+    expect(within(trendCard as HTMLElement)
+      .getByText('Add a check-in in the bodyweight log above to start your trend.')).toBeInTheDocument()
+    expect(within(trendCard as HTMLElement).queryByRole('img')).not.toBeInTheDocument()
+  })
+
+  it('keeps insufficient strength-projection evidence honest and non-readiness-based', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, [])
+    renderWithAuth(
+      <Routes>
+        <Route path="/exercises/:exerciseId" element={<ExerciseDetailsPage />} />
+      </Routes>,
+      '/exercises/bench-press',
+    )
+
+    const projection = screen.getByLabelText('Goal timeline projection')
+    expect(within(projection).getAllByText('Not enough training history').length).toBeGreaterThan(0)
+    expect(within(projection).getByText('Log more training to build a useful goal projection.'))
+      .toBeInTheDocument()
+    expect(within(projection).queryByRole('progressbar')).not.toBeInTheDocument()
+    expect(within(projection).queryByText(/recovery|readiness status|fatigue|overall session effort/i))
+      .not.toBeInTheDocument()
+  })
+
+  it('uses native keyboard-operable links for Dashboard empty-state actions', async () => {
+    const user = userEvent.setup()
+    saveOnboardingData(TEST_EMAIL, {
+      ...adultUser,
+      lifts: [],
+    })
+    renderWithAuth(
+      <>
+        <DashboardPage />
+        <Routes>
+          <Route path="/workouts" element={<h1>Workout sessions</h1>} />
+        </Routes>
+      </>,
+      '/dashboard',
+    )
+
+    const todaySection = screen.getByRole('heading', { name: 'Today’s training' }).closest('section')
+    const startLink = within(todaySection as HTMLElement).getByRole('link', { name: 'Start training' })
+    expect(startLink.tagName).toBe('A')
+    expect(startLink).toHaveAttribute('href', '/workouts')
+    startLink.focus()
+    expect(startLink).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('heading', { name: 'Workout sessions' })).toBeInTheDocument()
   })
 
   it('keeps historical workouts out of Today’s training', () => {
