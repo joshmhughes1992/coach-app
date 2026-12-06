@@ -273,4 +273,40 @@ describe('AuthProvider', () => {
 
     await waitFor(() => expect(screen.getByText('recovery')).toBeInTheDocument())
   })
+
+  it('updates signed-in and signed-out state and unsubscribes the auth listener', async () => {
+    let authCallback!: (event: string, session: unknown) => void
+    const unsubscribe = vi.fn()
+    authMocks.onAuthStateChange.mockImplementation((
+      callback: (event: string, session: unknown) => void,
+    ) => {
+      authCallback = callback
+      return {
+        data: { subscription: { unsubscribe } },
+      }
+    })
+    authMocks.getSession.mockResolvedValue({
+      data: { session: null },
+      error: null,
+    })
+
+    const view = render(
+      <AuthProvider>
+        <AuthStateProbe />
+      </AuthProvider>,
+    )
+
+    await waitFor(() => expect(screen.getByLabelText('Auth state')).toHaveTextContent('signed out'))
+
+    authCallback('SIGNED_IN', {
+      user: { email: 'listener@example.com' },
+    })
+    await waitFor(() => expect(screen.getByLabelText('Auth state')).toHaveTextContent('listener@example.com'))
+
+    authCallback('SIGNED_OUT', null)
+    await waitFor(() => expect(screen.getByLabelText('Auth state')).toHaveTextContent('signed out'))
+
+    view.unmount()
+    expect(unsubscribe).toHaveBeenCalledOnce()
+  })
 })

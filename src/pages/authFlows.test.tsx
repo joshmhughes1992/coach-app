@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AuthError } from '@supabase/supabase-js'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext, type AuthContextValue } from '../auth/context'
@@ -104,6 +104,75 @@ describe('Supabase authentication flows', () => {
     await user.click(screen.getByRole('button', { name: 'Log in with password' }))
 
     expect(auth.signInWithPassword).toHaveBeenCalledWith(TEST_EMAIL, 'a-secure-password')
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
+  })
+
+  it('clears a login failure and succeeds on retry using the same form', async () => {
+    const user = userEvent.setup()
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    profileMocks.profileExists.mockResolvedValue(true)
+
+    function StatefulLoginHarness() {
+      const [auth, setAuth] = useState<AuthContextValue>(() => createAuthValue())
+      const [attempt, setAttempt] = useState(0)
+      const signInWithPassword = vi.fn(async () => {
+        if (attempt === 0) {
+          setAttempt(1)
+          return {
+            user: null,
+            session: null,
+            error: {
+              code: 'invalid_credentials',
+              status: 400,
+              message: 'Raw invalid credential detail',
+            } as AuthError,
+          }
+        }
+        setAuth((current) => ({
+          ...current,
+          user: authenticatedUser,
+          session: null,
+          email: TEST_EMAIL,
+          isLoading: false,
+          initializationError: null,
+        }))
+        return {
+          user: authenticatedUser,
+          session: null,
+          error: null,
+        }
+      })
+      return (
+        <AuthContext.Provider value={{ ...auth, signInWithPassword }}>
+          <AppRoutes />
+          <LocationProbe />
+        </AuthContext.Provider>
+      )
+    }
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <StatefulLoginHarness />
+      </MemoryRouter>,
+    )
+
+    await user.type(screen.getByLabelText('Email'), TEST_EMAIL)
+    await user.type(screen.getByLabelText('Password'), 'wrong-password')
+    await user.click(screen.getByRole('button', { name: 'Log in with password' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Email or password is incorrect.',
+    )
+    expect(screen.getByLabelText('Email')).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Log in with password' })).toBeEnabled()
+
+    await user.clear(screen.getByLabelText('Password'))
+    await user.type(screen.getByLabelText('Password'), 'correct-password')
+    await user.click(screen.getByRole('button', { name: 'Log in with password' }))
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
+    })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
   })
 
@@ -544,6 +613,27 @@ describe('Supabase authentication flows', () => {
     )
 
     expect(await screen.findByText('Build your profile')).toBeInTheDocument()
+  })
+
+  it('treats an ordinary verification callback as normal profile routing', async () => {
+    profileMocks.profileExists.mockResolvedValue(true)
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      createAuthValue({
+        user: authenticatedUser,
+        email: TEST_EMAIL,
+        isPasswordRecovery: false,
+      }),
+      '/auth/callback',
+    )
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
+    })
   })
 
   it('routes a valid password recovery session to the reset-password page', () => {

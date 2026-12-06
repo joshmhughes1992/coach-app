@@ -469,6 +469,38 @@ describe('performance-focused experience', () => {
     expect(screen.getByRole('heading', { name: 'Build your profile' })).toBeInTheDocument()
   })
 
+  it('isolates completed local profile data between two account emails', () => {
+    const accountAEmail = 'account-a@example.com'
+    const accountBEmail = 'account-b@example.com'
+    saveOnboardingData(accountAEmail, {
+      ...adultUser,
+      fullName: 'Account A',
+      lifts: [{
+        ...adultUser.lifts[0],
+        id: 'account-a-lift',
+        name: 'Bench Press',
+      }],
+    })
+    saveOnboardingData(accountBEmail, {
+      ...adultUser,
+      fullName: 'Account B',
+      lifts: [{
+        ...adultUser.lifts[0],
+        id: 'account-b-lift',
+        name: 'Back Squat',
+      }],
+    })
+
+    expect(readOnboardingData(accountAEmail)?.fullName).toBe('Account A')
+    expect(readOnboardingData(accountAEmail)?.lifts.map((lift) => lift.name)).toEqual(['Bench Press'])
+    expect(readOnboardingData(accountBEmail)?.fullName).toBe('Account B')
+    expect(readOnboardingData(accountBEmail)?.lifts.map((lift) => lift.name)).toEqual(['Back Squat'])
+
+    localStorage.removeItem(`strength-coach:onboarding:v1:${encodeURIComponent(accountBEmail)}`)
+    expect(readOnboardingData(accountBEmail)).toBeNull()
+    expect(readOnboardingData(accountAEmail)?.fullName).toBe('Account A')
+  })
+
   it('allows adult users to toggle the setting without deleting saved data', async () => {
     const user = userEvent.setup()
     saveOnboardingData(TEST_EMAIL, adultUser)
@@ -561,6 +593,8 @@ describe('performance-focused experience', () => {
     })
     saveBodyweightLog(TEST_EMAIL, adultUser, bodyweightMeasurements)
 
+    const originalCreateObjectURLDescriptor = Object.getOwnPropertyDescriptor(URL, 'createObjectURL')
+    const originalRevokeObjectURLDescriptor = Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL')
     const createObjectURL = vi.fn((blob: Blob) => {
       void blob
       return 'blob:privacy-export'
@@ -576,33 +610,45 @@ describe('performance-focused experience', () => {
     })
     const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(() => undefined)
-    const user = userEvent.setup()
-    renderWithAuth(<PrivacySettingsPage />)
+    try {
+      const user = userEvent.setup()
+      renderWithAuth(<PrivacySettingsPage />)
 
-    await user.click(screen.getByRole('button', { name: 'Export my data' }))
+      await user.click(screen.getByRole('button', { name: 'Export my data' }))
 
-    expect(createObjectURL).toHaveBeenCalledOnce()
-    const blob = createObjectURL.mock.calls[0][0] as Blob
-    const text = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onload = () => resolve(String(reader.result))
-      reader.onerror = () => reject(reader.error)
-      reader.readAsText(blob)
-    })
-    const exported = JSON.parse(text) as {
-      benchmarkProfile: string
-      privacyPreferences: { storeBenchmarkProfile: boolean }
-      profile: { benchmarkProfile: string }
-      bodyweightLog: unknown[]
+      expect(createObjectURL).toHaveBeenCalledOnce()
+      const blob = createObjectURL.mock.calls[0][0] as Blob
+      const text = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(String(reader.result))
+        reader.onerror = () => reject(reader.error)
+        reader.readAsText(blob)
+      })
+      const exported = JSON.parse(text) as {
+        benchmarkProfile: string
+        privacyPreferences: { storeBenchmarkProfile: boolean }
+        profile: { benchmarkProfile: string }
+        bodyweightLog: unknown[]
+      }
+      expect(exported.benchmarkProfile).toBe('nonBinary')
+      expect(exported.privacyPreferences.storeBenchmarkProfile).toBe(true)
+      expect(exported.profile.benchmarkProfile).toBe('nonBinary')
+      expect(exported.bodyweightLog).toHaveLength(2)
+      expect(anchorClick).toHaveBeenCalledOnce()
+      expect(screen.getByRole('status')).toHaveTextContent('Your data export is ready.')
+    } finally {
+      anchorClick.mockRestore()
+      if (originalCreateObjectURLDescriptor) {
+        Object.defineProperty(URL, 'createObjectURL', originalCreateObjectURLDescriptor)
+      } else {
+        Reflect.deleteProperty(URL, 'createObjectURL')
+      }
+      if (originalRevokeObjectURLDescriptor) {
+        Object.defineProperty(URL, 'revokeObjectURL', originalRevokeObjectURLDescriptor)
+      } else {
+        Reflect.deleteProperty(URL, 'revokeObjectURL')
+      }
     }
-    expect(exported.benchmarkProfile).toBe('nonBinary')
-    expect(exported.privacyPreferences.storeBenchmarkProfile).toBe(true)
-    expect(exported.profile.benchmarkProfile).toBe('nonBinary')
-    expect(exported.bodyweightLog).toHaveLength(2)
-    expect(anchorClick).toHaveBeenCalledOnce()
-    expect(screen.getByRole('status')).toHaveTextContent('Your data export is ready.')
-
-    anchorClick.mockRestore()
   })
 
   it('shows pending deletion and prevents duplicate confirmation requests', async () => {
