@@ -443,7 +443,7 @@ export const roadmapGroups: RoadmapGroup[] = [
         id: "V1.061",
         title: "Session data model",
         description:
-          "Define how training sessions, exercises, sets, and session details are stored. Activity records must support live, retrospective, imported and planned entry methods. Store planned date/time, actual activity date/time, record creation time and last update time separately. The session lifecycle includes planned, active, completed, skipped, abandoned and deleted states. Rescheduling is represented as a recorded date or lifecycle transition rather than requiring a permanent rescheduled status. Completed activity may predate account creation but must not predate the athlete's date of birth. Future dates are rejected for completed activity and allowed for planned activity. Historical dates support exact-day, month-only and year-only precision. Historical results support exact and estimated confidence, and historical records support optional context notes.",
+          "Define how training sessions, exercises, sets, and session details are stored. Activity records must support live, retrospective, imported and planned entry methods. Store planned date/time, actual activity date/time, record creation time and last update time separately. The session lifecycle includes planned, active, completed, skipped, abandoned and deleted states. Rescheduling is represented as a recorded date or lifecycle transition rather than requiring a permanent rescheduled status. Completed activity may predate account creation but must not predate the athlete's date of birth. Future dates are rejected for completed activity and allowed for planned activity. Historical dates support exact-day, month-only and year-only precision. Historical results support exact and estimated confidence, and historical records support optional context notes. The future running activity model must preserve distance, duration, average pace, session purpose or type, completion outcome, perceived effort, date, and planned versus completed values where planning exists. Preserve optional elevation or heart-rate data only when genuinely available. Preserve source and precision such as manual, GPS, wearable or imported summary, distinguish elapsed time from moving time where supported, and distinguish recorded distance from estimated distance.",
       },
       {
         id: "V1.062",
@@ -576,7 +576,7 @@ export const roadmapGroups: RoadmapGroup[] = [
       {
         id: "V1.099",
         title: "Training session QA",
-        description: "Test session creation, recording, completion, history, editing and deletion workflows. Explicit coverage includes retrospective entry after date of birth but before account creation, rejection before date of birth, rejection of future completed activity, acceptance of future planned activity, exact-day, month-only and year-only historical dates, exact versus estimated historical results, 30-day current-streak eligibility, 90-day recent-consistency context, older history excluded from current streak but retained in history, planned to active to completed flow, skipped and rescheduled planned activities, and duplicate retrospective-entry prevention or warning. Add coverage for straight sets with repeated values, ramping or step-up sets with different loads and repetitions, previous-set prefill, duplicate previous set, warm-up versus working-set handling, warm-up exclusion or separate treatment in supported calculations, completed, partial, failed and skipped set outcomes, planned versus completed repetitions, failed-set notes, effort feedback appearing only after the appropriate completion point, full history remaining outside the active-session screen, contextual previous-performance information without exposing the full history, activity-neutral terminology across strength, running, conditioning, mobility, fitness tests and sport practice, and Activity Library selector behavior beyond the temporary Bench Press-only example.",
+        description: "Test session creation, recording, completion, history, editing and deletion workflows. Explicit coverage includes retrospective entry after date of birth but before account creation, rejection before date of birth, rejection of future completed activity, acceptance of future planned activity, exact-day, month-only and year-only historical dates, exact versus estimated historical results, 30-day current-streak eligibility, 90-day recent-consistency context, older history excluded from current streak but retained in history, planned to active to completed flow, skipped and rescheduled planned activities, and duplicate retrospective-entry prevention or warning. Add coverage for straight sets with repeated values, ramping or step-up sets with different loads and repetitions, previous-set prefill, duplicate previous set, warm-up versus working-set handling, warm-up exclusion or separate treatment in supported calculations, completed, partial, failed and skipped set outcomes, planned versus completed repetitions, failed-set notes, effort feedback appearing only after the appropriate completion point, full history remaining outside the active-session screen, contextual previous-performance information without exposing the full history, activity-neutral terminology across strength, running, conditioning, mobility, fitness tests and sport practice, and Activity Library selector behavior beyond the temporary Bench Press-only example. Add running evidence validation for distance, duration, average pace, purpose or type, completion outcome, perceived effort, date, planned versus completed values, optional elevation or heart rate, manual or imported source precision, elapsed versus moving time, and recorded versus estimated distance.",
       },
       {
         id: "V1.100",
@@ -747,7 +747,7 @@ export const roadmapGroups: RoadmapGroup[] = [
       {
         id: "V1.151",
         title: "Goals data model",
-        description: "Create the database structure used to store athlete goals and their progress.",
+        description: "Create the database structure used to store athlete goals and their progress. Preserve explicit future goal types for running rather than using a generic running goal: completing a target distance, completing a distance continuously, improving a result over a specified distance, sustaining a target pace over a specified distance or duration, improving running consistency, building toward an event date, and returning to consistent running after a break. A pace goal must include the distance or duration over which the pace is sustained.",
       },
       {
         id: "V1.153",
@@ -767,7 +767,7 @@ export const roadmapGroups: RoadmapGroup[] = [
       {
         id: "V1.159",
         title: "Goal progress calculation",
-        description: "Calculate progress towards a goal using the athlete's recorded training data.",
+        description: "Calculate progress towards a goal using the athlete's recorded training data. Establish one shared coaching-recommendation framework with category-specific strategies for strength, running, conditioning, mobility, fitness testing and sport practice. Do not adapt strength formulas by replacing load or repetitions with running distance or pace. Centralize data sufficiency, goal and target-date handling, confidence and limitation wording, privacy and account isolation, youth protections, transparent explanations, progressive disclosure, auditability and next-action presentation. For running distance-completion goals, compare the longest relevant completed run with the target and use recent consistency only as supporting evidence. For target-time goals, compare recent results over the same distance or otherwise genuinely comparable controlled efforts. For pace goals, require the intended distance or duration and do not compare unrelated distances through raw pace alone. For consistency goals, use completed-session frequency within the defined period without treating frequency alone as fitness improvement. Compare only genuinely comparable running results, distinguish observed completed results from estimated equivalent performances, and label calculated equivalents as estimates. Require sufficient comparable evidence before describing a trend and preserve neutral future states for insufficient comparable data, an unchanged latest comparable result, an improved latest comparable result, a lower latest comparable result, recent load higher than the established pattern and insufficient target-date evidence.",
       },
       {
         id: "V1.161",
@@ -787,12 +787,12 @@ export const roadmapGroups: RoadmapGroup[] = [
       {
         id: "V1.167",
         title: "Youth goal restrictions",
-        description: "Apply the V1 youth-mode rules to prevent inappropriate or restricted goal types.",
+        description: "Apply the V1 youth-mode rules to prevent inappropriate or restricted goal types. Review running recommendations separately for youth profiles with age-appropriate, non-pressure-oriented language and privacy protections. Avoid adult progression assumptions, medical or injury-risk prediction, and unrestricted event-distance, pace or load features where youth-specific restrictions are required.",
       },
       {
         id: "V1.169",
         title: "Goals QA",
-        description: "Test goal creation, progress, completion, history and age-mode restrictions.",
+        description: "Test goal creation, progress, completion, history and age-mode restrictions. Include each running goal type, missing and insufficient data, one versus multiple comparable results, unrelated distances, observed versus estimated results, unchanged, improved and lower results, missing target dates, manual versus imported data precision, elapsed versus moving-time handling where supported, perceived effort remaining distinct from external load, no readiness or injury inference, neutral language, account isolation, youth safeguards, progressive-disclosure content boundaries and explicit confirmation that strength formulas are not reused for running recommendations.",
       },
       {
         id: "V1.170",
@@ -1085,7 +1085,7 @@ export const roadmapGroups: RoadmapGroup[] = [
         id: "V1.295",
         title: "Insight wording review",
         description:
-          "Avoid medical or guaranteed conclusions.",
+          "Avoid medical or guaranteed conclusions. Use neutral, non-judgemental wording for slower or unchanged running results and no guilt-oriented language for missed sessions. Do not use a rigid universal mileage-increase percentage or guarantee safe progression. Avoid universal claims about safe progression, injury prediction or medical readiness. Keep persistent pain, illness and concerning symptoms outside the app's coaching scope. Do not infer physiological recovery, fatigue, injury risk or readiness to train from running pace, distance, frequency or perceived effort. Keep external running work distinct from perceived internal effort and require data sufficiency warnings to remain visible with concise, progressive-disclosure content.",
       },
       {
         id: "V1.299",
