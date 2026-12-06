@@ -65,13 +65,19 @@ export default function PasswordResetPage() {
     }
 
     setIsSubmitting(true)
+    let passwordUpdated = false
     try {
       const updateError = await updatePassword(password)
       if (updateError) {
         setError('We could not update your password. The link may have expired. Please request a new reset.')
         return
       }
-      await signOut()
+      passwordUpdated = true
+      const signOutError = await signOut()
+      if (signOutError) {
+        setError('Password changed, but we could not finish signing out. Please try again.')
+        return
+      }
       navigate('/login', {
         replace: true,
         state: {
@@ -79,7 +85,9 @@ export default function PasswordResetPage() {
         },
       })
     } catch {
-      setError('We could not update your password. The link may have expired. Please request a new reset.')
+      setError(passwordUpdated
+        ? 'Password changed, but we could not finish signing out. Please try again.'
+        : 'We could not update your password. The link may have expired. Please request a new reset.')
     } finally {
       setIsSubmitting(false)
     }

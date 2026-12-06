@@ -85,7 +85,9 @@ describe('AuthProvider', () => {
       </AuthProvider>,
     )
 
-    await waitFor(() => expect(screen.getByText('Session restoration failed')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText(
+      'We could not restore your session. Check your connection and try again.',
+    )).toBeInTheDocument())
   })
 
   it('retries session initialization once and restores a successful session', async () => {
@@ -118,7 +120,9 @@ describe('AuthProvider', () => {
       </AuthProvider>,
     )
 
-    await waitFor(() => expect(screen.getByText('Session restoration failed')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText(
+      'We could not restore your session. Check your connection and try again.',
+    )).toBeInTheDocument())
     await user.click(screen.getByRole('button', { name: 'Retry session' }))
 
     await waitFor(() => expect(screen.getByText('retried@example.com')).toBeInTheDocument())
@@ -158,7 +162,9 @@ describe('AuthProvider', () => {
       </AuthProvider>,
     )
 
-    await waitFor(() => expect(screen.getByText('Session restoration failed')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText(
+      'We could not restore your session. Check your connection and try again.',
+    )).toBeInTheDocument())
     await user.click(screen.getByRole('button', { name: 'Retry session' }))
     await user.click(screen.getByRole('button', { name: 'Retry session' }))
     expect(authMocks.getSession).toHaveBeenCalledTimes(2)
@@ -168,7 +174,9 @@ describe('AuthProvider', () => {
       error: new Error('Retry still unavailable'),
     })
 
-    await waitFor(() => expect(screen.getByText('Retry still unavailable')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText(
+      'We could not restore your session. Check your connection and try again.',
+    )).toBeInTheDocument())
   })
 
   it('uses Supabase for password, email-link, Google OAuth, and logout actions', async () => {

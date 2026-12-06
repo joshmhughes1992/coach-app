@@ -9,6 +9,7 @@ import { AppRoutes } from '../App'
 import { MemberHeader } from '../components/MemberHeader'
 import { LoginPage } from './LoginPage'
 import { SignupPage } from './SignupPage'
+import PasswordResetPage from './PasswordResetPage'
 import { adultUser, TEST_EMAIL } from '../test/fixtures/users'
 import { saveOnboardingData } from '../lib/onboardingStorage'
 
@@ -86,9 +87,9 @@ describe('Supabase authentication flows', () => {
     profileMocks.profileExists.mockReset().mockResolvedValue(false)
   })
 
-  it('authenticates with email and password, then routes new users to onboarding', async () => {
+  it('submits email and password login', async () => {
     const user = userEvent.setup()
-    const auth = createAuthValue({ user: authenticatedUser, email: TEST_EMAIL })
+    const auth = createAuthValue()
     renderWithAuth(
       <>
         <AppRoutes />
@@ -103,9 +104,72 @@ describe('Supabase authentication flows', () => {
     await user.click(screen.getByRole('button', { name: 'Log in with password' }))
 
     expect(auth.signInWithPassword).toHaveBeenCalledWith(TEST_EMAIL, 'a-secure-password')
-    expect(await screen.findByText('Build your profile')).toBeInTheDocument()
-    expect(screen.getByLabelText('Current route')).toHaveTextContent('/onboarding')
-    expect(profileMocks.profileExists).toHaveBeenCalledWith(authenticatedUser.id)
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
+  })
+
+  it.each(['/login', '/signup'])(
+    'routes an authenticated completed profile away from %s',
+    async (path) => {
+      profileMocks.profileExists.mockResolvedValue(true)
+      saveOnboardingData(TEST_EMAIL, adultUser)
+      renderWithAuth(
+        <>
+          <AppRoutes />
+          <LocationProbe />
+        </>,
+        createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+        path,
+      )
+
+      await waitFor(() => {
+        expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
+      })
+    },
+  )
+
+  it.each(['/login', '/signup'])(
+    'routes an incomplete Supabase profile from %s to onboarding',
+    async (path) => {
+      profileMocks.profileExists.mockResolvedValue(false)
+      renderWithAuth(
+        <>
+          <AppRoutes />
+          <LocationProbe />
+        </>,
+        createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+        path,
+      )
+
+      expect(await screen.findByRole('heading', { name: 'Build your profile' })).toBeInTheDocument()
+      expect(screen.getByLabelText('Current route')).toHaveTextContent('/onboarding')
+    },
+  )
+
+  it.each(['/login', '/signup'])(
+    'routes a missing local profile from %s to onboarding',
+    async (path) => {
+      profileMocks.profileExists.mockResolvedValue(true)
+      renderWithAuth(
+        <>
+          <AppRoutes />
+          <LocationProbe />
+        </>,
+        createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+        path,
+      )
+
+      expect(await screen.findByRole('heading', { name: 'Build your profile' })).toBeInTheDocument()
+      expect(screen.getByLabelText('Current route')).toHaveTextContent('/onboarding')
+    },
+  )
+
+  it('waits for authentication initialization before routing public auth pages', () => {
+    renderWithAuth(
+      <AppRoutes />,
+      createAuthValue({ isLoading: true }),
+      '/login',
+    )
+    expect(screen.getByRole('status')).toHaveTextContent('Restoring your session…')
   })
 
   it('shows safe invalid-credential and login-network errors', async () => {
@@ -747,6 +811,20 @@ describe('Supabase authentication flows', () => {
     expect(screen.getByLabelText('Current route')).toHaveTextContent('/roadmap')
   })
 
+  it('renders the development roadmap path in development mode', () => {
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      createAuthValue(),
+      '/roadmap/development-path',
+    )
+
+    expect(screen.getByRole('heading', { name: 'Development Path' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/roadmap/development-path')
+  })
+
   it('rejects direct reset-page access without a recovery session', () => {
     renderWithAuth(
       <AppRoutes />,
@@ -762,31 +840,66 @@ describe('Supabase authentication flows', () => {
 
   it('rejects mismatched passwords and updates the password on success', async () => {
     const user = userEvent.setup()
+    const updatePassword = vi.fn(async () => null)
+    const signOut = vi.fn(async () => null)
     const auth = createAuthValue({
       user: authenticatedUser,
       email: TEST_EMAIL,
       isPasswordRecovery: true,
-      updatePassword: vi.fn(async () => null),
-      signOut: vi.fn(async () => null),
+      updatePassword,
+      signOut,
     })
-    renderWithAuth(<AppRoutes />, auth, '/auth/reset-password')
+    renderWithAuth(
+      <>
+        <PasswordResetPage />
+        <LocationProbe />
+      </>,
+      auth,
+      '/auth/reset-password',
+    )
 
     await user.type(screen.getByLabelText('New password'), 'new-password')
     await user.type(screen.getByLabelText('Confirm new password'), 'different-password')
     await user.click(screen.getByRole('button', { name: 'Update password' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Passwords do not match.')
-    expect(auth.updatePassword).not.toHaveBeenCalled()
+    expect(updatePassword).not.toHaveBeenCalled()
 
     await user.clear(screen.getByLabelText('Confirm new password'))
     await user.type(screen.getByLabelText('Confirm new password'), 'new-password')
     await user.click(screen.getByRole('button', { name: 'Update password' }))
 
-    expect(auth.updatePassword).toHaveBeenCalledWith('new-password')
-    expect(auth.signOut).toHaveBeenCalledOnce()
-    expect(await screen.findByText('Welcome back')).toBeInTheDocument()
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      'Your password was updated. Please sign in.',
+    expect(updatePassword).toHaveBeenCalledWith('new-password')
+    expect(signOut).toHaveBeenCalledOnce()
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/login')
+  })
+
+  it('does not navigate after password update when sign-out fails', async () => {
+    const user = userEvent.setup()
+    const auth = createAuthValue({
+      user: authenticatedUser,
+      email: TEST_EMAIL,
+      isPasswordRecovery: true,
+      updatePassword: vi.fn(async () => null),
+      signOut: vi.fn(async () => new AuthError('Raw sign-out detail')),
+    })
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      auth,
+      '/auth/reset-password',
     )
+
+    await user.type(screen.getByLabelText('New password'), 'new-password')
+    await user.type(screen.getByLabelText('Confirm new password'), 'new-password')
+    await user.click(screen.getByRole('button', { name: 'Update password' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Password changed, but we could not finish signing out. Please try again.',
+    )
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/auth/reset-password')
+    expect(screen.getByRole('button', { name: 'Update password' })).toBeEnabled()
   })
 
   it('displays a safe password-update failure', async () => {

@@ -170,12 +170,104 @@ function ProfileRoute({
   return children
 }
 
+function AuthEntryRoute({ children }: { children: ReactNode }) {
+  const {
+    user,
+    isLoading,
+    initializationError,
+    retrySessionInitialization,
+  } = useAuth()
+  const [retryCount, setRetryCount] = useState(0)
+  const [isRetrying, setIsRetrying] = useState(false)
+  const [profileCheck, setProfileCheck] = useState<{
+    retryCount: number
+    path?: string
+    error?: string
+  } | null>(null)
+
+  useEffect(() => {
+    if (isLoading) return
+    if (!user) {
+      return
+    }
+    let active = true
+    void getAuthenticatedPath(user.id, user.email ?? null)
+      .then((path) => {
+        if (active) setProfileCheck({ retryCount, path })
+      })
+      .catch((caughtError: unknown) => {
+        if (active) {
+          setProfileCheck({
+            retryCount,
+            error: caughtError instanceof Error
+              ? caughtError.message
+              : 'We could not check your profile. Check your internet connection and try again.',
+          })
+        }
+      })
+    return () => {
+      active = false
+    }
+  }, [isLoading, retryCount, user])
+
+  if (isLoading) return <p role="status">Restoring your session…</p>
+  if (initializationError) {
+    return (
+      <main className="flow-page">
+        <p className="flow-error" role="alert">{initializationError}</p>
+        {isRetrying && <p role="status">Trying again…</p>}
+        <button
+          className="outline-action"
+          type="button"
+          disabled={isRetrying}
+          onClick={async () => {
+            if (isRetrying) return
+            setIsRetrying(true)
+            try {
+              await retrySessionInitialization()
+            } finally {
+              setIsRetrying(false)
+            }
+          }}
+        >
+          {isRetrying ? 'Trying again…' : 'Try again'}
+        </button>
+      </main>
+    )
+  }
+  if (!user) return children
+  if (!profileCheck || profileCheck.retryCount !== retryCount) {
+    return <p role="status">Loading profile...</p>
+  }
+  if (profileCheck.error) {
+    return (
+      <main className="flow-page">
+        <p className="flow-error" role="alert">{profileCheck.error}</p>
+        <button
+          className="outline-action"
+          type="button"
+          onClick={() => setRetryCount((count) => count + 1)}
+        >
+          Try again
+        </button>
+      </main>
+    )
+  }
+  return <Navigate to={profileCheck.path === '/dashboard' ? '/dashboard' : '/onboarding'} replace />
+}
+
 export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/signup" element={<SignupPage />} />
+      <Route
+        path="/login"
+        element={<AuthEntryRoute><LoginPage /></AuthEntryRoute>}
+      />
+      <Route
+        path="/signup"
+        element={<AuthEntryRoute><SignupPage /></AuthEntryRoute>}
+      />
       <Route path="/auth/callback" element={<AuthCallbackPage />} />
       <Route path="/auth/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/auth/reset-password" element={<PasswordResetPage />} />
@@ -246,9 +338,9 @@ export function AppRoutes() {
       <Route
         path="/roadmap/development-path"
         element={
-          <ProtectedRoute>
-            <DevelopmentPathPage />
-          </ProtectedRoute>
+          import.meta.env.DEV
+            ? <DevelopmentPathPage />
+            : <Navigate to="/" replace />
         }
       />
       {['/weight-goals', '/weight-history', '/weight-projections'].map((path) => (

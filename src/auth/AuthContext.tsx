@@ -9,6 +9,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [initializationError, setInitializationError] = useState<string | null>(null)
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false)
   const retrySessionInitializationPending = useRef(false)
+  const SAFE_SESSION_INITIALIZATION_ERROR =
+    'We could not restore your session. Check your connection and try again.'
 
   useEffect(() => {
     let active = true
@@ -31,16 +33,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then(({ data, error }) => {
         if (!active) return
         if (error) {
-          setInitializationError(error.message)
+          setInitializationError(SAFE_SESSION_INITIALIZATION_ERROR)
           return
         }
         setSession(data.session)
       })
-      .catch((caughtError: unknown) => {
+      .catch(() => {
         if (!active) return
-        setInitializationError(
-          caughtError instanceof Error ? caughtError.message : 'Unable to restore your Supabase session.',
-        )
+        setInitializationError(SAFE_SESSION_INITIALIZATION_ERROR)
       })
       .finally(() => {
         if (active) setIsLoading(false)
@@ -92,7 +92,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     async updatePassword(password: string) {
       const { error } = await supabase.auth.updateUser({ password })
-      if (!error) setIsPasswordRecovery(false)
       return error
     },
     async retrySessionInitialization() {
@@ -103,16 +102,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const { data, error } = await supabase.auth.getSession()
         if (error) {
-          setInitializationError(error.message)
+          setInitializationError(SAFE_SESSION_INITIALIZATION_ERROR)
           return
         }
         setSession(data.session)
-      } catch (caughtError: unknown) {
-        setInitializationError(
-          caughtError instanceof Error
-            ? caughtError.message
-            : 'Unable to restore your Supabase session.',
-        )
+      } catch {
+        setInitializationError(SAFE_SESSION_INITIALIZATION_ERROR)
       } finally {
         retrySessionInitializationPending.current = false
         setIsLoading(false)
