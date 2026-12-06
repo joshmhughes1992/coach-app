@@ -9,7 +9,7 @@ import { CoachRecommendations } from '../components/CoachRecommendations'
 import { EffortIndicator } from '../components/EffortIndicator'
 import { GoalAchievementCard } from '../components/GoalAchievementCard'
 import { MemberHeader } from '../components/MemberHeader'
-import { formatGoalDate, localDateString } from '../lib/goalDates'
+import { formatGoalDate, isISODate, localDateString } from '../lib/goalDates'
 import {
   getBodyweightGoalProjection,
   getBodyweightGoalSafety,
@@ -28,33 +28,22 @@ import { canUseBodyweightFeatures, isYouthAthlete } from '../lib/age'
 import type { Profile } from '../types/Profile'
 import type { WorkoutSession } from '../types/Workout'
 
-function weekStart(date: string) {
-  const parsedDate = new Date(`${date}T00:00:00Z`)
-  parsedDate.setUTCDate(parsedDate.getUTCDate() - (parsedDate.getUTCDay() + 6) % 7)
-  return parsedDate.toISOString().slice(0, 10)
-}
-
 function getWelcomeFirstName(fullName: string) {
   const [firstName] = fullName.trim().split(/\s+/)
   return firstName || null
 }
 
-function getWeeklyTrainingStreak(workouts: WorkoutSession[], today = new Date()) {
-  const activeWeeks = new Set(workouts.map((workout) => weekStart(workout.date)))
-  let currentWeek = weekStart(localDateString(today))
-  if (!activeWeeks.has(currentWeek)) {
-    const previousWeek = new Date(`${currentWeek}T00:00:00Z`)
-    previousWeek.setUTCDate(previousWeek.getUTCDate() - 7)
-    currentWeek = previousWeek.toISOString().slice(0, 10)
-  }
-  let streak = 0
-  while (activeWeeks.has(currentWeek)) {
-    streak += 1
-    const previousWeek = new Date(`${currentWeek}T00:00:00Z`)
-    previousWeek.setUTCDate(previousWeek.getUTCDate() - 7)
-    currentWeek = previousWeek.toISOString().slice(0, 10)
-  }
-  return streak
+function getRecentCompletedWorkoutCount(workouts: WorkoutSession[], today = new Date()) {
+  const todayKey = localDateString(today)
+  const startDate = new Date(`${todayKey}T00:00:00Z`)
+  startDate.setUTCDate(startDate.getUTCDate() - 29)
+  const startKey = startDate.toISOString().slice(0, 10)
+
+  return workouts.filter((workout) => (
+    isISODate(workout.date) &&
+    workout.date >= startKey &&
+    workout.date <= todayKey
+  )).length
 }
 
 export function DashboardPage() {
@@ -155,9 +144,7 @@ export function DashboardPage() {
     .flatMap((session) => session.entries.map((entry) => ({ session, entry })))
     .slice(0, 8)
   const youthMode = isYouthAthlete(profile)
-  const currentMonth = localDateString().slice(0, 7)
-  const workoutsThisMonth = workouts.filter((workout) => workout.date.slice(0, 7) === currentMonth).length
-  const weeklyTrainingStreak = getWeeklyTrainingStreak(workouts)
+  const recentCompletedWorkoutCount = getRecentCompletedWorkoutCount(workouts)
   const welcomeFirstName = getWelcomeFirstName(profile.fullName)
 
   function persistProfile(updatedProfile: Profile) {
@@ -461,14 +448,19 @@ export function DashboardPage() {
           </article>
         )}
         {youthMode && (
-          <article className="dashboard-card youth-consistency-card">
+          <article
+            className="dashboard-card youth-consistency-card"
+            aria-labelledby="training-consistency-heading"
+          >
             <p className="dashboard-label">TRAINING CONSISTENCY</p>
-            <h2>This month</h2>
-            <strong>{workoutsThisMonth} {workoutsThisMonth === 1 ? 'workout' : 'workouts'}</strong>
-            <p>
-              Weekly training streak
-              <strong>{weeklyTrainingStreak} {weeklyTrainingStreak === 1 ? 'week' : 'weeks'}</strong>
-            </p>
+            <h2 id="training-consistency-heading">Training consistency</h2>
+            <strong>
+              {recentCompletedWorkoutCount === 0
+                ? 'No completed workouts in the last 30 days'
+                : recentCompletedWorkoutCount === 1
+                  ? '1 completed workout in the last 30 days'
+                  : `${recentCompletedWorkoutCount} completed workouts in the last 30 days`}
+            </strong>
           </article>
         )}
         <article className="dashboard-card dashboard-card--effort-history">

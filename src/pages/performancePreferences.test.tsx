@@ -427,11 +427,131 @@ describe('performance-focused experience', () => {
         .not.toBeInTheDocument()
       if (profile === youthUser) {
         expect(screen.getByText('TRAINING CONSISTENCY')).toBeInTheDocument()
+        expect(screen.getByRole('heading', { name: 'Training consistency' })).toBeInTheDocument()
+        expect(screen.queryByText(/weekly training streak|streak/i)).not.toBeInTheDocument()
         expect(screen.getByText('EFFORT TREND')).toBeInTheDocument()
         expect(screen.queryByText('READINESS TREND')).not.toBeInTheDocument()
       }
 
       unmount()
+    }
+  })
+
+  it('shows the bounded recent-session consistency card only for youth profiles', () => {
+    for (const profile of [adultUser, performanceFocusedAdult]) {
+      saveOnboardingData(TEST_EMAIL, profile)
+      const { unmount } = renderWithAuth(<DashboardPage />)
+      expect(screen.queryByRole('heading', { name: 'Training consistency' })).not.toBeInTheDocument()
+      expect(screen.queryByText('TRAINING CONSISTENCY')).not.toBeInTheDocument()
+      unmount()
+    }
+
+    saveOnboardingData(TEST_EMAIL, youthUser)
+    renderWithAuth(<DashboardPage />)
+    const consistencyHeading = screen.getByRole('heading', { name: 'Training consistency' })
+    const consistencyRegion = consistencyHeading.closest('article')
+    expect(consistencyRegion).not.toBeNull()
+    const summary = within(consistencyRegion as HTMLElement)
+    expect(summary.getByText('No completed workouts in the last 30 days')).toBeInTheDocument()
+    expect(summary.queryByText(/weekly training streak|streak|fitness|readiness|recovery|progress|keep showing|on track/i))
+      .not.toBeInTheDocument()
+  })
+
+  it('uses singular and plural recent-session wording for youth consistency', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 11, 6, 12))
+    try {
+      saveOnboardingData(TEST_EMAIL, youthUser)
+      saveWorkoutHistory(TEST_EMAIL, [
+        createWorkoutSession('single-workout', '2026-12-06', 1),
+      ])
+      const { unmount } = renderWithAuth(<DashboardPage />)
+      const consistencyHeading = screen.getByRole('heading', { name: 'Training consistency' })
+      const consistencyRegion = consistencyHeading.closest('article')
+      expect(within(consistencyRegion as HTMLElement)
+        .getByText('1 completed workout in the last 30 days')).toBeInTheDocument()
+      unmount()
+
+      saveWorkoutHistory(TEST_EMAIL, [
+        createWorkoutSession('plural-one', '2026-12-06', 1),
+        createWorkoutSession('plural-two', '2026-12-06', 1),
+      ])
+      renderWithAuth(<DashboardPage />)
+      const pluralHeading = screen.getByRole('heading', { name: 'Training consistency' })
+      const pluralRegion = pluralHeading.closest('article')
+      expect(within(pluralRegion as HTMLElement)
+        .getByText('2 completed workouts in the last 30 days')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('counts only the inclusive 30-calendar-day window and counts same-date sessions twice', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 11, 6, 12))
+    try {
+      saveOnboardingData(TEST_EMAIL, youthUser)
+      saveWorkoutHistory(TEST_EMAIL, [
+        createWorkoutSession('today-one', '2026-12-06', 1),
+        createWorkoutSession('today-two', '2026-12-06', 1),
+        createWorkoutSession('day-29', '2026-11-07', 1),
+        createWorkoutSession('day-30', '2026-11-06', 1),
+        createWorkoutSession('future', '2026-12-07', 1),
+        createWorkoutSession('older-backfill', '2026-10-01', 1),
+      ])
+
+      renderWithAuth(<DashboardPage />)
+      const consistencyHeading = screen.getByRole('heading', { name: 'Training consistency' })
+      const consistencyRegion = consistencyHeading.closest('article')
+      expect(within(consistencyRegion as HTMLElement)
+        .getByText('3 completed workouts in the last 30 days')).toBeInTheDocument()
+      expect(within(consistencyRegion as HTMLElement).queryByText(/11 Nov|6 Nov|7 Dec|1 Oct/))
+        .not.toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('uses account-keyed youth consistency and leaves Recent training unchanged', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 11, 6, 12))
+    try {
+      const accountAEmail = 'youth-a@example.com'
+      const accountBEmail = 'youth-b@example.com'
+      saveOnboardingData(accountAEmail, youthUser)
+      saveOnboardingData(accountBEmail, youthUser)
+      saveWorkoutHistory(accountAEmail, [
+        createWorkoutSession('a-today', '2026-12-06', 1, 'Account A Exercise'),
+        createWorkoutSession('a-old', '2026-11-07', 1, 'Account A Old Exercise'),
+      ])
+      saveWorkoutHistory(accountBEmail, [
+        createWorkoutSession('b-one', '2026-12-06', 1, 'Account B Exercise'),
+        createWorkoutSession('b-two', '2026-12-05', 1, 'Account B Exercise'),
+        createWorkoutSession('b-three', '2026-12-04', 1, 'Account B Exercise'),
+      ])
+
+      renderWithAuth(
+        <DashboardPage />,
+        '/dashboard',
+        {
+          email: accountAEmail,
+          user: { ...authValue.user, email: accountAEmail },
+        },
+      )
+
+      const consistencyHeading = screen.getByRole('heading', { name: 'Training consistency' })
+      const consistencyRegion = consistencyHeading.closest('article')
+      expect(within(consistencyRegion as HTMLElement)
+        .getByText('2 completed workouts in the last 30 days')).toBeInTheDocument()
+      expect(screen.queryByText(/Account B/)).not.toBeInTheDocument()
+
+      const recentTraining = screen.getByRole('region', { name: 'Recent training' })
+      expect(within(recentTraining).getByText('Latest workout')).toBeInTheDocument()
+      expect(within(recentTraining).getByText('6 Dec 2026')).toBeInTheDocument()
+      const latestBlock = within(recentTraining).getByText('Latest workout').closest('.recent-training-latest')
+      expect(within(latestBlock as HTMLElement).getByText('1 exercise')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
     }
   })
 
