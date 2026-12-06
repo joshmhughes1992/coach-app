@@ -36,6 +36,11 @@ function weekStart(date: string) {
   return parsedDate.toISOString().slice(0, 10)
 }
 
+function getWelcomeFirstName(fullName: string) {
+  const [firstName] = fullName.trim().split(/\s+/)
+  return firstName || null
+}
+
 function getWeeklyTrainingStreak(workouts: WorkoutSession[], today = new Date()) {
   const activeWeeks = new Set(workouts.map((workout) => weekStart(workout.date)))
   let currentWeek = weekStart(localDateString(today))
@@ -155,6 +160,7 @@ export function DashboardPage() {
   const currentMonth = localDateString().slice(0, 7)
   const workoutsThisMonth = workouts.filter((workout) => workout.date.slice(0, 7) === currentMonth).length
   const weeklyTrainingStreak = getWeeklyTrainingStreak(workouts)
+  const welcomeFirstName = getWelcomeFirstName(profile.fullName)
 
   function persistProfile(updatedProfile: Profile) {
     if (!email) return
@@ -264,8 +270,8 @@ export function DashboardPage() {
 
       <section className="dashboard-welcome">
         <p className="flow-eyebrow">YOUR TRAINING SPACE</p>
-        <h1>Welcome, {profile.fullName.split(' ')[0]}.</h1>
-        <p>Your profile is ready. Keep showing up, and the strength will follow.</p>
+        <h1>{welcomeFirstName ? `Welcome, ${welcomeFirstName}.` : 'Welcome.'}</h1>
+        <p>Your training profile is ready.</p>
       </section>
       <AgeAppropriateGuidanceNotice age={profile.age} />
 

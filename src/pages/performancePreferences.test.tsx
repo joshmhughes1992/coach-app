@@ -477,6 +477,8 @@ describe('performance-focused experience', () => {
     renderWithAuth(<DashboardPage />)
 
     expect(screen.getByRole('heading', { name: 'Welcome, mAcKenzie.' })).toBeInTheDocument()
+    expect(screen.getByText('Your training profile is ready.')).toBeInTheDocument()
+    expect(screen.queryByText('Your profile is ready. Keep showing up, and the strength will follow.')).not.toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Primary summary' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Supporting summary' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Quick actions' })).toBeInTheDocument()
@@ -489,6 +491,53 @@ describe('performance-focused experience', () => {
     screen.getAllByRole('link', { name: 'Log workout' })
       .forEach((link) => expect(link).toHaveAttribute('href', '/workouts'))
     expect(screen.getByRole('link', { name: 'Why coaching?' })).toHaveAttribute('href', '/coaching-transparency')
+  })
+
+  it.each([
+    ['Josh Hughes', 'Welcome, Josh.'],
+    ['mAcKenzie Morgan', 'Welcome, mAcKenzie.'],
+    ['  Josh   Hughes  ', 'Welcome, Josh.'],
+    ['   Morgan   ', 'Welcome, Morgan.'],
+    ['Jean-Luc Picard', 'Welcome, Jean-Luc.'],
+    ["D'Arcy Morgan", "Welcome, D'Arcy."],
+    ['MacLeod Morgan', 'Welcome, MacLeod.'],
+  ])('preserves display capitalization and whitespace for %s', (fullName, heading) => {
+    saveOnboardingData(TEST_EMAIL, {
+      ...adultUser,
+      fullName,
+    })
+    renderWithAuth(<DashboardPage />)
+
+    expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument()
+  })
+
+  it.each(['', '   ', '\t\n'])(
+    'renders a neutral welcome fallback for blank fullName %j',
+    (fullName) => {
+      saveOnboardingData(TEST_EMAIL, {
+        ...adultUser,
+        fullName,
+      })
+      renderWithAuth(<DashboardPage />)
+
+      expect(screen.getByRole('heading', { name: 'Welcome.' })).toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Welcome, athlete.' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Welcome, athlete@example.com.' })).not.toBeInTheDocument()
+      expect(screen.getByText('Your training profile is ready.')).toBeInTheDocument()
+    },
+  )
+
+  it.each([
+    ['Full Coaching adult', adultUser],
+    ['Performance Focused adult', performanceFocusedAdult],
+    ['Youth', youthUser],
+  ])('uses the neutral welcome sentence for %s profiles', (_label, profile) => {
+    saveOnboardingData(TEST_EMAIL, profile)
+    renderWithAuth(<DashboardPage />)
+
+    expect(screen.getByText('Your training profile is ready.')).toBeInTheDocument()
+    expect(screen.queryByText('Your profile is ready. Keep showing up, and the strength will follow.'))
+      .not.toBeInTheDocument()
   })
 
   it('shows honest no-lift and no-workout states with a real next action', () => {
