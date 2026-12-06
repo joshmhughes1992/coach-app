@@ -277,28 +277,15 @@ export function DashboardPage() {
 
       <section className="dashboard-next-action" aria-labelledby="dashboard-next-action-heading">
         <div>
-          <p className="dashboard-label">NEXT USEFUL ACTION</p>
-          <h2 id="dashboard-next-action-heading">
-            {liftProgress.length === 0
-              ? 'Set your first tracked goal'
-              : workouts.length === 0
-                ? 'Start your first training session'
-                : 'Review your goal plan'}
-          </h2>
+          <p className="dashboard-label">TODAY’S TRAINING</p>
+          <h2 id="dashboard-next-action-heading">Today’s training</h2>
+          <p>No planned training session yet.</p>
         </div>
         <Link
           className="button button--primary"
-          to={liftProgress.length === 0
-            ? '/onboarding'
-            : workouts.length === 0
-              ? '/workouts'
-              : '/goal-planner'}
+          to="/workouts"
         >
-          {liftProgress.length === 0
-            ? 'Set tracked goals'
-            : workouts.length === 0
-              ? 'Start training'
-              : 'View goal plan'}
+          Start training
         </Link>
       </section>
 

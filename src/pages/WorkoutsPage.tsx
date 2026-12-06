@@ -6,6 +6,7 @@ import { MemberHeader } from '../components/MemberHeader'
 import {
   readOnboardingData,
 } from '../lib/onboardingStorage'
+import { createRecordId } from '../lib/recordId'
 import {
   formatWorkoutDate,
   readWorkoutHistory,
@@ -37,7 +38,7 @@ function todayAsInputDate() {
 
 function createEntry(exerciseName = ''): WorkoutEntryDraft {
   return {
-    id: crypto.randomUUID(),
+    id: createRecordId(),
     exerciseName,
     weight: '',
     reps: '',
@@ -132,7 +133,7 @@ export function WorkoutsPage() {
     }
 
     const newSession: WorkoutSession = {
-      id: crypto.randomUUID(),
+      id: createRecordId(),
       date,
       weightUnit,
       entries: validEntries.map((entry) => ({

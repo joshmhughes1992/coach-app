@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import type { AuthError } from '@supabase/supabase-js'
 import type { ReactNode } from 'react'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { describe, expect, it, beforeEach, vi } from 'vitest'
 import { AuthContext, type AuthContextValue } from '../auth/context'
 import { AppRoutes } from '../App'
@@ -11,6 +11,7 @@ import { DashboardPage } from './DashboardPage'
 import { GoalPlannerPage } from './GoalPlannerPage'
 import { OnboardingPage } from './OnboardingPage'
 import { PrivacySettingsPage } from './PrivacySettingsPage'
+import { WorkoutsPage } from './WorkoutsPage'
 import { canUseBodyweightFeatures } from '../lib/age'
 import { readBodyweightLog, saveBodyweightLog } from '../lib/bodyweightStorage'
 import { readOnboardingData, saveOnboardingData } from '../lib/onboardingStorage'
@@ -21,6 +22,7 @@ import {
   bodyweightMeasurements,
   performanceFocusedAdult,
   TEST_EMAIL,
+  workoutHistory,
   youthUser,
 } from '../test/fixtures/users'
 
@@ -97,6 +99,15 @@ async function reachKeyExercises(user: ReturnType<typeof userEvent.setup>) {
 function LocationProbe() {
   const location = useLocation()
   return <output aria-label="Current route">{location.pathname}</output>
+}
+
+function BrowserBackButton() {
+  const navigate = useNavigate()
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      Browser back
+    </button>
+  )
 }
 
 describe('performance-focused experience', () => {
@@ -482,7 +493,8 @@ describe('performance-focused experience', () => {
     expect(screen.getByRole('region', { name: 'Primary summary' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Supporting summary' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Quick actions' })).toBeInTheDocument()
-    expect(screen.getByText('NEXT USEFUL ACTION')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Today’s training' })).toBeInTheDocument()
+    expect(screen.getByText('No planned training session yet.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Test Supabase Lift Insert' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Edit profile' })).toHaveAttribute('href', '/onboarding')
     expect(screen.getByRole('link', { name: 'Goal action planner' })).toHaveAttribute('href', '/goal-planner')
@@ -547,12 +559,92 @@ describe('performance-focused experience', () => {
     })
     renderWithAuth(<DashboardPage />)
 
-    expect(screen.getByRole('heading', { name: 'Set your first tracked goal' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Set tracked goals' })).toHaveAttribute('href', '/onboarding')
+    expect(screen.getByRole('heading', { name: 'Today’s training' })).toBeInTheDocument()
+    expect(screen.getByText('No planned training session yet.')).toBeInTheDocument()
     expect(screen.getByText('No lifts tracked yet. Add one when you’re ready.')).toBeInTheDocument()
     expect(screen.getByText('No training sessions recorded yet.')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Set your first tracked goal' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Start training' })).toHaveAttribute('href', '/workouts')
+    const todaySection = screen.getByRole('heading', { name: 'Today’s training' }).closest('section')
+    expect(within(todaySection as HTMLElement).getByRole('link', { name: 'Start training' }))
+      .toHaveAttribute('href', '/workouts')
+  })
+
+  it('keeps historical workouts out of Today’s training', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, workoutHistory)
+    renderWithAuth(<DashboardPage />)
+
+    const todayHeading = screen.getByRole('heading', { name: 'Today’s training' })
+    const todaySection = todayHeading.closest('section')
+    expect(todaySection).not.toBeNull()
+    expect(within(todaySection as HTMLElement).getByText('No planned training session yet.')).toBeInTheDocument()
+    expect(within(todaySection as HTMLElement).queryByText(/Bench Press/)).not.toBeInTheDocument()
+    expect(screen.getByText('1 exercise · Bench Press')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'View workout history' })).toHaveAttribute('href', '/workouts')
+  })
+
+  it('preserves the Dashboard storage-read error state', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    localStorage.setItem(
+      'strength-coach:workouts:v1:athlete%40example.com',
+      '{invalid',
+    )
+    renderWithAuth(<DashboardPage />)
+
+    expect(screen.getByRole('heading', {
+      name: 'We couldn’t load your training data',
+    })).toBeInTheDocument()
+    expect(screen.getByText('Your saved workout history could not be read.')).toBeInTheDocument()
+  })
+
+  it('renders Workouts and Dashboard navigation when crypto.randomUUID is unavailable', async () => {
+    const user = userEvent.setup()
+    const randomUuidDescriptor = Object.getOwnPropertyDescriptor(globalThis.crypto, 'randomUUID')
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, [])
+    Object.defineProperty(globalThis.crypto, 'randomUUID', {
+      configurable: true,
+      value: undefined,
+    })
+
+    try {
+      render(
+        <MemoryRouter initialEntries={['/dashboard']}>
+          <AuthContext.Provider value={authValue}>
+            <Routes>
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route
+                path="/workouts"
+                element={
+                  <>
+                    <WorkoutsPage />
+                    <BrowserBackButton />
+                  </>
+                }
+              />
+            </Routes>
+            <LocationProbe />
+          </AuthContext.Provider>
+        </MemoryRouter>,
+      )
+
+      const todayHeading = screen.getByRole('heading', { name: 'Today’s training' })
+      const todaySection = todayHeading.closest('section')
+      await user.click(within(todaySection as HTMLElement).getByRole('link', { name: 'Start training' }))
+
+      expect(screen.getByRole('heading', { name: 'Workout sessions' })).toBeInTheDocument()
+      expect(screen.getByLabelText('Current route')).toHaveTextContent('/workouts')
+
+      await user.click(screen.getByRole('button', { name: 'Browser back' }))
+
+      expect(screen.getByRole('heading', { name: 'Welcome, Alex.' })).toBeInTheDocument()
+      expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
+    } finally {
+      if (randomUuidDescriptor) {
+        Object.defineProperty(globalThis.crypto, 'randomUUID', randomUuidDescriptor)
+      } else {
+        Reflect.deleteProperty(globalThis.crypto, 'randomUUID')
+      }
+    }
   })
 
   it('isolates completed local profile data between two account emails', () => {
