@@ -8,6 +8,7 @@ import { AuthContext, type AuthContextValue } from '../auth/context'
 import { AppRoutes } from '../App'
 import { CoachingTransparencyPage } from './CoachingTransparencyPage'
 import { DashboardPage } from './DashboardPage'
+import { ExerciseDetailsPage } from './ExerciseDetailsPage'
 import { GoalPlannerPage } from './GoalPlannerPage'
 import { OnboardingPage } from './OnboardingPage'
 import { PrivacySettingsPage } from './PrivacySettingsPage'
@@ -454,6 +455,35 @@ describe('performance-focused experience', () => {
       .not.toBeInTheDocument()
     expect(summary.getByRole('link', { name: 'View goal details' }))
       .toHaveAttribute('href', '/exercises/bench-press')
+    expect(screen.queryByRole('heading', { name: 'Strength progress' })).not.toBeInTheDocument()
+  })
+
+  it('labels calculated rep-max records as estimates and preserves their numerical values', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, workoutHistory)
+
+    renderWithAuth(
+      <Routes>
+        <Route path="/exercises/:exerciseId" element={<ExerciseDetailsPage />} />
+      </Routes>,
+      '/exercises/bench-press',
+    )
+
+    const records = screen
+      .getByText('Estimated 1RM', { selector: 'span' })
+      .closest('.exercise-rep-maxes')
+    expect(records).not.toBeNull()
+    const recordSection = within(records as HTMLElement)
+    expect(recordSection.getByText(/^Estimated 1RM/)).toHaveTextContent('85 kg')
+    expect(recordSection.getByText(/^Estimated 3RM/)).toHaveTextContent('79.8 kg')
+    expect(recordSection.getByText(/^Estimated 5RM/)).toHaveTextContent('75.3 kg')
+    expect(recordSection.queryByText(/^Best 1RM\b/)).not.toBeInTheDocument()
+    expect(recordSection.queryByText(/^Best 3RM\b/)).not.toBeInTheDocument()
+    expect(recordSection.queryByText(/^Best 5RM\b/)).not.toBeInTheDocument()
+
+    expect(screen.getByText(
+      'Estimated from recorded load and repetitions. These are not confirmed lifts at those repetition counts.',
+    ).closest('p')).not.toBeNull()
   })
 
   it('renders one compact row per supported goal and supports no-target-date and complete states', () => {

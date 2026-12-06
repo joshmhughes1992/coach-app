@@ -192,10 +192,13 @@ export function ExerciseDetailsPage() {
           weightUnit={profile.weightUnit}
         />
         <div className="exercise-rep-maxes">
-          <span>Best 1RM <strong>{formatWeight(progress.best1RM, profile.weightUnit)}</strong></span>
-          <span>Best 3RM <strong>{formatWeight(progress.best3RM, profile.weightUnit)}</strong></span>
-          <span>Best 5RM <strong>{formatWeight(progress.best5RM, profile.weightUnit)}</strong></span>
+          <span>Estimated 1RM <strong>{formatWeight(progress.best1RM, profile.weightUnit)}</strong></span>
+          <span>Estimated 3RM <strong>{formatWeight(progress.best3RM, profile.weightUnit)}</strong></span>
+          <span>Estimated 5RM <strong>{formatWeight(progress.best5RM, profile.weightUnit)}</strong></span>
         </div>
+        <p className="exercise-rep-max-explanation">
+          Estimated from recorded load and repetitions. These are not confirmed lifts at those repetition counts.
+        </p>
       </section>
 
       <section className="workout-panel exercise-goal-panel" aria-labelledby="exercise-goal-title">

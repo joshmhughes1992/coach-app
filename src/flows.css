@@ -1961,6 +1961,13 @@
   font-weight: 620;
 }
 
+.exercise-rep-max-explanation {
+  margin: 8px 0 0;
+  color: #92978b;
+  font-size: 9px;
+  line-height: 1.55;
+}
+
 .exercise-goal-form {
   display: grid;
   gap: 16px;
