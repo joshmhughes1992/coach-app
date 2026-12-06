@@ -412,7 +412,7 @@ describe('performance-focused experience', () => {
     expect(screen.queryByText('Bench Press')).not.toBeInTheDocument()
   })
 
-  it('hides weight widgets but keeps strength goals and readiness for youth and performance-focused adults', () => {
+  it('hides weight widgets but keeps strength goals and effort history for youth and performance-focused adults', () => {
     for (const profile of [youthUser, performanceFocusedAdult]) {
       saveOnboardingData(TEST_EMAIL, profile)
       const { unmount } = renderWithAuth(<DashboardPage />)
@@ -426,12 +426,38 @@ describe('performance-focused experience', () => {
         .not.toBeInTheDocument()
       if (profile === youthUser) {
         expect(screen.getByText('TRAINING CONSISTENCY')).toBeInTheDocument()
-        expect(screen.getByText('READINESS TREND')).toBeInTheDocument()
+        expect(screen.getByText('EFFORT TREND')).toBeInTheDocument()
+        expect(screen.queryByText('READINESS TREND')).not.toBeInTheDocument()
         expect(screen.getByText(/Best 1RM/)).toBeInTheDocument()
       }
 
       unmount()
     }
+  })
+
+  it('keeps adult Effort History intact without a Readiness card or action', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, workoutHistory)
+    renderWithAuth(<DashboardPage />)
+
+    expect(screen.getByText('EFFORT HISTORY')).toBeInTheDocument()
+    expect(screen.queryByText('EFFORT TREND')).not.toBeInTheDocument()
+    expect(screen.queryByText('READINESS TREND')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Readiness:\s|Recovery caution|Effort-based Readiness/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /readiness summary/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /readiness check-in/i })).not.toBeInTheDocument()
+  })
+
+  it('describes effort-derived projection evidence without genuine readiness or recovery claims', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, workoutHistory)
+    renderWithAuth(<CoachingTransparencyPage />)
+
+    expect(screen.getAllByText(/does not collect a dedicated readiness check-in/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/does not measure recovery/i).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('heading', { name: 'Readiness Status' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Recovery Readiness')).not.toBeInTheDocument()
+    expect(screen.queryByText('Recovery caution')).not.toBeInTheDocument()
   })
 
   it('retains bodyweight widgets for adults who select the full coaching experience', () => {
@@ -479,7 +505,7 @@ describe('performance-focused experience', () => {
       .find((element) => element.closest('li') !== null)
     expect(notice?.closest('li')).toHaveTextContent('Not Available')
     expect(notice?.closest('li')).toHaveTextContent(
-      'Profile protections prioritize training performance, consistency, recovery, and strength development.',
+      'Profile protections prioritize training performance, consistency, and strength development.',
     )
   })
 

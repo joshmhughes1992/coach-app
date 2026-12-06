@@ -127,9 +127,9 @@ function formatRate(value: number | null, lift: TrackedLiftGoal, unit: Profile['
 }
 
 function readinessName(readiness: StrengthGoalProjection['readiness']) {
-  if (readiness === 'ready') return 'Green / Ready'
-  if (readiness === 'caution') return 'Recovery caution'
-  if (readiness === 'steady') return 'Steady'
+  if (readiness === 'ready') return 'Green effort pattern'
+  if (readiness === 'caution') return 'Red effort pattern'
+  if (readiness === 'steady') return 'Mixed effort pattern'
   return 'Not enough effort history'
 }
 
@@ -549,8 +549,8 @@ export function CoachingTransparencyPage() {
         delta: consistencyOpportunity === null ? null : consistencyOpportunity - baselineConfidencePercent,
       },
       {
-        title: 'Support Green / Ready effort trends',
-        description: 'Preview the model’s ready-state effort factor.',
+        title: 'Support Green effort patterns',
+        description: 'Preview the model’s improved effort-based projection factor.',
         delta: recoveryOpportunity === null ? null : recoveryOpportunity - baselineConfidencePercent,
       },
       {
@@ -665,7 +665,7 @@ export function CoachingTransparencyPage() {
           <h2 id="bodyweight-unavailable-heading">Bodyweight-Based Coaching</h2>
           <strong>Not Available</strong>
           <p>
-            Profile protections prioritize training performance, consistency, recovery, and strength development.
+            Profile protections prioritize training performance, consistency, and strength development.
           </p>
         </section>
       )}
@@ -830,14 +830,15 @@ export function CoachingTransparencyPage() {
               </label>
             </FactorCard>
             <FactorCard
-              title="Recovery Readiness"
+              title="Effort-based Projection Factor"
               value={`${readinessName(liftProjection.readiness)} · ×${liftProjection.readinessFactor.toFixed(2)}`}
               impact={impactFor(Math.abs(1.05 - liftProjection.readinessFactor) / 0.2 * 100)}
               barValue={(liftProjection.readinessFactor / 1.05) * 100}
             >
               <p>
-                Readiness is inferred from recent Green, Amber, and Red effort ratings.
-                {' '}Sleep, energy, stress, and soreness scores are not collected by this app.
+                This projection factor uses recent Green, Amber, and Red workout effort ratings only.
+                {' '}Coach App does not collect a dedicated readiness check-in and does not measure recovery,
+                sleep, soreness, energy, stress, injury risk, or medical readiness.
               </p>
               <ul className="transparency-effort-list">
                 {recentEfforts.length === 0
@@ -854,7 +855,7 @@ export function CoachingTransparencyPage() {
                   checked={simulateRecovery}
                   onChange={(event) => updateScenario({ simulateRecovery: event.target.checked })}
                 />
-                <span>What if recent effort trends supported Green / Ready status?</span>
+                <span>What if recent effort patterns were all Green?</span>
               </label>
             </FactorCard>
             <FactorCard
@@ -1060,7 +1061,7 @@ export function CoachingTransparencyPage() {
                   ` (${whatIfConfidence.confidencePercent - baseConfidenceForScenarioDate.confidencePercent >= 0 ? '+' : ''}${whatIfConfidence.confidencePercent - baseConfidenceForScenarioDate.confidencePercent} points)`}
               </p>
               <p className="transparency-preview-note">
-                This result combines the selected pace, experience, target-size, consistency, readiness, history, and benchmark scenarios.
+                This result combines the selected pace, experience, target-size, consistency, effort evidence, history, and benchmark scenarios.
               </p>
             </div>
             <p className="transparency-preview-note">Scenario changes are previews only; your saved goal and privacy settings are not changed.</p>
@@ -1128,15 +1129,16 @@ export function CoachingTransparencyPage() {
         </p>
       </section>
 
-      <section className="transparency-section" aria-labelledby="recovery-heading">
-        <p className="dashboard-label">RECOVERY EXPLANATION</p>
-        <h2 id="recovery-heading">Readiness Status</h2>
+      <section className="transparency-section" aria-labelledby="effort-factor-heading">
+        <p className="dashboard-label">EFFORT EVIDENCE</p>
+        <h2 id="effort-factor-heading">Effort-based projection factor</h2>
         <p className="transparency-readiness-status">
-          {liftProjection ? readinessName(liftProjection.readiness) : 'Effort-based readiness unavailable'}
+          {liftProjection ? readinessName(liftProjection.readiness) : 'Effort evidence unavailable'}
         </p>
         <p>
-          This app infers readiness from traffic-light effort ratings. Sleep, energy, stress, and soreness scores
-          are not collected, so they do not influence coaching decisions.
+          This factor uses recorded workout effort ratings only. Coach App does not collect a dedicated
+          readiness check-in and does not measure recovery, sleep, soreness, energy, stress, injury risk,
+          or medical readiness.
         </p>
       </section>
 
@@ -1182,7 +1184,7 @@ export function CoachingTransparencyPage() {
             <span>{liftProgress && liftProgress.currentValue !== null ? '✓' : '–'}</span>Goal Progress
           </li>
           <li className={activeLift && selectedSessions.length ? 'is-used' : ''}>
-            <span>{activeLift && selectedSessions.length ? '✓' : '–'}</span>Effort-based Readiness
+            <span>{activeLift && selectedSessions.length ? '✓' : '–'}</span>Effort-based Projection Factor
           </li>
           <li className={activeLift && liftProjection ? 'is-used' : ''}>
             <span>{activeLift && liftProjection ? '✓' : '–'}</span>Training Consistency
@@ -1210,7 +1212,7 @@ export function CoachingTransparencyPage() {
               Bodyweight-Based Coaching{' '}
               <strong>{youthMode ? 'Not Available' : 'Disabled'}</strong> —{' '}
               {youthMode
-                ? 'Profile protections prioritize training performance, consistency, recovery, and strength development.'
+                ? 'Profile protections prioritize training performance, consistency, and strength development.'
                 : 'This profile has elected to use a performance-focused coaching experience.'}
             </li>
           )}

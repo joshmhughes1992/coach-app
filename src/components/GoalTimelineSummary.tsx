@@ -27,9 +27,9 @@ function formatRate(value: number | null, goalType: TrackedLiftGoalType, unit: W
 }
 
 function readinessLabel(readiness: StrengthGoalProjection['readiness']) {
-  if (readiness === 'ready') return 'Ready'
-  if (readiness === 'steady') return 'Steady'
-  if (readiness === 'caution') return 'Recovery caution'
+  if (readiness === 'ready') return 'Green effort pattern'
+  if (readiness === 'steady') return 'Mixed effort pattern'
+  if (readiness === 'caution') return 'Red effort pattern'
   return 'No effort history'
 }
 
@@ -38,7 +38,7 @@ const projectionFactors: ProjectionFactor[] = [
   'Historical Progression',
   'Goal History',
   'Training Consistency',
-  'Readiness',
+  'Effort-based Projection Factor',
   'Goal Timeline',
   'Bodyweight Ratio',
   'Benchmark Comparison',
@@ -105,7 +105,9 @@ export function GoalTimelineSummary({
         >
           Plan actions
         </Link>
-        <span className="goal-timeline-readiness">Readiness: {readinessLabel(projection.readiness)}</span>
+        <span className="goal-timeline-readiness">
+          Effort-based projection factor: {readinessLabel(projection.readiness)}
+        </span>
       </div>
       <div className="goal-timeline-windows" aria-label="Progress by recent time window">
         <span>30 days <strong>{formatRate(projection.rates.days30, goalType, weightUnit)}</strong></span>

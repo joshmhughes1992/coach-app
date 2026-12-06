@@ -368,7 +368,7 @@ export function getStrengthGoalProjection(
     ...(historicalDataWeight > 0 ? ['Historical Progression' as const] : []),
     ...(goalHistoryEntries.length > 0 ? ['Goal History' as const] : []),
     'Training Consistency',
-    'Readiness',
+    'Effort-based Projection Factor',
     ...(lift.targetDate ? ['Goal Timeline' as const] : []),
     ...(benchmark ? ['Bodyweight Ratio' as const] : []),
     ...(benchmark?.profileApplied ? ['Benchmark Comparison' as const] : []),

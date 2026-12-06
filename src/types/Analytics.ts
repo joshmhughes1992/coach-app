@@ -98,7 +98,7 @@ export type ProjectionFactor =
   | 'Historical Progression'
   | 'Goal History'
   | 'Training Consistency'
-  | 'Readiness'
+  | 'Effort-based Projection Factor'
   | 'Goal Timeline'
   | 'Bodyweight Ratio'
   | 'Benchmark Comparison'

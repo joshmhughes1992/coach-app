@@ -332,7 +332,7 @@ function getActionRecommendations(
       {
         id: 'readiness',
         title: 'Keep effort ratings manageable',
-        why: `Logged Green/Amber/Red effort applies a ${projection.readinessFactor.toFixed(2)} readiness factor. Green or steady sessions support productive progression; Red efforts call for caution. Sleep and recovery check-ins are not collected.`,
+        why: `Logged Green/Amber/Red effort applies a ${projection.readinessFactor.toFixed(2)} effort-based projection factor. This describes recent workout effort only; it does not measure recovery or readiness to train.`,
         multiplier: projection.readinessFactor < 1
           ? 1 / projection.readinessFactor
           : projection.readinessFactor < 1.05
@@ -510,7 +510,7 @@ function getGoalHealth(
         : `${projection.confidencePercent}% model confidence for the selected date (${projection.confidenceLabel}).`,
     })
     factors.push({
-      name: 'Readiness',
+      name: 'Effort-based Projection Factor',
       score: projection.readiness === 'ready'
         ? 90
         : projection.readiness === 'steady'
@@ -520,7 +520,7 @@ function getGoalHealth(
             : null,
       explanation: projection.readiness === 'unknown'
         ? 'Effort ratings are not available yet.'
-        : `Recent effort trend is ${projection.readiness}.`,
+        : `Recent workout effort pattern is ${projection.readiness}.`,
     })
     const gap = getMetricGap(goal.metric)
     const ratio = gap === null || goal.metric.currentValue === null
@@ -583,7 +583,7 @@ function getGoalHealth(
           : `${bodyweightProjection.confidencePercent}% model confidence for the selected date.`,
     })
     factors.push({
-      name: 'Readiness',
+      name: 'Effort-based Projection Factor',
       score: null,
       explanation: 'Sleep, stress, energy, and soreness check-ins are not collected or used for bodyweight projections.',
     })

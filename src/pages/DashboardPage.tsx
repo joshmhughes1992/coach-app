@@ -487,7 +487,7 @@ export function DashboardPage() {
           </section>
         )}
         <article className="dashboard-card dashboard-card--effort-history">
-          <p className="dashboard-label">{youthMode ? 'READINESS TREND' : 'EFFORT HISTORY'}</p>
+          <p className="dashboard-label">{youthMode ? 'EFFORT TREND' : 'EFFORT HISTORY'}</p>
           {recentEffortEntries.length === 0 ? (
             <p className="dashboard-empty">Log a workout to start building your effort history.</p>
           ) : (
