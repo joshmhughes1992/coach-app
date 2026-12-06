@@ -319,7 +319,7 @@ export const roadmapGroups: RoadmapGroup[] = [
         id: "V1.042",
         title: "Training consistency summary",
         description:
-          "Show recent training frequency and consistency in a concise dashboard summary.",
+          "Show recent training frequency and consistency in a concise dashboard summary. Retrospective completed activity from the preceding 30 days may contribute to the initial current streak, but retrospective activity older than 30 days must not create or extend the current streak. A separate recent-consistency view may consider up to 90 days without presenting that full period as a continuous streak. Older historical activity remains available in history and records, and backfilled activity must not trigger misleading current streaks or bursts of historic achievement notifications.",
       },
       {
         id: "V1.043",
@@ -443,13 +443,13 @@ export const roadmapGroups: RoadmapGroup[] = [
         id: "V1.061",
         title: "Session data model",
         description:
-          "Define how training sessions, exercises, sets, and session details are stored.",
+          "Define how training sessions, exercises, sets, and session details are stored. Activity records must support live, retrospective, imported and planned entry methods. Store planned date/time, actual activity date/time, record creation time and last update time separately. The session lifecycle includes planned, active, completed, skipped, abandoned and deleted states. Rescheduling is represented as a recorded date or lifecycle transition rather than requiring a permanent rescheduled status. Completed activity may predate account creation but must not predate the athlete's date of birth. Future dates are rejected for completed activity and allowed for planned activity. Historical dates support exact-day, month-only and year-only precision. Historical results support exact and estimated confidence, and historical records support optional context notes.",
       },
       {
         id: "V1.062",
         title: "Create session screen",
         description:
-          "Build the screen used to create and begin a new training session.",
+          "Build the screen used to create activity through three distinct paths: Start training, Add past activity and Plan future activity. A previously planned activity can later be reopened and started without recreating its setup, while planned information is preserved and actual start and completion times are recorded. Use neutral terminology across strength, running, conditioning, mobility, fitness testing and sport practice.",
       },
       {
         id: "V1.063",
@@ -479,13 +479,13 @@ export const roadmapGroups: RoadmapGroup[] = [
         id: "V1.067",
         title: "Session history",
         description:
-          "Display previously completed training sessions in a clear history view.",
+          "Display previously completed training sessions in a clear history view. Historical dates display according to recorded precision, keeping exact-day, month-only and year-only dates visibly distinct. Estimated results remain labelled, and activities excluded from current streak calculations remain visible in history.",
       },
       {
         id: "V1.068",
         title: "Session calendar",
         description:
-          "Show planned and completed training sessions within a calendar view.",
+          "Show planned and completed training sessions within a calendar view. Planned and completed activities are visually distinct, and when planned date and actual completion date differ, both remain visible.",
       },
       {
         id: "V1.069",
@@ -531,7 +531,7 @@ export const roadmapGroups: RoadmapGroup[] = [
       {
         id: "V1.084",
         title: "Session notes",
-        description: "Allow general feedback and observations to be recorded for the complete session.",
+        description: "Allow general feedback and observations to be recorded for the complete session. Optional historical context notes for live, planned and retrospective activities may include event or competition details, location and verification/source, such as \"Completed at XYZ competition.\"",
       },
       {
         id: "V1.086",
@@ -551,7 +551,7 @@ export const roadmapGroups: RoadmapGroup[] = [
       {
         id: "V1.092",
         title: "Training history",
-        description: "Display previously completed sessions in chronological order.",
+        description: "Display previously completed sessions in chronological order. The history model supports safe correction of historical date, date precision, result confidence, event or competition details, location, verification/source and context notes while preserving ownership and triggering any required record or trend recalculation.",
       },
       {
         id: "V1.094",
@@ -561,7 +561,7 @@ export const roadmapGroups: RoadmapGroup[] = [
       {
         id: "V1.096",
         title: "Edit completed session",
-        description: "Allow permitted corrections to be made to a previously completed training session.",
+        description: "Allow permitted corrections to be made to a previously completed training session, including historical date, date precision, result confidence, event or competition details, location, verification/source and context notes. Corrections preserve ownership and trigger any required record or trend recalculation.",
       },
       {
         id: "V1.097",
@@ -576,7 +576,7 @@ export const roadmapGroups: RoadmapGroup[] = [
       {
         id: "V1.099",
         title: "Training session QA",
-        description: "Test session creation, recording, completion, history, editing and deletion workflows.",
+        description: "Test session creation, recording, completion, history, editing and deletion workflows. Explicit coverage includes retrospective entry after date of birth but before account creation, rejection before date of birth, rejection of future completed activity, acceptance of future planned activity, exact-day, month-only and year-only historical dates, exact versus estimated historical results, 30-day current-streak eligibility, 90-day recent-consistency context, older history excluded from current streak but retained in history, planned to active to completed flow, skipped and rescheduled planned activities, and duplicate retrospective-entry prevention or warning.",
       },
       {
         id: "V1.100",
@@ -596,7 +596,7 @@ export const roadmapGroups: RoadmapGroup[] = [
       {
         id: "V1.101",
         title: "Tracked lifts table",
-        description: "Create the database structure used to store each athlete's tracked lifts.",
+        description: "Create the database structure used to store each athlete's tracked lifts and the foundation for personal records. Historical personal bests may be entered independently of a complete session, with exact-day, month-only or year-only date precision. An exact result with an approximate date may be treated as a confirmed historical personal best, while an estimated result remains labelled as an estimated historical best. Historical personal bests may predate account creation but not date of birth.",
       },
       {
         id: "V1.103",
@@ -631,12 +631,12 @@ export const roadmapGroups: RoadmapGroup[] = [
       {
         id: "V1.115",
         title: "Personal-record detection",
-        description: "Identify when a completed set exceeds the athlete's previous best recorded performance.",
+        description: "Identify when a completed set exceeds the athlete's previous best recorded performance and support independently entered historical personal bests. Optional fields include event or competition name, location, verification/source and notes, such as \"Completed at XYZ competition.\"",
       },
       {
         id: "V1.117",
         title: "Personal-record confirmation",
-        description: "Record and display a confirmed personal record without requiring duplicate manual entry.",
+        description: "Record and display a confirmed personal record without requiring duplicate manual entry. Historical confirmed and estimated personal bests preserve date precision, exact or estimated result confidence, event or competition context, location, verification/source and notes, and remain subject to the date-of-birth and account-creation historical boundaries.",
       },
       {
         id: "V1.119",
