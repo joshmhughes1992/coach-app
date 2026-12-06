@@ -1,115 +1,73 @@
 # Coach App Copilot Instructions
 
-## Project
+## 1. Product and roadmap boundaries
 
-Coach App is an Athlete Development Platform built with React, TypeScript, Vite, Supabase, Git and GitHub.
+- Use the generic Coach App working name until branding is decided.
+- Treat the product as browser-first and use responsive shared layouts rather than separate desktop and mobile implementations.
+- Use neutral multi-activity architecture and wording unless a feature is deliberately category-specific.
+- Work only on the active roadmap item.
+- Do not implement later roadmap phases early.
+- Do not advance the roadmap automatically.
+- Do not create filler IDs or fill intentional numbering gaps.
+- Modify `src/data/roadmapData.ts` only when explicitly requested.
+- Map roadmap requirements by existing internal title and semantic meaning rather than forcing external workbook IDs onto unrelated entries.
+- Preserve existing behaviour unless the requested change explicitly replaces it.
+- Prefer honest empty states over fabricated data.
+- Keep "Start training" as the primary forward action.
+- Preserve user-entered name capitalisation; do not silently lowercase or title-case names.
+- Exclude social-network features unless explicitly added to scope.
 
-The product should help answer:
+## 2. Data, privacy, and terminology
 
-"What should this athlete do next?"
+- Prefer the terms Athlete, Goal, Activity, Session, and Training Profile.
+- Preserve account isolation and email/account-keyed data boundaries.
+- Respect youth mode, age, bodyweight, privacy, and coaching-mode restrictions.
+- Do not weaken authentication, route guards, RLS, or privacy controls.
+- Do not expose secrets or raw unsafe service errors.
+- Do not change storage formats, Supabase schema, RLS, or environment behavior without explicit scope.
+- Do not migrate browser-local data to Supabase without an explicit migration task.
+- Do not invent sessions, metrics, readiness, recommendations, goals, or production data.
+- Preserve account isolation and existing error recovery behavior.
+- Do not expose private or cross-account data.
 
-The immediate founder objective is to make Coach App preferable to Excel for recording and reviewing personal training.
+## 3. Smallest-safe-change engineering
 
-## Product terminology
+- Prefer the smallest safe change that satisfies the requested acceptance criteria.
+- Reuse existing components, helpers, types, services, styles, and patterns before creating alternatives.
+- Do not duplicate storage, routing, validation, or calculation logic.
+- Do not refactor or edit unrelated code.
+- Inspect only the requested files and symbols unless evidence requires a small, clearly necessary expansion.
+- Identify the intended changed-file list before editing.
+- Stop and report before an unexpected out-of-scope edit.
+- Preserve uncommitted user work and other active-task changes.
+- Do not overwrite existing user work.
+- Do not install packages or start a development server unless explicitly requested.
+- Do not commit, push, tag, reset, restore, clean, delete, or overwrite files unless explicitly requested.
+- Check browser API compatibility across localhost, insecure LAN HTTP, and production HTTPS when relevant.
 
-Prefer these terms:
+## 4. Validation requirements
 
-- Athlete
-- Goal
-- Activity
-- Session
-- Training Profile
+- Read-only tasks do not require normal validation unless explicitly requested.
+- Run focused relevant tests first.
+- For logic or production-code changes, run proportionate validation:
+  - relevant focused tests,
+  - `npm test` when materially appropriate,
+  - `npm run build`,
+  - `npm run lint`,
+  - `git diff --check`,
+  - `git status --short`.
+- Do not run the full suite automatically after every read-only or trivial text-only task.
+- For responsive or interactive UI changes, identify required desktop, tablet, phone, keyboard, and live-browser checks.
+- If checks fail, make only the smallest in-scope correction and rerun affected checks.
+- Corrected intermediate failures are not final failures.
+- Do not start the development server for automated validation.
 
-Do not make "lift", "workout", or powerlifting-specific concepts central to the overall architecture.
+## 5. Scope and reporting
 
-Do not introduce social-network features such as likes, comments, followers, friend requests, social feeds, public profiles, or general messaging.
-
-Evaluate features against whether they help an athlete:
-
-- Train
-- Recover
-- Plan
-- Perform
-- Reflect
-
-## Development approach
-
-Follow the roadmap in src/data/roadmapData.ts.
-
-Implement one focused roadmap item at a time.
-
-Do not create filler tasks simply to use every available roadmap number.
-
-Preserve existing behaviour unless the requested change explicitly replaces it.
-
-Reuse existing components, utilities, types, services, styles, and patterns before creating alternatives.
-
-Do not refactor unrelated code.
-
-If a task reveals a larger architectural requirement, stop and report it rather than silently expanding the scope.
-
-Prefer the smallest safe change that satisfies the requested acceptance criteria.
-
-## Current development priorities
-
-The current development sequence is:
-
-1. Complete the V1.030 Authentication checkpoint.
-2. Build the V1.060 Dashboard checkpoint.
-3. Build the V1.100 Training Sessions checkpoint.
-4. Progress towards V1.200 Stable Personal Alpha.
-5. Treat V1.300 as a stretch target after V1.200 is stable.
-
-The immediate product goal is to replace the founder's existing Excel-based personal training workflow.
-
-Do not prioritise readiness, advanced analytics, AI coaching, coach accounts, nutrition, or team management ahead of the core training-recording workflow unless explicitly requested.
-
-## Validation
-
-Use proportionate validation.
-
-For a small visual or text change:
-
-- Perform the relevant visual check.
-- Run git diff --check.
-- Run build or lint only if the change could affect syntax or functionality.
-
-For a focused logic change:
-
-- Run relevant tests where available.
-- Run npm run build.
-- Run npm run lint.
-- Run git diff --check.
-
-For an Agent or multi-file change:
-
-- Run relevant automated tests.
-- Run npm run build.
-- Run npm run lint.
-- Run git diff --check.
-- Perform browser or viewport checks only when responsive layout or interactions are affected.
-
-## Scope control
-
-Do not perform repository-wide reviews unless explicitly requested.
-
-Do not modify files unrelated to the requested task.
-
-Do not install packages unless the requested implementation requires them.
-
-Do not change database tables, Supabase policies, authentication behaviour, routes, or stored-data formats without reporting the requirement first.
-
-When a database migration or saved-data migration is required, explain the impact before implementing it.
-
-## Completion report
-
-At the end of an implementation, report only:
-
-- Files changed
-- Behaviour implemented
-- Validation completed
-- Validation failures
-- Manual checks still required
-- Unresolved risks
-
-Keep the report concise and do not repeat the full task.
+- Do not perform broad repository reviews unless explicitly requested.
+- Report the exact complete changed-file list.
+- Report implemented behavior, focused and full validation results, build, lint, and diff-check status.
+- Report unexpected defects separately from the requested change.
+- Report remaining manual browser, mobile, Supabase, authentication, or live-service checks.
+- Keep final reports concise.
+- If requested work requires architecture, migration, schema, RLS, authentication, or storage changes beyond scope, stop and explain before implementing them.
