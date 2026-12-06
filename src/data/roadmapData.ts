@@ -449,7 +449,7 @@ export const roadmapGroups: RoadmapGroup[] = [
         id: "V1.062",
         title: "Create session screen",
         description:
-          "Build the screen used to create activity through three distinct paths: Start training, Add past activity and Plan future activity. A previously planned activity can later be reopened and started without recreating its setup, while planned information is preserved and actual start and completion times are recorded. Use neutral terminology across strength, running, conditioning, mobility, fitness testing and sport practice.",
+          "Build the screen used to create activity through three distinct paths: Start training, Add past activity and Plan future activity. A previously planned activity can later be reopened and started without recreating its setup, while planned information is preserved and actual start and completion times are recorded. Keep the active-training interface focused on the current session, current activity and current work. Do not display the full workout or activity history beneath active training. Allow only concise previous-performance context directly relevant to the current activity. Preserve these principles across strength, running, conditioning, mobility, fitness testing and sport practice.",
       },
       {
         id: "V1.063",
@@ -467,19 +467,19 @@ export const roadmapGroups: RoadmapGroup[] = [
         id: "V1.065",
         title: "Exercise selector",
         description:
-          "Allow users to find and add exercises to a training session.",
+          "Replace the temporary exercise-only example with a real Activity Library selector. Use “activity” as the neutral umbrella term before a category is selected, then use category-specific wording such as exercise for strength, run or interval for running, drill or interval for conditioning, and practice or activity for sport. Search and appropriate filters must support standard strength exercises, machine exercises, running, conditioning, mobility, fitness tests, sport practice and custom activities. Where later scope permits, recent and favourite activities may also be available. Keep the selector category-neutral until an activity type is chosen.",
       },
       {
         id: "V1.066",
         title: "Set recording",
         description:
-          "Record sets, repetitions, load, and other supported training values.",
+          "Record individual set rows rather than multiplying one weight and repetition value across a group of sets. Each strength set may retain its own load, repetitions, completion state, set type, optional RPE or RIR and optional note. Support straight, ramping, step-up, back-off and drop sets without duplicating an entire exercise entry. Support warm-up and working set classifications, preserve warm-up sets in history, and keep warm-up sets distinct from working sets for volume, progression and personal-record calculations. Support explicit completed, partially completed, failed and skipped outcomes, with planned repetitions stored separately from completed repetitions where relevant. Record failed sets explicitly rather than through overall effort alone and allow an optional failure or partial-completion note.",
       },
       {
         id: "V1.067",
         title: "Session history",
         description:
-          "Display previously completed training sessions in a clear history view. Historical dates display according to recorded precision, keeping exact-day, month-only and year-only dates visibly distinct. Estimated results remain labelled, and activities excluded from current streak calculations remain visible in history.",
+          "Display previously completed training sessions in a clear history view. Full workout and activity history belongs on this dedicated history page rather than beneath an active-session workflow. Preserve separate review of completed sessions while the active session remains focused on the current activity. Historical dates display according to recorded precision, keeping exact-day, month-only and year-only dates visibly distinct. Estimated results remain labelled, and activities excluded from current streak calculations remain visible in history.",
       },
       {
         id: "V1.068",
@@ -501,7 +501,7 @@ export const roadmapGroups: RoadmapGroup[] = [
       {
         id: "V1.072",
         title: "Add working sets",
-        description: "Allow the athlete to add working sets to each exercise in a session.",
+        description: "Allow the athlete to add working sets to each exercise in a session. Prefill a new set from the previous set so that only changed values need adjustment. Support duplicate-previous-set, apply-values-to-remaining-sets and add-another-set controls so straight sets do not require repeated identical load and repetition entry.",
       },
       {
         id: "V1.074",
@@ -526,7 +526,7 @@ export const roadmapGroups: RoadmapGroup[] = [
       {
         id: "V1.082",
         title: "Exercise notes",
-        description: "Allow short notes to be recorded against an exercise within a training session.",
+        description: "Allow short, optional notes to be recorded against an exercise or current activity within a training session.",
       },
       {
         id: "V1.084",
@@ -536,12 +536,12 @@ export const roadmapGroups: RoadmapGroup[] = [
       {
         id: "V1.086",
         title: "Session effort rating",
-        description: "Add the initial traffic-light effort rating for completed training sessions.",
+        description: "Add the initial traffic-light overall-session effort rating during the end-of-session review for completed training sessions. Keep overall-session effort separate from factual set outcomes. Do not duplicate exercise or activity-level feedback unless each rating has a clearly distinct coaching purpose.",
       },
       {
         id: "V1.088",
         title: "Complete session flow",
-        description: "Provide a clear action for finishing a session and confirming its recorded data.",
+        description: "Provide a clear action for finishing a session and confirming its recorded data. Request exercise or activity-level effort feedback only after all relevant sets or work for that activity are complete. Keep effort feedback separate from factual outcomes such as completed, partially completed, failed or skipped. Do not require exercise or activity-level effort for activity types where it has no clear coaching purpose.",
       },
       {
         id: "V1.090",
@@ -576,7 +576,7 @@ export const roadmapGroups: RoadmapGroup[] = [
       {
         id: "V1.099",
         title: "Training session QA",
-        description: "Test session creation, recording, completion, history, editing and deletion workflows. Explicit coverage includes retrospective entry after date of birth but before account creation, rejection before date of birth, rejection of future completed activity, acceptance of future planned activity, exact-day, month-only and year-only historical dates, exact versus estimated historical results, 30-day current-streak eligibility, 90-day recent-consistency context, older history excluded from current streak but retained in history, planned to active to completed flow, skipped and rescheduled planned activities, and duplicate retrospective-entry prevention or warning.",
+        description: "Test session creation, recording, completion, history, editing and deletion workflows. Explicit coverage includes retrospective entry after date of birth but before account creation, rejection before date of birth, rejection of future completed activity, acceptance of future planned activity, exact-day, month-only and year-only historical dates, exact versus estimated historical results, 30-day current-streak eligibility, 90-day recent-consistency context, older history excluded from current streak but retained in history, planned to active to completed flow, skipped and rescheduled planned activities, and duplicate retrospective-entry prevention or warning. Add coverage for straight sets with repeated values, ramping or step-up sets with different loads and repetitions, previous-set prefill, duplicate previous set, warm-up versus working-set handling, warm-up exclusion or separate treatment in supported calculations, completed, partial, failed and skipped set outcomes, planned versus completed repetitions, failed-set notes, effort feedback appearing only after the appropriate completion point, full history remaining outside the active-session screen, contextual previous-performance information without exposing the full history, activity-neutral terminology across strength, running, conditioning, mobility, fitness tests and sport practice, and Activity Library selector behavior beyond the temporary Bench Press-only example.",
       },
       {
         id: "V1.100",
@@ -1025,7 +1025,7 @@ export const roadmapGroups: RoadmapGroup[] = [
         id: "V1.245",
         title: "Session-entry efficiency",
         description:
-          "Reduce unnecessary interactions during an active workout.",
+          "Reduce unnecessary interactions during an active workout. Keep the active-training interface focused on the current session and current activity; do not display the full workout or activity history on the active-session screen. Move full history to the dedicated session or activity history page. A concise previous-performance reference may appear during training only when directly relevant to the current activity. Avoid unnecessary visual mass while the athlete is actively training.",
       },
       {
         id: "V1.250",
