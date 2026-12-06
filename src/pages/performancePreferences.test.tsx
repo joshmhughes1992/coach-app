@@ -484,6 +484,27 @@ describe('performance-focused experience', () => {
     expect(screen.getByText(
       'Estimated from recorded load and repetitions. These are not confirmed lifts at those repetition counts.',
     ).closest('p')).not.toBeNull()
+
+    const progressCard = screen.getByRole('progressbar', { name: 'Bench Press goal progress' })
+    expect(progressCard).toHaveAttribute('aria-valuemin', '0')
+    expect(progressCard).toHaveAttribute('aria-valuemax', '100')
+    expect(progressCard).toHaveAttribute('aria-valuenow', '85')
+    expect(screen.getByText('85% of target')).toBeInTheDocument()
+  })
+
+  it('omits Exercise Details progress indication when current performance is unavailable', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, [])
+
+    renderWithAuth(
+      <Routes>
+        <Route path="/exercises/:exerciseId" element={<ExerciseDetailsPage />} />
+      </Routes>,
+      '/exercises/bench-press',
+    )
+
+    expect(screen.queryByRole('progressbar', { name: 'Bench Press goal progress' })).not.toBeInTheDocument()
+    expect(screen.getByText('Log this exercise to see progress toward the goal.')).toBeInTheDocument()
   })
 
   it('renders one compact row per supported goal and supports no-target-date and complete states', () => {

@@ -1813,6 +1813,10 @@
   font-size: 9px;
 }
 
+.exercise-progress-card .tracked-lift-progress-track + .tracked-lift-hint {
+  margin: 8px 0 0;
+}
+
 .tracked-lift-bests {
   margin: 1px 0 0;
   color: #92978b;
