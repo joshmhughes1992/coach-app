@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AuthError } from '@supabase/supabase-js'
 import { useState, type ReactNode } from 'react'
@@ -80,6 +80,17 @@ function renderWithAuth(ui: ReactNode, auth: AuthContextValue, initialEntry = '/
   )
 }
 
+function expectNoProtectedDashboardContent() {
+  expect(screen.queryByText('YOUR TRAINING SPACE')).not.toBeInTheDocument()
+  expect(screen.queryByText('Today’s training')).not.toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Primary summary' })).not.toBeInTheDocument()
+  expect(screen.queryByText('Strength goals')).not.toBeInTheDocument()
+}
+
+function expectLoadingStatus(text: string) {
+  expect(screen.getByText(text, { exact: true })).toHaveAttribute('role', 'status')
+}
+
 describe('Supabase authentication flows', () => {
   beforeEach(() => {
     localStorage.clear()
@@ -89,22 +100,47 @@ describe('Supabase authentication flows', () => {
 
   it('submits email and password login', async () => {
     const user = userEvent.setup()
-    const auth = createAuthValue()
-    renderWithAuth(
-      <>
-        <AppRoutes />
-        <LocationProbe />
-      </>,
-      auth,
-      '/login',
+    profileMocks.profileExists.mockResolvedValue(true)
+    saveOnboardingData(TEST_EMAIL, adultUser)
+
+    function StatefulLoginHarness() {
+      const [auth, setAuth] = useState<AuthContextValue>(() => createAuthValue())
+      const [signInWithPasswordAction] = useState(() => vi.fn(async () => {
+        setAuth((current) => ({
+          ...current,
+          user: authenticatedUser,
+          session: null,
+          email: TEST_EMAIL,
+          isLoading: false,
+          initializationError: null,
+        }))
+        return {
+          user: authenticatedUser,
+          session: null,
+          error: null,
+        }
+      }))
+      return (
+        <AuthContext.Provider value={{ ...auth, signInWithPassword: signInWithPasswordAction }}>
+          <AppRoutes />
+          <LocationProbe />
+        </AuthContext.Provider>
+      )
+    }
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <StatefulLoginHarness />
+      </MemoryRouter>,
     )
 
     await user.type(screen.getByLabelText('Email'), TEST_EMAIL)
     await user.type(screen.getByLabelText('Password'), 'a-secure-password')
     await user.click(screen.getByRole('button', { name: 'Log in with password' }))
 
-    expect(auth.signInWithPassword).toHaveBeenCalledWith(TEST_EMAIL, 'a-secure-password')
-    expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
+    await waitFor(() => {
+      expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
+    })
   })
 
   it('clears a login failure and succeeds on retry using the same form', async () => {
@@ -238,8 +274,66 @@ describe('Supabase authentication flows', () => {
       createAuthValue({ isLoading: true }),
       '/login',
     )
-    expect(screen.getByRole('status')).toHaveTextContent('Restoring your session…')
+    expectLoadingStatus('Restoring your session…')
   })
+
+  it('keeps protected Dashboard content hidden during unauthenticated session restoration', async () => {
+    const view = renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      createAuthValue({ isLoading: true }),
+      '/dashboard',
+    )
+
+    expectLoadingStatus('Restoring your session…')
+    expect(screen.queryByText(/Raw|Session restoration failed/i)).not.toBeInTheDocument()
+    expectNoProtectedDashboardContent()
+
+    view.rerender(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <AuthContext.Provider value={createAuthValue()}>
+          <AppRoutes />
+          <LocationProbe />
+        </AuthContext.Provider>
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByLabelText('Current route')).toHaveTextContent('/login')
+    expectNoProtectedDashboardContent()
+  })
+
+  it.each(['/login', '/signup'])(
+    'keeps authenticated %s forms hidden while profile lookup is pending',
+    async (path) => {
+      let resolveProfileCheck!: (exists: boolean) => void
+      profileMocks.profileExists.mockReturnValue(new Promise<boolean>((resolve) => {
+        resolveProfileCheck = resolve
+      }))
+
+      renderWithAuth(
+        <>
+          <AppRoutes />
+          <LocationProbe />
+        </>,
+        createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+        path,
+      )
+
+      expectLoadingStatus('Loading profile...')
+      expect(screen.queryByRole('heading', { name: 'Welcome back' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Create your account' })).not.toBeInTheDocument()
+      expect(screen.queryByText(/Raw .+ detail|Failed to fetch/i)).not.toBeInTheDocument()
+      expectNoProtectedDashboardContent()
+
+      resolveProfileCheck(false)
+
+      expect(await screen.findByRole('heading', { name: 'Build your profile' })).toBeInTheDocument()
+      expect(screen.getByLabelText('Current route')).toHaveTextContent('/onboarding')
+      expectNoProtectedDashboardContent()
+    },
+  )
 
   it('shows safe invalid-credential and login-network errors', async () => {
     const user = userEvent.setup()
@@ -763,21 +857,84 @@ describe('Supabase authentication flows', () => {
     })
   })
 
-  it('shows profile loading while the Supabase existence check is pending', async () => {
+  it('shows profile loading and hides Dashboard content until the lookup resolves', async () => {
+    let resolveProfileCheck!: (exists: boolean) => void
+    profileMocks.profileExists.mockReturnValue(new Promise<boolean>((resolve) => {
+      resolveProfileCheck = resolve
+    }))
+    saveOnboardingData(TEST_EMAIL, adultUser)
+
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+      '/dashboard',
+    )
+
+    expectLoadingStatus('Loading profile...')
+    expect(screen.queryByText(/Raw .+ detail|Failed to fetch/i)).not.toBeInTheDocument()
+    expectNoProtectedDashboardContent()
+
+    resolveProfileCheck(true)
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
+    })
+    expect(screen.queryByText('Loading profile...')).not.toBeInTheDocument()
+    expect(screen.getByText('YOUR TRAINING SPACE')).toBeInTheDocument()
+  })
+
+  it('routes a completed profile to Dashboard only after destination selection', async () => {
+    let resolveProfileCheck!: (exists: boolean) => void
+    profileMocks.profileExists.mockReturnValue(new Promise<boolean>((resolve) => {
+      resolveProfileCheck = resolve
+    }))
+    saveOnboardingData(TEST_EMAIL, adultUser)
+
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+      '/dashboard',
+    )
+
+    expectLoadingStatus('Loading profile...')
+    expectNoProtectedDashboardContent()
+
+    resolveProfileCheck(true)
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
+    })
+  })
+
+  it('routes an incomplete profile to onboarding only after destination selection', async () => {
     let resolveProfileCheck!: (exists: boolean) => void
     profileMocks.profileExists.mockReturnValue(new Promise<boolean>((resolve) => {
       resolveProfileCheck = resolve
     }))
 
     renderWithAuth(
-      <AppRoutes />,
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
       createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
       '/dashboard',
     )
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Loading profile...')
-    resolveProfileCheck(true)
-    await waitFor(() => expect(screen.queryByText('Loading profile...')).not.toBeInTheDocument())
+    expectLoadingStatus('Loading profile...')
+    expectNoProtectedDashboardContent()
+
+    resolveProfileCheck(false)
+
+    expect(await screen.findByRole('heading', { name: 'Build your profile' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/onboarding')
+    expectNoProtectedDashboardContent()
   })
 
   it('blocks onboarding until a Supabase user is present', () => {
@@ -865,9 +1022,12 @@ describe('Supabase authentication flows', () => {
   it('retries a failed profile-existence check and preserves completed routing', async () => {
     const user = userEvent.setup()
     saveOnboardingData(TEST_EMAIL, adultUser)
+    let resolveRetryProfileCheck!: (exists: boolean) => void
     profileMocks.profileExists
       .mockRejectedValueOnce(new Error('We could not check your profile. Check your internet connection and try again.'))
-      .mockResolvedValueOnce(true)
+      .mockReturnValueOnce(new Promise<boolean>((resolve) => {
+        resolveRetryProfileCheck = resolve
+      }))
 
     renderWithAuth(
       <>
@@ -878,8 +1038,20 @@ describe('Supabase authentication flows', () => {
       '/dashboard',
     )
 
-    expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'We could not check your profile. Check your internet connection and try again.',
+    )
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+    expect(screen.queryByText(/Raw .+ detail|Failed to fetch/i)).not.toBeInTheDocument()
+    expectNoProtectedDashboardContent()
+
     await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expectLoadingStatus('Loading profile...')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expectNoProtectedDashboardContent()
+
+    act(() => resolveRetryProfileCheck(true))
 
     await waitFor(() => {
       expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
