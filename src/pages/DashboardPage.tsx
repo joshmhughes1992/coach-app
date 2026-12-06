@@ -335,24 +335,46 @@ export function DashboardPage() {
               </ul>
             )}
           </article>
-          <article className="dashboard-card dashboard-card--latest">
-            <p className="dashboard-label">LATEST WORKOUT</p>
+          <section
+            className="dashboard-card dashboard-card--recent-training"
+            aria-labelledby="recent-training-heading"
+          >
+            <p className="dashboard-label">TRAINING HISTORY</p>
+            <h2 id="recent-training-heading">Recent training</h2>
             {workouts.length > 0 ? (
               <>
-                <h2>{formatWorkoutDate(workouts[0].date)}</h2>
-                <p className="latest-workout-summary">
-                  {workouts[0].entries.length} {workouts[0].entries.length === 1 ? 'exercise' : 'exercises'}
-                  {' · '}
-                  {workouts[0].entries.map((entry) => entry.exerciseName).join(', ')}
-                </p>
+                <div className="recent-training-latest">
+                  <p className="recent-training-label">Latest workout</p>
+                  <time dateTime={workouts[0].date}>
+                    {formatWorkoutDate(workouts[0].date)}
+                  </time>
+                  <span>
+                    {workouts[0].entries.length} {workouts[0].entries.length === 1 ? 'exercise' : 'exercises'}
+                  </span>
+                </div>
+                {workouts.length >= 2 && (
+                  <div className="recent-training-earlier">
+                    <h3>Earlier activity</h3>
+                    <ul className="recent-training-list" aria-label="Earlier workout activity">
+                      {workouts.slice(1, 4).map((session) => (
+                        <li key={session.id}>
+                          <time dateTime={session.date}>{formatWorkoutDate(session.date)}</time>
+                          <span>
+                            {session.entries.length} {session.entries.length === 1 ? 'exercise' : 'exercises'}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </>
             ) : (
-                <p className="dashboard-empty">No training sessions recorded yet.</p>
+              <p className="dashboard-empty">No training sessions recorded yet.</p>
             )}
-            <Link className="button button--secondary latest-workout-link" to="/workouts">
-                {workouts.length > 0 ? 'View workout history' : 'Start training'}
+            <Link className="button button--secondary recent-training-link" to="/workouts">
+              {workouts.length > 0 ? 'View training history' : 'Start training'}
             </Link>
-          </article>
+          </section>
         </div>
       </section>
 
@@ -442,28 +464,6 @@ export function DashboardPage() {
               <strong>{weeklyTrainingStreak} {weeklyTrainingStreak === 1 ? 'week' : 'weeks'}</strong>
             </p>
           </article>
-        )}
-        {workouts.length >= 2 && (
-          <section
-            className="dashboard-card dashboard-card--recent"
-            aria-labelledby="recent-activity-heading"
-          >
-            <p className="dashboard-label">RECENT ACTIVITY</p>
-            <h2 id="recent-activity-heading">Recent activity</h2>
-            <ul className="recent-activity-list">
-              {workouts.slice(1, 4).map((session) => (
-                <li key={session.id}>
-                  <time dateTime={session.date}>{formatWorkoutDate(session.date)}</time>
-                  <span>
-                    {session.entries.length} {session.entries.length === 1 ? 'exercise' : 'exercises'}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <Link className="button button--secondary recent-activity-link" to="/workouts">
-              View training history
-            </Link>
-          </section>
         )}
         <article className="dashboard-card dashboard-card--effort-history">
           <p className="dashboard-label">{youthMode ? 'EFFORT TREND' : 'EFFORT HISTORY'}</p>

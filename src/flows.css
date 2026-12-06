@@ -967,9 +967,8 @@
 }
 
 .dashboard-primary-grid .dashboard-card--lifts,
-.dashboard-primary-grid .dashboard-card--latest,
-.dashboard-secondary-grid .dashboard-card--effort-history,
-.dashboard-secondary-grid .dashboard-card--recent {
+.dashboard-primary-grid .dashboard-card--recent-training,
+.dashboard-secondary-grid .dashboard-card--effort-history {
   grid-column: 1 / -1;
 }
 
@@ -980,9 +979,8 @@
   }
 
   .dashboard-primary-grid .dashboard-card--lifts,
-  .dashboard-primary-grid .dashboard-card--latest,
-  .dashboard-secondary-grid .dashboard-card--effort-history,
-  .dashboard-secondary-grid .dashboard-card--recent {
+  .dashboard-primary-grid .dashboard-card--recent-training,
+  .dashboard-secondary-grid .dashboard-card--effort-history {
     grid-column: auto;
   }
 }
@@ -1115,7 +1113,7 @@
   letter-spacing: -0.03em;
 }
 
-.dashboard-card--latest {
+.dashboard-card--recent-training {
   grid-column: 1 / -1;
 }
 
@@ -1123,7 +1121,7 @@
   grid-column: 1 / -1;
 }
 
-.dashboard-card--recent h2 {
+.dashboard-card--recent-training h2 {
   margin: 0;
   color: #eff0e9;
   font-family: var(--display);
@@ -1131,15 +1129,47 @@
   letter-spacing: -0.03em;
 }
 
-.recent-activity-list {
+.recent-training-latest {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+}
+
+.recent-training-label,
+.recent-training-earlier h3 {
+  margin: 0;
+  color: #92978b;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.recent-training-latest time {
+  color: #dce0d4;
+  font-size: 11px;
+}
+
+.recent-training-latest span {
+  color: #a4a99d;
+  font-size: 11px;
+}
+
+.recent-training-earlier {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #2b2e27;
+}
+
+.recent-training-list {
   display: grid;
   gap: 7px;
-  margin: 14px 0 15px;
+  margin: 8px 0 15px;
   padding: 0;
   list-style: none;
 }
 
-.recent-activity-list li {
+.recent-training-list li {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -1149,17 +1179,17 @@
   line-height: 1.5;
 }
 
-.recent-activity-list time {
+.recent-training-list time {
   color: #dce0d4;
 }
 
-.recent-activity-list span {
+.recent-training-list span {
   flex: 0 0 auto;
   color: #a4a99d;
   text-align: right;
 }
 
-.recent-activity-link {
+.recent-training-link {
   display: inline-flex !important;
   min-height: 36px !important;
   padding-inline: 12px !important;
@@ -1453,29 +1483,6 @@
   margin: 7px 0 0;
 }
 
-.dashboard-card--latest h2 {
-  margin: 0;
-  color: #eff0e9;
-  font-family: var(--display);
-  font-size: 24px;
-  font-weight: 560;
-  letter-spacing: -0.04em;
-}
-
-.latest-workout-summary {
-  margin: 8px 0 15px;
-  color: #a4a99d;
-  font-size: 11px;
-  line-height: 1.6;
-}
-
-.latest-workout-link {
-  display: inline-flex !important;
-  min-height: 36px !important;
-  padding-inline: 12px !important;
-  font-size: 10px !important;
-  text-decoration: none;
-}
 
 .bodyweight-chart-card {
   margin-top: 16px;
@@ -2516,17 +2523,15 @@
   }
 
   .dashboard-card--lifts,
-  .dashboard-card--latest,
+  .dashboard-card--recent-training,
   .dashboard-card--effort-history,
-  .dashboard-card--recent,
   .dashboard-primary-grid .dashboard-card--lifts,
-  .dashboard-primary-grid .dashboard-card--latest,
-  .dashboard-secondary-grid .dashboard-card--effort-history,
-  .dashboard-secondary-grid .dashboard-card--recent {
+  .dashboard-primary-grid .dashboard-card--recent-training,
+  .dashboard-secondary-grid .dashboard-card--effort-history {
     grid-column: auto;
   }
 
-  .recent-activity-list li {
+  .recent-training-list li {
     align-items: flex-start;
     flex-wrap: wrap;
   }
