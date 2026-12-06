@@ -361,13 +361,13 @@ export const roadmapGroups: RoadmapGroup[] = [
         id: "V1.049",
         title: "Dashboard navigation links",
         description:
-          "Connect dashboard cards and actions to the correct detailed application pages.",
+          "Connect dashboard cards and actions to the correct detailed application pages. Review authenticated navigation from the public root/home page, /login and /signup. Signed-out users may access the public homepage and authentication routes. Authenticated users with completed profiles should normally be directed to /dashboard, while authenticated users with incomplete profiles should be directed to /onboarding. Do not require an authenticated user to select Log in or Sign up merely to reach the existing authenticated destination. If the public homepage intentionally remains accessible after authentication, its actions must be session-aware and provide a clear Go to Dashboard path rather than misleading Log in or Sign up actions. Preserve logout behavior and valid public access for signed-out visitors. Treat client routing as UX behavior and preserve server-side data protection.",
       },
       {
         id: "V1.050",
         title: "Dashboard card consistency",
         description:
-          "Standardise card spacing, typography, labels, and interaction patterns across the dashboard.",
+          "Standardise card spacing, typography, labels, and interaction patterns across the dashboard. Standardise vertical spacing between Effort History, Bodyweight Log, Bodyweight Trend, and neighbouring Dashboard cards. Use the shared Dashboard card-gap or layout spacing system rather than isolated one-off margins. Adjacent card borders must not appear to touch or overlap. Keep spacing visually consistent without creating unnecessary empty vertical space. Preserve semantic reading order and keyboard order.",
       },
       {
         id: "V1.051",
@@ -385,19 +385,19 @@ export const roadmapGroups: RoadmapGroup[] = [
         id: "V1.053",
         title: "Small-screen layout",
         description:
-          "Adapt the dashboard layout for phones and other narrow displays.",
+          "Adapt the dashboard layout for phones and other narrow displays. Verify that Effort History, Bodyweight Log, Bodyweight Trend, and other stacked cards retain clear visual separation at narrow phone widths. Ensure shared card spacing does not cause horizontal overflow or excessive vertical scrolling. Review the crowded mobile header and persistent mobile navigation separately within this step’s existing scope. Consider a later adaptive or sticky mobile navigation pattern only after confirming the correct high-frequency destinations.",
       },
       {
         id: "V1.054",
         title: "Tablet layout",
         description:
-          "Adapt card positioning and navigation for tablet-sized displays.",
+          "Adapt card positioning and navigation for tablet-sized displays. Verify consistent inter-card spacing and section separation on tablet widths. Confirm card borders, controls, and touch targets do not visually merge.",
       },
       {
         id: "V1.055",
         title: "Desktop layout",
         description:
-          "Optimise the dashboard for standard desktop and laptop display widths.",
+          "Optimise the dashboard for standard desktop and laptop display widths. Verify the Dashboard grid and supporting-summary containers preserve the shared vertical card gap. Confirm responsive grid alignment does not collapse spacing between Effort History and Bodyweight Log.",
       },
       {
         id: "V1.056",
@@ -415,13 +415,13 @@ export const roadmapGroups: RoadmapGroup[] = [
         id: "V1.058",
         title: "Dashboard usability review",
         description:
-          "Check whether the dashboard clearly communicates current status, useful actions, and next steps.",
+          "Check whether the dashboard clearly communicates current status, useful actions, and next steps. Review whether authenticated users opening /, /login or /signup reach the useful authenticated destination without an unnecessary public-homepage detour. Decide whether authenticated root access should redirect directly to Dashboard or Onboarding, or whether the public homepage should remain accessible with session-aware actions. Confirm Effort History, Bodyweight Log, and Bodyweight Trend read as distinct but related sections. Review spacing, information hierarchy, and scrolling together rather than treating card gaps as an isolated cosmetic issue.",
       },
       {
         id: "V1.059",
         title: "Dashboard testing",
         description:
-          "Test dashboard content, navigation, responsiveness, accessibility, loading, error, and empty states.",
+          "Test dashboard content, navigation, responsiveness, accessibility, loading, error, and empty states. Explicit coverage must include signed-out visits to /, /login and /signup, authenticated completed-profile visits to /, /login and /signup, authenticated incomplete-profile visits to /, /login and /signup, session restoration before route selection, avoiding redirect loops and blank intermediate screens, logout returning the user to the correct public destination, phone, tablet, desktop and wide-screen inter-card spacing, Effort History and Bodyweight Log borders remaining visually separate, no horizontal overflow, and logical DOM and keyboard order after spacing or navigation changes.",
       },
       {
         id: "V1.060",

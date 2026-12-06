@@ -438,17 +438,23 @@ export function DashboardPage() {
                 </strong>
               </p>
               <div className="bodyweight-safety">
-                <span className="bodyweight-safety-heading">Safety status</span>
+                <span className="bodyweight-safety-heading">Target-rate check</span>
                 <span className={`bodyweight-safety-badge bodyweight-safety-badge--${bodyweightSafety.level}`}>
                   {bodyweightSafety.level === 'safe'
-                    ? 'Safe'
+                    ? 'Within coaching guidance'
                     : bodyweightSafety.level === 'moderate'
-                      ? 'Moderate'
+                      ? 'Review target rate'
                       : bodyweightSafety.level === 'high'
-                        ? 'High risk'
-                        : 'Needs date'}
+                        ? 'Above coaching guidance'
+                        : 'Needs target date'}
                 </span>
-                <p>{bodyweightSafety.message}</p>
+                <p>
+                  {bodyweightSafety.level === 'high'
+                    ? "Your target requires a faster weekly change than the app's general coaching guidance. Consider extending the timeline."
+                    : bodyweightSafety.level === 'moderate'
+                      ? 'Your target is more demanding than the app’s general coaching guidance. Review or extend the timeline.'
+                      : bodyweightSafety.message}
+                </p>
               </div>
             </div>
             <BodyweightGoalProjectionSummary profile={profile} projection={bodyweightProjection} />

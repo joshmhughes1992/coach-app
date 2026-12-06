@@ -606,6 +606,29 @@ describe('performance-focused experience', () => {
     expect(screen.getByRole('heading', { name: 'Strength goals' })).toBeInTheDocument()
   })
 
+  it('uses non-clinical bodyweight target-rate wording for the highest coaching-alert state', () => {
+    saveOnboardingData(TEST_EMAIL, {
+      ...adultUser,
+      currentBodyweight: '80',
+      targetBodyweight: '50',
+      bodyweightTargetDate: getTargetDateAfterDuration(1, 'weeks') ?? '',
+    })
+    renderWithAuth(<DashboardPage />)
+
+    const goalHeading = screen.getByText('BODYWEIGHT GOAL')
+    const goalCard = goalHeading.closest('article')
+    expect(goalCard).not.toBeNull()
+    const bodyweightRegion = within(goalCard as HTMLElement)
+
+    expect(bodyweightRegion.getByText('Target-rate check')).toBeInTheDocument()
+    expect(bodyweightRegion.getByText('Above coaching guidance')).toBeInTheDocument()
+    expect(bodyweightRegion.getByText(
+      "Your target requires a faster weekly change than the app's general coaching guidance. Consider extending the timeline.",
+    )).toBeInTheDocument()
+    expect(bodyweightRegion.queryByText('Safety status')).not.toBeInTheDocument()
+    expect(bodyweightRegion.queryByText('High risk')).not.toBeInTheDocument()
+  })
+
   it('keeps strength goals in the planner while hiding bodyweight goals when disabled', () => {
     saveOnboardingData(TEST_EMAIL, performanceFocusedAdult)
     renderWithAuth(<GoalPlannerPage />)
