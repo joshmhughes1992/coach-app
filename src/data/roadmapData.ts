@@ -349,13 +349,13 @@ export const roadmapGroups: RoadmapGroup[] = [
         id: "V1.047",
         title: "Dashboard data queries",
         description:
-          "Create the queries required to retrieve the latest dashboard information from Supabase.",
+          "DEFER UNTIL DATA PREREQUISITES EXIST — V1.047 was reviewed, but no Supabase Dashboard queries were implemented. It remains blocked until the project has authoritative Supabase models for completed workout sessions, workout exercise and set records, strength goals, bodyweight check-ins, planned sessions, explicit authenticated-user ownership, appropriate grants and row-level access policies, migration and backfill behavior, browser-local/cloud reconciliation, deduplication, conflict resolution, and validated cutover rules. Browser-local profile, workout, goal and bodyweight data remains authoritative for the current personal-alpha architecture. V1.047 must not replace valid browser-local data with empty or incomplete cloud results.",
       },
       {
         id: "V1.048",
         title: "Dashboard data refresh",
         description:
-          "Refresh affected dashboard information after the athlete records or changes data.",
+          "SMALL REFINEMENT — A mounted Dashboard now refreshes when another same-origin browser tab changes the current account’s browser-local profile, workout or bodyweight source. Matching storage events are filtered by the exact normalized account key, unrelated keys and keys belonging to another account are ignored, data is re-read through the validated storage readers, mounted React state is updated without a page reload, and dependent Dashboard content recalculates naturally. V1.046 source-level error isolation is preserved: the last trustworthy snapshot remains when a matching source becomes malformed, its scoped source error clears when valid data returns, and listeners are removed on unmount. An account-keyed Dashboard snapshot remounts when the authenticated account changes, while immediate same-page bodyweight and goal updates remain intact. Boundaries: no Supabase Dashboard query was added, no polling was added, no manual Refresh button was added, no storage format changed, no local-data schema changed, no loading skeleton was added, and no real-time cloud claim is made. Validation: focused Dashboard tests passed, the full test suite passed, build passed, lint passed, diff check passed, live cross-tab workout update and restoration passed, live cross-tab bodyweight update and restoration passed, malformed bodyweight scoped-error and valid-data recovery passed, temporary browser test and backup keys were removed, and commit `Refresh dashboard data across browser tabs` was committed and pushed.",
       },
       {
         id: "V1.049",
@@ -1836,7 +1836,7 @@ export const roadmapGroups: RoadmapGroup[] = [
 
 ]
 
-const DEFAULT_CURRENT_STEP = "V1.011"
+const DEFAULT_CURRENT_STEP = "V1.049"
 const CURRENT_STEP_STORAGE_KEY = "roadmap-current-step"
 
 export const CURRENT_STEP =
