@@ -835,6 +835,99 @@ describe('Supabase authentication flows', () => {
     expect(screen.getByLabelText('Current route')).toHaveTextContent('/onboarding')
   })
 
+  it('routes completed profile plus malformed workout history to Dashboard with scoped error', async () => {
+    profileMocks.profileExists.mockResolvedValue(true)
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    localStorage.setItem(
+      'strength-coach:workouts:v1:athlete%40example.com',
+      '{invalid',
+    )
+
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+      '/dashboard',
+    )
+
+    expect(await screen.findByText(/We couldn’t load your workout history\./)).toBeInTheDocument()
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
+    expect(screen.queryByRole('heading', { name: 'Build your profile' })).not.toBeInTheDocument()
+  })
+
+  it('routes completed profile plus malformed bodyweight history to Dashboard with scoped error', async () => {
+    profileMocks.profileExists.mockResolvedValue(true)
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    localStorage.setItem(
+      'strength-coach:bodyweight:v1:athlete%40example.com',
+      '{invalid',
+    )
+
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+      '/dashboard',
+    )
+
+    expect(await screen.findByRole('alert', { name: 'Bodyweight data unavailable' }))
+      .toBeInTheDocument()
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
+  })
+
+  it('keeps malformed account-keyed onboarding data blocking', async () => {
+    profileMocks.profileExists.mockResolvedValue(true)
+    localStorage.setItem(
+      'strength-coach:onboarding:v1:athlete%40example.com',
+      '{invalid',
+    )
+
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+      '/dashboard',
+    )
+
+    expect(await screen.findByRole('heading', { name: 'Build your profile' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/onboarding')
+  })
+
+  it('does not expose another account workout or profile data during route selection', async () => {
+    const otherEmail = 'other-account@example.com'
+    profileMocks.profileExists.mockResolvedValue(true)
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    localStorage.setItem(
+      `strength-coach:workouts:v1:${encodeURIComponent(otherEmail)}`,
+      '{invalid',
+    )
+    localStorage.setItem(
+      `strength-coach:onboarding:v1:${encodeURIComponent(otherEmail)}`,
+      JSON.stringify({
+        ...adultUser,
+        fullName: 'Other Account Private Name',
+      }),
+    )
+
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+      '/dashboard',
+    )
+
+    expect(await screen.findByText('YOUR TRAINING SPACE')).toBeInTheDocument()
+    expect(screen.queryByText(/Other Account Private Name/i)).not.toBeInTheDocument()
+  })
+
   it('allows recreated local onboarding data to permit dashboard access', async () => {
     const user = userEvent.setup()
     profileMocks.profileExists.mockResolvedValue(true)

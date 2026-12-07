@@ -1150,19 +1150,191 @@ describe('performance-focused experience', () => {
     expect(screen.queryByText(/Account B/)).not.toBeInTheDocument()
   })
 
-  it('preserves the Dashboard storage-read error state', () => {
+  it('isolates bodyweight check-ins between account emails', () => {
+    const accountAEmail = 'bodyweight-a@example.com'
+    const accountBEmail = 'bodyweight-b@example.com'
+    saveOnboardingData(accountAEmail, adultUser)
+    saveOnboardingData(accountBEmail, adultUser)
+    saveBodyweightLog(accountAEmail, adultUser, bodyweightMeasurements)
+    saveBodyweightLog(accountBEmail, adultUser, [{
+      date: '2026-12-01',
+      weight: 99.5,
+      weightUnit: 'kg',
+      createdAt: '2026-12-01T12:00:00.000Z',
+    }])
+
+    renderWithAuth(
+      <DashboardPage />,
+      '/dashboard',
+      {
+        email: accountAEmail,
+        user: { ...authValue.user, email: accountAEmail },
+      },
+    )
+
+    const logRegion = screen.getByRole('region', { name: 'Bodyweight check-in' })
+    expect(within(logRegion).getAllByText('80 kg').length).toBeGreaterThan(0)
+    expect(within(logRegion).queryByText('99.5 kg')).not.toBeInTheDocument()
+  })
+
+  it('isolates malformed workout history while preserving profile and bodyweight siblings', () => {
     saveOnboardingData(TEST_EMAIL, adultUser)
+    saveBodyweightLog(TEST_EMAIL, adultUser, bodyweightMeasurements)
     localStorage.setItem(
       'strength-coach:workouts:v1:athlete%40example.com',
       '{invalid',
     )
     renderWithAuth(<DashboardPage />)
 
+    expect(screen.getByText('Your training profile is ready.')).toBeInTheDocument()
+    expect(screen.getByText('BODYWEIGHT GOAL')).toBeInTheDocument()
+    expect(screen.getByText('Bench Press')).toBeInTheDocument()
+    expect(screen.getByText('Current workout progress is unavailable.')).toBeInTheDocument()
+    expect(screen.queryByText(/% of target|Goal complete|✓ Goal Complete/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Effort History' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Training consistency' })).not.toBeInTheDocument()
+
+    const recentTraining = screen.getByRole('region', { name: 'Recent training' })
+    expect(within(recentTraining).getAllByRole('alert')).toHaveLength(1)
+    expect(within(recentTraining).getByText(/We couldn’t load your workout history\./))
+      .toBeInTheDocument()
+    expect(within(recentTraining).getByRole('link', { name: 'Start training' }))
+      .toHaveAttribute('href', '/workouts')
+  })
+
+  it('isolates malformed bodyweight storage for eligible adults', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, workoutHistory)
+    localStorage.setItem(
+      'strength-coach:bodyweight:v1:athlete%40example.com',
+      '{invalid',
+    )
+    renderWithAuth(<DashboardPage />)
+
+    expect(screen.getByText('Strength goals')).toBeInTheDocument()
+    expect(screen.getByText('Recent training')).toBeInTheDocument()
+    expect(screen.getByText('EFFORT HISTORY')).toBeInTheDocument()
+    expect(screen.queryByText('BODYWEIGHT GOAL')).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Progress over time' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Bodyweight check-in' })).not.toBeInTheDocument()
+
+    const bodyweightError = screen.getByRole('alert', { name: 'Bodyweight data unavailable' })
+    expect(within(bodyweightError).getByText(/couldn’t load your bodyweight history/i))
+      .toBeInTheDocument()
+  })
+
+  it('shows distinct scoped errors when both optional sources are malformed', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    localStorage.setItem('strength-coach:workouts:v1:athlete%40example.com', '{invalid')
+    localStorage.setItem('strength-coach:bodyweight:v1:athlete%40example.com', '{invalid')
+    renderWithAuth(<DashboardPage />)
+
+    expect(screen.getByText('Your training profile is ready.')).toBeInTheDocument()
+    expect(screen.getAllByRole('alert')).toHaveLength(2)
+    expect(screen.getByText(/We couldn’t load your workout history\./)).toBeInTheDocument()
+    expect(screen.getByText(/couldn’t load your bodyweight history/i)).toBeInTheDocument()
+    expect(screen.queryByText(/Your bodyweight goal date looks realistic|Review your bodyweight timeline/i))
+      .not.toBeInTheDocument()
+  })
+
+  it('keeps malformed profile data in the blocking profile state', () => {
+    localStorage.setItem(
+      'strength-coach:onboarding:v1:athlete%40example.com',
+      '{invalid',
+    )
+    renderWithAuth(<DashboardPage />)
+
     expect(screen.getByRole('heading', {
-      name: 'We couldn’t load your training data',
+      name: 'Training details are unavailable in this browser',
     })).toBeInTheDocument()
-    expect(screen.getByText('Your saved workout history could not be read.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Set up training details again' }))
+      .toHaveAttribute('href', '/onboarding')
+    expect(screen.queryByRole('heading', { name: 'Strength goals' })).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Recent training' })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['youth', youthUser],
+    ['performance-focused', performanceFocusedAdult],
+  ])('does not expose a hidden bodyweight source error for %s profiles', (_label, profile) => {
+    saveOnboardingData(TEST_EMAIL, profile)
+    localStorage.setItem(
+      'strength-coach:bodyweight:v1:athlete%40example.com',
+      '{invalid',
+    )
+    renderWithAuth(<DashboardPage />)
+
+    expect(screen.queryByText(/couldn’t load your bodyweight history/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert', { name: 'Bodyweight data unavailable' })).not.toBeInTheDocument()
+  })
+
+  it('uses plain mutation wording and preserves prior bodyweight records after failure', async () => {
+    const user = userEvent.setup()
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveBodyweightLog(TEST_EMAIL, adultUser, bodyweightMeasurements)
+    renderWithAuth(<DashboardPage />)
+
+    await user.type(screen.getByLabelText(/Bodyweight \(kg\)/), '81')
+    const setItem = vi.spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(() => {
+        throw new Error('sensitive raw storage failure')
+      })
+    try {
+      await user.click(screen.getByRole('button', { name: 'Save check-in' }))
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Your check-in could not be saved. Your previous bodyweight records are unchanged. Please try again.',
+      )
+      expect(screen.queryByText(/sensitive raw storage failure/i)).not.toBeInTheDocument()
+      expect(screen.getByText('Recent check-ins')).toBeInTheDocument()
+      expect(setItem).toHaveBeenCalledTimes(1)
+    } finally {
+      setItem.mockRestore()
+    }
+  })
+
+  it('uses plain mutation wording and preserves prior goal settings after failure', async () => {
+    const user = userEvent.setup()
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, [
+      {
+        ...createWorkoutSession('goal-failure', '2026-12-01', 1, 'Bench Press'),
+        entries: [{
+          ...createWorkoutSession('goal-failure', '2026-12-01', 1, 'Bench Press').entries[0],
+          exerciseName: 'Bench Press',
+          weight: '100',
+          reps: '1',
+          effort: 'green',
+        }],
+      },
+      {
+        ...createWorkoutSession('goal-failure-two', '2026-12-02', 1, 'Bench Press'),
+        entries: [{
+          ...createWorkoutSession('goal-failure-two', '2026-12-02', 1, 'Bench Press').entries[0],
+          exerciseName: 'Bench Press',
+          weight: '100',
+          reps: '1',
+          effort: 'green',
+        }],
+      },
+    ])
+    renderWithAuth(<DashboardPage />)
+
+    const setItem = vi.spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(() => {
+        throw new Error('sensitive raw goal failure')
+      })
+    try {
+      await user.click(screen.getByRole('button', { name: 'Increase goal' }))
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Your goal update could not be saved. Your previous goal settings are unchanged. Please try again.',
+      )
+      expect(screen.queryByText(/sensitive raw goal failure/i)).not.toBeInTheDocument()
+      expect(screen.getAllByText('Bench Press').length).toBeGreaterThan(0)
+      expect(screen.getAllByText('100 kg / 100 kg').length).toBeGreaterThan(0)
+      expect(setItem).toHaveBeenCalledTimes(1)
+    } finally {
+      setItem.mockRestore()
+    }
   })
 
   it('renders Workouts and Dashboard navigation when crypto.randomUUID is unavailable', async () => {

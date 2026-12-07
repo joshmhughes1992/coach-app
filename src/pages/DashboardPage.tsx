@@ -25,6 +25,7 @@ import { getBodyweightMeasurements, getCoachRecommendations } from '../lib/recom
 import { readBodyweightLog, saveBodyweightLog } from '../lib/bodyweightStorage'
 import { formatWorkoutDate, readWorkoutHistory } from '../lib/workoutStorage'
 import { canUseBodyweightFeatures, isYouthAthlete } from '../lib/age'
+import type { BodyweightMeasurement } from '../types/Analytics'
 import type { Profile } from '../types/Profile'
 import type { WorkoutSession } from '../types/Workout'
 
@@ -54,55 +55,107 @@ export function DashboardPage() {
         profile: null,
         workouts: [] as WorkoutSession[],
         bodyweightLog: [],
-        error: '',
+        profileError: '',
+        workoutError: false,
+        bodyweightLogReadError: false,
       }
     }
+
+    let savedProfile: Profile | null
     try {
-      const workouts = readWorkoutHistory(email)
-      const savedProfile = readOnboardingData(email, workouts)
-      let profile = savedProfile
-      if (savedProfile) {
-        const progress = getTrackedLiftProgress(workouts, savedProfile)
-        const lifts = savedProfile.lifts.map((lift, index) => {
-          const achievementDate = progress[index]?.achievementDate
-          return !lift.completedAt && progress[index]?.isGoalAchieved && achievementDate
-            ? { ...lift, completedAt: achievementDate }
-            : lift
-        })
-        if (lifts.some((lift, index) => lift !== savedProfile.lifts[index])) {
-          profile = { ...savedProfile, lifts }
-          saveOnboardingData(email, profile)
-        }
-      }
-      return {
-        profile,
-        workouts,
-        bodyweightLog: profile && canUseBodyweightFeatures(profile) ? readBodyweightLog(email) : [],
-        error: '',
-      }
+      savedProfile = readOnboardingData(email)
     } catch (caughtError) {
       return {
         profile: null,
         workouts: [] as WorkoutSession[],
         bodyweightLog: [],
-        error: caughtError instanceof Error ? caughtError.message : 'Unable to load your profile.',
+        profileError: caughtError instanceof Error
+          ? caughtError.message
+          : 'Your saved profile data could not be read.',
+        workoutError: false,
+        bodyweightLogReadError: false,
       }
+    }
+
+    if (!savedProfile) {
+      return {
+        profile: null,
+        workouts: [] as WorkoutSession[],
+        bodyweightLog: [],
+        profileError: '',
+        workoutError: false,
+        bodyweightLogReadError: false,
+      }
+    }
+
+    let workouts: WorkoutSession[] = []
+    let workoutError = false
+    try {
+      workouts = readWorkoutHistory(email)
+    } catch {
+      workoutError = true
+    }
+
+    let bodyweightLog: BodyweightMeasurement[] = []
+    let bodyweightLogReadError = false
+    if (canUseBodyweightFeatures(savedProfile)) {
+      try {
+        bodyweightLog = readBodyweightLog(email)
+      } catch {
+        bodyweightLogReadError = true
+        bodyweightLog = []
+      }
+    }
+
+    let profile = savedProfile
+    if (!workoutError) {
+      const progress = getTrackedLiftProgress(workouts, savedProfile)
+      const lifts = savedProfile.lifts.map((lift, index) => {
+        const achievementDate = progress[index]?.achievementDate
+        return !lift.completedAt && progress[index]?.isGoalAchieved && achievementDate
+          ? { ...lift, completedAt: achievementDate }
+          : lift
+      })
+      if (lifts.some((lift, index) => lift !== savedProfile.lifts[index])) {
+        profile = { ...savedProfile, lifts }
+        try {
+          saveOnboardingData(email, profile)
+        } catch {
+          // Keep the successfully read profile shell visible if the migration save fails.
+        }
+      }
+    }
+
+    return {
+      profile,
+      workouts,
+      bodyweightLog,
+      profileError: '',
+      workoutError,
+      bodyweightLogReadError,
     }
   })
   const [profile, setProfile] = useState<Profile | null>(initialState.profile)
   const [bodyweightLog, setBodyweightLog] = useState(initialState.bodyweightLog)
+  const [bodyweightLogReadError] = useState(initialState.bodyweightLogReadError)
   const [bodyweightLogError, setBodyweightLogError] = useState('')
   const [bodyweightLogSuccess, setBodyweightLogSuccess] = useState('')
   const [goalActionError, setGoalActionError] = useState('')
   const workouts = initialState.workouts
-  const error = initialState.error
-  if (error) {
+  const workoutError = initialState.workoutError
+  const profileError = initialState.profileError
+  if (profileError) {
     return (
       <main className="flow-page">
         <section className="dashboard-error" role="alert">
-          <h1>We couldn’t load your training data</h1>
-          <p>{error}</p>
-          <Link className="button button--primary" to="/workouts">Review workouts</Link>
+          <h1>Training details are unavailable in this browser</h1>
+          <p>
+            Your account profile is required for the dashboard. Set up your training details again
+            before this dashboard can be interpreted safely.
+          </p>
+          <Link className="button button--primary" to="/onboarding">
+            Set up training details again
+          </Link>
         </section>
       </main>
     )
@@ -125,26 +178,44 @@ export function DashboardPage() {
   }
 
   const bodyweightFeaturesAvailable = canUseBodyweightFeatures(profile)
-  const bodyweightMeasurements = getBodyweightMeasurements(workouts, profile, bodyweightLog)
-  const recommendations = getCoachRecommendations(
+  const bodyweightMeasurements = bodyweightLogReadError
+    ? []
+    : getBodyweightMeasurements(workouts, profile, bodyweightLog)
+  const availableRecommendations = getCoachRecommendations(
     workouts,
     profile,
     new Date(),
     bodyweightMeasurements,
   )
+  const recommendations = workoutError && bodyweightLogReadError
+    ? []
+    : workoutError
+      ? availableRecommendations.filter((recommendation) => recommendation.kind === 'bodyweight')
+      : bodyweightLogReadError
+        ? availableRecommendations.filter((recommendation) => recommendation.kind !== 'bodyweight')
+        : availableRecommendations
   const bodyweightSafety = bodyweightFeaturesAvailable
-    ? getBodyweightGoalSafety(profile, bodyweightMeasurements)
+    ? bodyweightLogReadError ? null : getBodyweightGoalSafety(profile, bodyweightMeasurements)
     : null
   const bodyweightProjection = bodyweightFeaturesAvailable
-    ? getBodyweightGoalProjection(profile, bodyweightMeasurements)
+    ? bodyweightLogReadError ? null : getBodyweightGoalProjection(profile, bodyweightMeasurements)
     : null
-  const liftProgress = getTrackedLiftProgress(workouts, profile)
+  const calculatedLiftProgress = getTrackedLiftProgress(workouts, profile)
+  const liftProgress = workoutError
+    ? calculatedLiftProgress.map((lift) => ({
+      ...lift,
+      currentValue: null,
+      isGoalAchieved: false,
+    }))
+    : calculatedLiftProgress
   const achievedGoals = liftProgress.filter((lift) => lift.isGoalAchieved)
-  const recentEffortEntries = workouts
+  const recentEffortEntries = workoutError
+    ? []
+    : workouts
     .flatMap((session) => session.entries.map((entry) => ({ session, entry })))
     .slice(0, 8)
   const youthMode = isYouthAthlete(profile)
-  const recentCompletedWorkoutCount = getRecentCompletedWorkoutCount(workouts)
+  const recentCompletedWorkoutCount = workoutError ? 0 : getRecentCompletedWorkoutCount(workouts)
   const welcomeFirstName = getWelcomeFirstName(profile.fullName)
 
   function persistProfile(updatedProfile: Profile) {
@@ -153,11 +224,9 @@ export function DashboardPage() {
       saveOnboardingData(email, updatedProfile)
       setProfile(updatedProfile)
       setGoalActionError('')
-    } catch (caughtError) {
+    } catch {
       setGoalActionError(
-        caughtError instanceof Error
-          ? `Your goal update could not be saved: ${caughtError.message}`
-          : 'Your goal update could not be saved.',
+        'Your goal update could not be saved. Your previous goal settings are unchanged. Please try again.',
       )
     }
   }
@@ -180,11 +249,9 @@ export function DashboardPage() {
       setBodyweightLogError('')
       setBodyweightLogSuccess('Bodyweight check-in saved.')
       return true
-    } catch (caughtError) {
+    } catch {
       setBodyweightLogError(
-        caughtError instanceof Error
-          ? `Your check-in could not be saved: ${caughtError.message}`
-          : 'Your check-in could not be saved.',
+        'Your check-in could not be saved. Your previous bodyweight records are unchanged. Please try again.',
       )
       setBodyweightLogSuccess('')
       return false
@@ -308,6 +375,8 @@ export function DashboardPage() {
                       </p>
                       {lift.isGoalAchieved ? (
                         <p className="tracked-lift-hint">Goal complete</p>
+                      ) : workoutError ? (
+                        <p className="tracked-lift-hint">Current workout progress is unavailable.</p>
                       ) : percent === null ? (
                         <p className="tracked-lift-hint">Log this exercise to see progress toward the goal.</p>
                       ) : (
@@ -328,7 +397,12 @@ export function DashboardPage() {
           >
             <p className="dashboard-label">TRAINING HISTORY</p>
             <h2 id="recent-training-heading">Recent training</h2>
-            {workouts.length > 0 ? (
+            {workoutError ? (
+              <div role="alert" aria-labelledby="workout-history-error-heading">
+                <h3 id="workout-history-error-heading">Workout history unavailable</h3>
+                <p>We couldn’t load your workout history. Your profile and other available dashboard information can still be used.</p>
+              </div>
+            ) : workouts.length > 0 ? (
               <>
                 <div className="recent-training-latest">
                   <p className="recent-training-label">Latest workout</p>
@@ -447,7 +521,7 @@ export function DashboardPage() {
             <BodyweightGoalProjectionSummary profile={profile} projection={bodyweightProjection} />
           </article>
         )}
-        {youthMode && (
+        {youthMode && !workoutError && (
           <article
             className="dashboard-card youth-consistency-card"
             aria-labelledby="training-consistency-heading"
@@ -463,26 +537,38 @@ export function DashboardPage() {
             </strong>
           </article>
         )}
-        <article className="dashboard-card dashboard-card--effort-history">
-          <p className="dashboard-label">{youthMode ? 'EFFORT TREND' : 'EFFORT HISTORY'}</p>
-          {recentEffortEntries.length === 0 ? (
-            <p className="dashboard-empty">Log a workout to start building your effort history.</p>
-          ) : (
-            <ul className="effort-history-list">
-              {recentEffortEntries.map(({ session, entry }) => (
-                <li key={`${session.id}-${entry.id}`}>
-                  <time dateTime={session.date}>{formatWorkoutDate(session.date)}</time>
-                  <strong>{entry.exerciseName}</strong>
-                  <EffortIndicator effort={entry.effort} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </article>
+        {!workoutError && (
+          <article className="dashboard-card dashboard-card--effort-history">
+            <p className="dashboard-label">{youthMode ? 'EFFORT TREND' : 'EFFORT HISTORY'}</p>
+            {recentEffortEntries.length === 0 ? (
+              <p className="dashboard-empty">Log a workout to start building your effort history.</p>
+            ) : (
+              <ul className="effort-history-list">
+                {recentEffortEntries.map(({ session, entry }) => (
+                  <li key={`${session.id}-${entry.id}`}>
+                    <time dateTime={session.date}>{formatWorkoutDate(session.date)}</time>
+                    <strong>{entry.exerciseName}</strong>
+                    <EffortIndicator effort={entry.effort} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </article>
+        )}
         </div>
       </section>
 
-      {bodyweightFeaturesAvailable && profile.trackBodyweight && (
+      {bodyweightFeaturesAvailable && profile.trackBodyweight && bodyweightLogReadError ? (
+        <section
+          className="dashboard-card bodyweight-data-error"
+          aria-labelledby="bodyweight-data-error-heading"
+          role="alert"
+        >
+          <p className="dashboard-label">BODYWEIGHT LOG</p>
+          <h2 id="bodyweight-data-error-heading">Bodyweight data unavailable</h2>
+          <p>We couldn’t load your bodyweight history. Your profile and other available dashboard information can still be used.</p>
+        </section>
+      ) : bodyweightFeaturesAvailable && profile.trackBodyweight && (
         <BodyweightLogTracker
           profile={profile}
           measurements={bodyweightMeasurements}
