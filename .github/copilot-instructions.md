@@ -71,3 +71,26 @@
 - Report remaining manual browser, mobile, Supabase, authentication, or live-service checks.
 - Keep final reports concise.
 - If requested work requires architecture, migration, schema, RLS, authentication, or storage changes beyond scope, stop and explain before implementing them.
+
+## 6. Model and AI-credit control
+
+- Default to MAI Code 2 Flash for repository work unless the user explicitly selects or authorizes another model.
+- Keep focused tests, full tests, build, lint, diff checks, repository inspection, and other validation tasks on MAI Code 2 Flash where model selection is available.
+- Do not delegate subtasks to another model solely for test execution, file inspection, searching, summarization, or routine validation.
+- Do not switch to or delegate to GPT-6 Luna, Fusion, or another higher-cost model unless:
+  1. MAI Code 2 Flash cannot complete the required task,
+  2. the different model is necessary rather than merely preferred, and
+  3. the user explicitly authorizes that model use.
+- If the system or product automatically delegates or routes any subtask to another model despite these instructions:
+  - do not conceal it,
+  - report the model name,
+  - report the delegated purpose,
+  - report whether files were edited or commands were run,
+  - distinguish the delegated model usage from the main Agent model.
+- Before a potentially higher-cost delegation, pause and request user approval whenever the interface permits.
+- Prefer focused repository inspection and targeted validation over repeated broad scans or duplicate test runs.
+- Reuse already gathered repository context within the same task.
+- Do not rerun an unchanged passing command unless new edits could affect its result.
+- Do not rerun full validation after a test-only explanation or documentation response that made no files changes.
+- Credit efficiency must never override correctness, security, privacy, required testing, or repository instructions.
+- If a delegated task is assigned to a model other than MAI Code 2 Flash and explicit authorization has not been given, pause before approving or executing the delegated task when the interface allows. Explain the proposed model, purpose, and likely validation scope so the user can choose whether to continue.
