@@ -96,7 +96,6 @@ export function BodyweightLogTracker({
               setValidationError('')
               onEdit()
             }}
-            placeholder={weightUnit === 'kg' ? '75.0' : '165.0'}
             required
           />
         </label>

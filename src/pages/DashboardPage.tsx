@@ -472,8 +472,7 @@ function DashboardAccountPage({ email }: { email: string | null }) {
             className="dashboard-card dashboard-card--recent-training"
             aria-labelledby="recent-training-heading"
           >
-            <p className="dashboard-label">TRAINING HISTORY</p>
-            <h2 id="recent-training-heading">Recent training</h2>
+            <h2 id="recent-training-heading" className="dashboard-card-title">Recent training</h2>
             {workoutError ? (
               <div role="alert" aria-labelledby="workout-history-error-heading">
                 <h3 id="workout-history-error-heading">Workout history unavailable</h3>
@@ -520,8 +519,8 @@ function DashboardAccountPage({ email }: { email: string | null }) {
         <h2 id="dashboard-secondary-heading" className="dashboard-region-heading">Supporting summary</h2>
         <div className="dashboard-secondary-grid">
         {bodyweightFeaturesAvailable && profile.trackBodyweight && bodyweightSafety && bodyweightProjection && (
-          <article className="dashboard-card">
-            <p className="dashboard-label">BODYWEIGHT GOAL</p>
+          <article className="dashboard-card" aria-labelledby="bodyweight-goal-heading">
+            <h2 id="bodyweight-goal-heading" className="dashboard-card-title">Bodyweight goal</h2>
             <div className="dashboard-weight">
               <strong>
                 {bodyweightSafety.currentWeight === null
@@ -615,8 +614,13 @@ function DashboardAccountPage({ email }: { email: string | null }) {
           </article>
         )}
         {!workoutError && (
-          <article className="dashboard-card dashboard-card--effort-history">
-            <p className="dashboard-label">{youthMode ? 'EFFORT TREND' : 'EFFORT HISTORY'}</p>
+          <article
+            className="dashboard-card dashboard-card--effort-history"
+            aria-labelledby="effort-history-heading"
+          >
+            <h2 id="effort-history-heading" className="dashboard-card-title">
+              {youthMode ? 'Effort trend' : 'Effort History'}
+            </h2>
             {recentEffortEntries.length === 0 ? (
               <p className="dashboard-empty">Log a workout to start building your effort history.</p>
             ) : (

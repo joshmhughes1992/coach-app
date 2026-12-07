@@ -986,11 +986,27 @@
 }
 
 .dashboard-card {
-  min-height: 175px;
+  min-height: 0;
   padding: 23px;
   border: 1px solid #30342b;
   border-radius: 10px;
   background: linear-gradient(145deg, #1a1c17, #151612);
+}
+
+.dashboard-card-title {
+  margin: 0 0 12px;
+  color: #eff0e9;
+  font-family: var(--display);
+  font-size: 21px;
+  font-weight: 570;
+  letter-spacing: -0.03em;
+}
+
+.dashboard-card-title + .dashboard-empty,
+.dashboard-card-title + .dashboard-weight,
+.dashboard-card-title + .effort-history-list,
+.dashboard-card-title + .recent-training-latest {
+  margin-top: 12px;
 }
 
 .settings-page .workouts-heading {
@@ -1106,7 +1122,7 @@
 }
 
 .strength-goals-heading {
-  margin: 0 0 2px;
+  margin: 0 0 12px;
   color: #eff0e9;
   font-family: var(--display);
   font-size: 21px;
@@ -1122,7 +1138,7 @@
 }
 
 .dashboard-card--recent-training h2 {
-  margin: 0;
+  margin: 0 0 12px;
   color: #eff0e9;
   font-family: var(--display);
   font-size: 21px;

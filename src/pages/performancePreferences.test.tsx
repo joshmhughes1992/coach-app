@@ -433,7 +433,7 @@ describe('performance-focused experience', () => {
         expect(screen.getByText('TRAINING CONSISTENCY')).toBeInTheDocument()
         expect(screen.getByRole('heading', { name: 'Training consistency' })).toBeInTheDocument()
         expect(screen.queryByText(/weekly training streak|streak/i)).not.toBeInTheDocument()
-        expect(screen.getByText('EFFORT TREND')).toBeInTheDocument()
+        expect(screen.getByRole('heading', { name: 'Effort trend' })).toBeInTheDocument()
         expect(screen.queryByText('READINESS TREND')).not.toBeInTheDocument()
       }
 
@@ -723,8 +723,8 @@ describe('performance-focused experience', () => {
     saveWorkoutHistory(TEST_EMAIL, workoutHistory)
     renderWithAuth(<DashboardPage />)
 
-    expect(screen.getByText('EFFORT HISTORY')).toBeInTheDocument()
-    expect(screen.queryByText('EFFORT TREND')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Effort History' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Effort trend' })).not.toBeInTheDocument()
     expect(screen.queryByText('READINESS TREND')).not.toBeInTheDocument()
     expect(screen.queryByText(/Readiness:\s|Recovery caution|Effort-based Readiness/i)).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: /readiness summary/i })).not.toBeInTheDocument()
@@ -747,7 +747,7 @@ describe('performance-focused experience', () => {
     saveOnboardingData(TEST_EMAIL, adultUser)
     renderWithAuth(<DashboardPage />)
 
-    expect(screen.getByText('BODYWEIGHT GOAL')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Bodyweight goal' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Strength goals' })).toBeInTheDocument()
   })
 
@@ -760,7 +760,7 @@ describe('performance-focused experience', () => {
     })
     renderWithAuth(<DashboardPage />)
 
-    const goalHeading = screen.getByText('BODYWEIGHT GOAL')
+    const goalHeading = screen.getByRole('heading', { name: 'Bodyweight goal' })
     const goalCard = goalHeading.closest('article')
     expect(goalCard).not.toBeNull()
     const bodyweightRegion = within(goalCard as HTMLElement)
@@ -848,6 +848,9 @@ describe('performance-focused experience', () => {
     expect(screen.queryByText('Your profile is ready. Keep showing up, and the strength will follow.')).not.toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Primary summary' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Supporting summary' })).toBeInTheDocument()
+    const recentTrainingRegion = screen.getByRole('region', { name: 'Recent training' })
+    expect(within(recentTrainingRegion).getAllByRole('heading', { name: 'Recent training' })).toHaveLength(1)
+    expect(within(recentTrainingRegion).queryByText('TRAINING HISTORY')).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Quick actions' })).toBeInTheDocument()
     const quickActionsRegion = screen.getByRole('heading', { name: 'Quick actions' }).closest('section')
     expect(quickActionsRegion).not.toBeNull()
@@ -984,7 +987,7 @@ describe('performance-focused experience', () => {
     renderWithAuth(<DashboardPage />)
 
     const supportingSummary = screen.getByRole('region', { name: 'Supporting summary' })
-    expect(within(supportingSummary).getByText('EFFORT HISTORY')).toBeInTheDocument()
+    expect(within(supportingSummary).getByRole('heading', { name: 'Effort History' })).toBeInTheDocument()
     expect(within(supportingSummary)
       .getByText('Log a workout to start building your effort history.')).toBeInTheDocument()
     expect(within(supportingSummary).queryByText(/readiness|recovery|fatigue/i)).not.toBeInTheDocument()
@@ -999,7 +1002,11 @@ describe('performance-focused experience', () => {
     const logRegion = screen.getByRole('region', { name: 'Bodyweight check-in' })
     expect(within(logRegion).getByRole('heading', { name: 'Bodyweight check-in' })).toBeInTheDocument()
     expect(within(logRegion).getByLabelText('Date')).toBeInTheDocument()
-    expect(within(logRegion).getByLabelText(/Bodyweight \(kg\)/)).toBeInTheDocument()
+    const bodyweightInput = within(logRegion).getByLabelText(/Bodyweight \(kg\)/)
+    expect(bodyweightInput).toBeInTheDocument()
+    expect(bodyweightInput).toHaveAttribute('type', 'number')
+    expect(bodyweightInput).toHaveAttribute('inputmode', 'decimal')
+    expect(bodyweightInput).not.toHaveAttribute('placeholder')
     expect(within(logRegion).getByRole('button', { name: 'Save check-in' })).toBeEnabled()
     expect(within(logRegion).getByText('Recent check-ins')).toBeInTheDocument()
     expect(within(logRegion).getByText('Your bodyweight check-ins will appear here.')).toBeInTheDocument()
@@ -1078,8 +1085,8 @@ describe('performance-focused experience', () => {
       .toHaveAttribute('href', '/workouts')
     expect(screen.queryByText('View workout history')).not.toBeInTheDocument()
     const supportingSummary = screen.getByRole('region', { name: 'Supporting summary' })
-    expect(within(supportingSummary).getByText('EFFORT HISTORY')).toBeInTheDocument()
-    expect(within(supportingSummary).getByText('BODYWEIGHT GOAL')).toBeInTheDocument()
+    expect(within(supportingSummary).getByRole('heading', { name: 'Effort History' })).toBeInTheDocument()
+    expect(within(supportingSummary).getByRole('heading', { name: 'Bodyweight goal' })).toBeInTheDocument()
   })
 
   it('shows latest and one earlier workout for two completed sessions', () => {
@@ -1214,7 +1221,7 @@ describe('performance-focused experience', () => {
     renderWithAuth(<DashboardPage />)
 
     expect(screen.getByText('Your training profile is ready.')).toBeInTheDocument()
-    expect(screen.getByText('BODYWEIGHT GOAL')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Bodyweight goal' })).toBeInTheDocument()
     expect(screen.getByText('Bench Press')).toBeInTheDocument()
     expect(screen.getByText('Current workout progress is unavailable.')).toBeInTheDocument()
     expect(screen.queryByText(/% of target|Goal complete|✓ Goal Complete/)).not.toBeInTheDocument()
@@ -1338,7 +1345,7 @@ describe('performance-focused experience', () => {
       key: 'strength-coach:workouts:v1:athlete%40example.com',
       newValue: '{invalid',
     }))
-    expect(screen.getByText('BODYWEIGHT GOAL')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Bodyweight goal' })).toBeInTheDocument()
     expect(screen.getByText('Current workout progress is unavailable.')).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Recent training' }))
       .toHaveTextContent('Workout history unavailable')
@@ -1470,8 +1477,8 @@ describe('performance-focused experience', () => {
 
     expect(screen.getByText('Strength goals')).toBeInTheDocument()
     expect(screen.getByText('Recent training')).toBeInTheDocument()
-    expect(screen.getByText('EFFORT HISTORY')).toBeInTheDocument()
-    expect(screen.queryByText('BODYWEIGHT GOAL')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Effort History' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Bodyweight goal' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Progress over time' })).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Bodyweight check-in' })).not.toBeInTheDocument()
 
