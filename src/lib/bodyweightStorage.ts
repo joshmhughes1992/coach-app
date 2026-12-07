@@ -3,8 +3,12 @@ import { isISODate } from './goalDates'
 import { canUseBodyweightFeatures } from './age'
 import type { Profile } from '../types/Profile'
 
-function storageKey(email: string) {
+export function getBodyweightStorageKey(email: string) {
   return `strength-coach:bodyweight:v1:${encodeURIComponent(email.trim().toLowerCase())}`
+}
+
+function storageKey(email: string) {
+  return getBodyweightStorageKey(email)
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

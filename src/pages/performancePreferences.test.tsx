@@ -1202,6 +1202,236 @@ describe('performance-focused experience', () => {
       .toHaveAttribute('href', '/workouts')
   })
 
+  it('refreshes Recent Training and Effort History from a matching account workout storage event', async () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    const originalWorkouts = [
+      createWorkoutSession('dec6', '2026-12-06', 1, 'December Exercise'),
+      createWorkoutSession('nov30', '2026-11-30', 1, 'November Exercise'),
+    ]
+    saveWorkoutHistory(TEST_EMAIL, originalWorkouts)
+    renderWithAuth(<DashboardPage />)
+
+    const updatedWorkouts = [
+      createWorkoutSession('dec6', '2026-12-06', 1, 'December Exercise'),
+      createWorkoutSession('nov30', '2026-11-30', 1, 'November Exercise'),
+      createWorkoutSession('dec5', '2026-12-05', 1, 'Earlier Exercise'),
+    ]
+    saveWorkoutHistory(TEST_EMAIL, updatedWorkouts)
+    fireEvent(window, new StorageEvent('storage', {
+      key: 'strength-coach:workouts:v1:athlete%40example.com',
+      newValue: JSON.stringify(updatedWorkouts),
+    }))
+
+    const recentTraining = screen.getByRole('region', { name: 'Recent training' })
+    await waitFor(() => {
+      expect(within(recentTraining).getByText('5 Dec 2026')).toBeInTheDocument()
+      expect(screen.getByText('Earlier Exercise 1')).toBeInTheDocument()
+    })
+
+    saveWorkoutHistory(TEST_EMAIL, originalWorkouts)
+    fireEvent(window, new StorageEvent('storage', {
+      key: 'strength-coach:workouts:v1:athlete%40example.com',
+      newValue: JSON.stringify(originalWorkouts),
+    }))
+
+    await waitFor(() => {
+      expect(within(recentTraining).queryByText('5 Dec 2026')).not.toBeInTheDocument()
+      expect(within(recentTraining).getByText('6 Dec 2026')).toBeInTheDocument()
+      expect(within(recentTraining).getByText('30 Nov 2026')).toBeInTheDocument()
+      expect(screen.queryByText('Earlier Exercise 1')).not.toBeInTheDocument()
+    })
+  })
+
+  it('refreshes matching account bodyweight summary, log, and trend', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    renderWithAuth(<DashboardPage />)
+
+    const updatedMeasurements = [{
+      date: '2026-12-06',
+      weight: 77,
+      weightUnit: 'kg' as const,
+      createdAt: '2026-12-06T12:00:00.000Z',
+    }]
+    saveBodyweightLog(TEST_EMAIL, adultUser, updatedMeasurements)
+    fireEvent(window, new StorageEvent('storage', {
+      key: 'strength-coach:bodyweight:v1:athlete%40example.com',
+      newValue: JSON.stringify(updatedMeasurements),
+    }))
+
+    expect(screen.getByText('77')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Bodyweight check-in' }))
+      .toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Progress over time' }))
+      .toBeInTheDocument()
+  })
+
+  it('refreshes profile-derived Dashboard content from a matching account profile event', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    renderWithAuth(<DashboardPage />)
+
+    saveOnboardingData(TEST_EMAIL, { ...adultUser, fullName: 'Cross Tab Name' })
+    fireEvent(window, new StorageEvent('storage', {
+      key: 'strength-coach:onboarding:v1:athlete%40example.com',
+      newValue: JSON.stringify(readOnboardingData(TEST_EMAIL)),
+    }))
+
+    expect(screen.getByRole('heading', { name: 'Welcome, Cross.' })).toBeInTheDocument()
+  })
+
+  it('ignores unrelated and other-account storage events', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, [createWorkoutSession('own', '2026-12-06', 1, 'Own Exercise')])
+    saveBodyweightLog(TEST_EMAIL, adultUser, bodyweightMeasurements)
+    renderWithAuth(<DashboardPage />)
+
+    for (const key of [
+      'strength-coach:other:v1:athlete%40example.com',
+      'strength-coach:workouts:v1:other%40example.com',
+      'strength-coach:bodyweight:v1:other%40example.com',
+      'strength-coach:onboarding:v1:other%40example.com',
+    ]) {
+      fireEvent(window, new StorageEvent('storage', { key, newValue: '{}' }))
+    }
+
+    expect(screen.getByText('Own Exercise 1')).toBeInTheDocument()
+    expect(screen.getAllByText('80 kg').length).toBeGreaterThan(0)
+  })
+
+  it('preserves sibling data and scoped workout errors across malformed and recovery events', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, workoutHistory)
+    saveBodyweightLog(TEST_EMAIL, adultUser, bodyweightMeasurements)
+    renderWithAuth(<DashboardPage />)
+
+    localStorage.setItem(
+      'strength-coach:workouts:v1:athlete%40example.com',
+      '{invalid',
+    )
+    fireEvent(window, new StorageEvent('storage', {
+      key: 'strength-coach:workouts:v1:athlete%40example.com',
+      newValue: '{invalid',
+    }))
+    expect(screen.getByText('BODYWEIGHT GOAL')).toBeInTheDocument()
+    expect(screen.getByText('Current workout progress is unavailable.')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Recent training' }))
+      .toHaveTextContent('Workout history unavailable')
+
+    saveWorkoutHistory(TEST_EMAIL, workoutHistory)
+    fireEvent(window, new StorageEvent('storage', {
+      key: 'strength-coach:workouts:v1:athlete%40example.com',
+      newValue: JSON.stringify(readWorkoutHistory(TEST_EMAIL)),
+    }))
+    expect(screen.queryByText('Current workout progress is unavailable.')).not.toBeInTheDocument()
+  })
+
+  it('preserves sibling data and scoped bodyweight errors across malformed and recovery events', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, workoutHistory)
+    saveBodyweightLog(TEST_EMAIL, adultUser, bodyweightMeasurements)
+    renderWithAuth(<DashboardPage />)
+
+    localStorage.setItem(
+      'strength-coach:bodyweight:v1:athlete%40example.com',
+      '{invalid',
+    )
+    fireEvent(window, new StorageEvent('storage', {
+      key: 'strength-coach:bodyweight:v1:athlete%40example.com',
+      newValue: '{invalid',
+    }))
+    expect(screen.getByText('Strength goals')).toBeInTheDocument()
+    expect(screen.getByText('Recent training')).toBeInTheDocument()
+    expect(screen.getByRole('alert', { name: 'Bodyweight data unavailable' })).toBeInTheDocument()
+
+    saveBodyweightLog(TEST_EMAIL, adultUser, bodyweightMeasurements)
+    fireEvent(window, new StorageEvent('storage', {
+      key: 'strength-coach:bodyweight:v1:athlete%40example.com',
+      newValue: JSON.stringify(readBodyweightLog(TEST_EMAIL)),
+    }))
+    expect(screen.queryByRole('alert', { name: 'Bodyweight data unavailable' })).not.toBeInTheDocument()
+  })
+
+  it('retains blocking profile handling for a malformed matching profile event', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    renderWithAuth(<DashboardPage />)
+
+    localStorage.setItem(
+      'strength-coach:onboarding:v1:athlete%40example.com',
+      '{invalid',
+    )
+    fireEvent(window, new StorageEvent('storage', {
+      key: 'strength-coach:onboarding:v1:athlete%40example.com',
+      newValue: '{invalid',
+    }))
+
+    expect(screen.getByRole('heading', {
+      name: 'Training details are unavailable in this browser',
+    })).toBeInTheDocument()
+    expect(screen.queryByText('Strength goals')).not.toBeInTheDocument()
+  })
+
+  it('does not write storage or add manual refresh controls for a cross-tab event', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, workoutHistory)
+    renderWithAuth(<DashboardPage />)
+    const setItem = vi.spyOn(Storage.prototype, 'setItem')
+
+    fireEvent(window, new StorageEvent('storage', {
+      key: 'strength-coach:workouts:v1:athlete%40example.com',
+      newValue: JSON.stringify(workoutHistory),
+    }))
+
+    expect(setItem).not.toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: /refresh/i })).not.toBeInTheDocument()
+    expect(screen.queryByText(/loading dashboard/i)).not.toBeInTheDocument()
+  })
+
+  it('removes the storage listener on unmount', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    const addStorageListener = vi.spyOn(window, 'addEventListener')
+    const removeStorageListener = vi.spyOn(window, 'removeEventListener')
+    const { unmount } = renderWithAuth(<DashboardPage />)
+
+    expect(addStorageListener).toHaveBeenCalledWith('storage', expect.any(Function))
+    unmount()
+    expect(removeStorageListener).toHaveBeenCalledWith('storage', expect.any(Function))
+  })
+
+  it('clears prior-account Dashboard content during an account change', async () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveOnboardingData('other-account@example.com', {
+      ...adultUser,
+      fullName: 'Other Account',
+    })
+    saveWorkoutHistory(TEST_EMAIL, [createWorkoutSession('own', '2026-12-06', 1, 'Own Exercise')])
+    saveWorkoutHistory('other-account@example.com', [
+      createWorkoutSession('other', '2026-12-05', 1, 'Other Exercise'),
+    ])
+
+    const view = renderWithAuth(
+      <DashboardPage />,
+      '/dashboard',
+      { email: TEST_EMAIL, user: { ...authValue.user, email: TEST_EMAIL } },
+    )
+    expect(screen.getByText('Own Exercise 1')).toBeInTheDocument()
+
+    view.rerender(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <AuthContext.Provider value={{
+          ...authValue,
+          email: 'other-account@example.com',
+          user: { ...authValue.user, email: 'other-account@example.com' },
+        }}>
+          <DashboardPage />
+        </AuthContext.Provider>
+      </MemoryRouter>,
+    )
+
+    expect(screen.queryByText('Own Exercise 1')).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByText('Other Exercise 1')).toBeInTheDocument()
+    })
+  })
+
   it('isolates malformed bodyweight storage for eligible adults', () => {
     saveOnboardingData(TEST_EMAIL, adultUser)
     saveWorkoutHistory(TEST_EMAIL, workoutHistory)

@@ -9,8 +9,12 @@ type StoredWorkoutSession = Omit<WorkoutSession, 'entries'> & {
   entries: StoredWorkoutEntry[]
 }
 
-function storageKey(email: string) {
+export function getWorkoutStorageKey(email: string) {
   return `strength-coach:workouts:v1:${encodeURIComponent(email.trim().toLowerCase())}`
+}
+
+function storageKey(email: string) {
+  return getWorkoutStorageKey(email)
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

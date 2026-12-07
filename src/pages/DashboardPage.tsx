@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { BodyweightTrendChart } from '../components/BodyweightTrendChart'
@@ -14,7 +14,11 @@ import {
   getBodyweightGoalProjection,
   getBodyweightGoalSafety,
 } from '../lib/goalProjections'
-import { readOnboardingData, saveOnboardingData } from '../lib/onboardingStorage'
+import {
+  getOnboardingStorageKey,
+  readOnboardingData,
+  saveOnboardingData,
+} from '../lib/onboardingStorage'
 import { formatGoalValue, goalTypeLabel } from '../lib/goalFormatting'
 import {
   getTrackedLiftProgress,
@@ -22,8 +26,16 @@ import {
   type TrackedLiftGoalUpdate,
 } from '../lib/liftProgress'
 import { getBodyweightMeasurements, getCoachRecommendations } from '../lib/recommendations'
-import { readBodyweightLog, saveBodyweightLog } from '../lib/bodyweightStorage'
-import { formatWorkoutDate, readWorkoutHistory } from '../lib/workoutStorage'
+import {
+  getBodyweightStorageKey,
+  readBodyweightLog,
+  saveBodyweightLog,
+} from '../lib/bodyweightStorage'
+import {
+  formatWorkoutDate,
+  getWorkoutStorageKey,
+  readWorkoutHistory,
+} from '../lib/workoutStorage'
 import { canUseBodyweightFeatures, isYouthAthlete } from '../lib/age'
 import type { BodyweightMeasurement } from '../types/Analytics'
 import type { Profile } from '../types/Profile'
@@ -49,6 +61,10 @@ function getRecentCompletedWorkoutCount(workouts: WorkoutSession[], today = new 
 
 export function DashboardPage() {
   const { email } = useAuth()
+  return <DashboardAccountPage key={email ?? 'signed-out'} email={email} />
+}
+
+function DashboardAccountPage({ email }: { email: string | null }) {
   const [initialState] = useState(() => {
     if (!email) {
       return {
@@ -136,14 +152,75 @@ export function DashboardPage() {
     }
   })
   const [profile, setProfile] = useState<Profile | null>(initialState.profile)
-  const [bodyweightLog, setBodyweightLog] = useState(initialState.bodyweightLog)
-  const [bodyweightLogReadError] = useState(initialState.bodyweightLogReadError)
+  const [workouts, setWorkouts] = useState<WorkoutSession[]>(initialState.workouts)
+  const [workoutError, setWorkoutError] = useState(initialState.workoutError)
+  const [bodyweightLog, setBodyweightLog] = useState<BodyweightMeasurement[]>(initialState.bodyweightLog)
+  const [bodyweightLogReadError, setBodyweightLogReadError] = useState(
+    initialState.bodyweightLogReadError,
+  )
+  const [profileError, setProfileError] = useState(initialState.profileError)
   const [bodyweightLogError, setBodyweightLogError] = useState('')
   const [bodyweightLogSuccess, setBodyweightLogSuccess] = useState('')
   const [goalActionError, setGoalActionError] = useState('')
-  const workouts = initialState.workouts
-  const workoutError = initialState.workoutError
-  const profileError = initialState.profileError
+
+  useEffect(() => {
+    if (!email) return
+    const accountEmail = email
+    const onboardingKey = getOnboardingStorageKey(accountEmail)
+    const workoutKey = getWorkoutStorageKey(accountEmail)
+    const bodyweightKey = getBodyweightStorageKey(accountEmail)
+
+    function handleStorage(event: StorageEvent) {
+      if (event.key === workoutKey) {
+        try {
+          setWorkouts(readWorkoutHistory(accountEmail))
+          setWorkoutError(false)
+        } catch {
+          setWorkoutError(true)
+        }
+        return
+      }
+
+      if (event.key === bodyweightKey) {
+        try {
+          setBodyweightLog(readBodyweightLog(accountEmail))
+          setBodyweightLogReadError(false)
+          setBodyweightLogError('')
+        } catch {
+          setBodyweightLogReadError(true)
+        }
+        return
+      }
+
+      if (event.key === onboardingKey) {
+        try {
+          const nextProfile = readOnboardingData(accountEmail)
+          setProfile(nextProfile)
+          setProfileError('')
+          setGoalActionError('')
+          if (!nextProfile) {
+            setWorkouts([])
+            setWorkoutError(false)
+            setBodyweightLog([])
+            setBodyweightLogReadError(false)
+          }
+        } catch (caughtError) {
+          setProfile(null)
+          setProfileError(caughtError instanceof Error
+            ? caughtError.message
+            : 'Your saved profile data could not be read.')
+          setWorkouts([])
+          setWorkoutError(false)
+          setBodyweightLog([])
+          setBodyweightLogReadError(false)
+        }
+      }
+    }
+
+    window.addEventListener('storage', handleStorage)
+    return () => window.removeEventListener('storage', handleStorage)
+  }, [email])
+
   if (profileError) {
     return (
       <main className="flow-page">

@@ -40,8 +40,12 @@ type StoredProfile = Omit<
   archivedLifts?: StoredLift[]
 }
 
-function storageKey(email: string) {
+export function getOnboardingStorageKey(email: string) {
   return `strength-coach:onboarding:v1:${encodeURIComponent(email.trim().toLowerCase())}`
+}
+
+function storageKey(email: string) {
+  return getOnboardingStorageKey(email)
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
