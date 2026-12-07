@@ -14,9 +14,9 @@ import { OnboardingPage } from './OnboardingPage'
 import { PrivacySettingsPage } from './PrivacySettingsPage'
 import { WorkoutsPage } from './WorkoutsPage'
 import { canUseBodyweightFeatures } from '../lib/age'
-import { readBodyweightLog, saveBodyweightLog } from '../lib/bodyweightStorage'
-import { readOnboardingData, saveOnboardingData } from '../lib/onboardingStorage'
-import { readWorkoutHistory, saveWorkoutHistory } from '../lib/workoutStorage'
+import { getBodyweightStorageKey, readBodyweightLog, saveBodyweightLog } from '../lib/bodyweightStorage'
+import { getOnboardingStorageKey, readOnboardingData, saveOnboardingData } from '../lib/onboardingStorage'
+import { getWorkoutStorageKey, readWorkoutHistory, saveWorkoutHistory } from '../lib/workoutStorage'
 import { getTargetDateAfterDuration } from '../lib/goalDates'
 import {
   adultUser,
@@ -2023,6 +2023,364 @@ describe('performance-focused experience', () => {
     expect(screen.queryByText(/Raw Supabase sign-out detail/)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Confirm delete' })).toBeEnabled()
     expect(readOnboardingData(TEST_EMAIL)).not.toBeNull()
+  })
+
+  describe('Dashboard privacy review', () => {
+    const ownEmail = 'privacy-own@example.com'
+    const foreignEmail = 'privacy-other@example.com'
+    const ownMeasurement = {
+      date: '2026-11-28',
+      weight: 81.3,
+      weightUnit: 'kg' as const,
+      createdAt: '2026-11-28T12:00:00.000Z',
+    }
+    const foreignMeasurement = {
+      ...ownMeasurement,
+      weight: 143.7,
+    }
+
+    function account(email: string) {
+      return { email, user: { ...authValue.user, id: email, email } }
+    }
+
+    function expectNoBodyweightContent() {
+      expect(screen.queryByRole('heading', { name: /bodyweight|progress over time/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('region', { name: /bodyweight/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('alert', { name: /bodyweight/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('img', { name: /bodyweight|progress over time/i })).not.toBeInTheDocument()
+      expect(screen.queryByLabelText(/bodyweight/i)).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /bodyweight|check-in/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: /bodyweight/i })).not.toBeInTheDocument()
+      expect(screen.queryByText(/bodyweight|recent check-ins|weight loss rate|weight gain rate/i))
+        .not.toBeInTheDocument()
+      expect(document.querySelector('[id^="bodyweight-"], .recommendation-card--bodyweight'))
+        .not.toBeInTheDocument()
+      expect(document.querySelector('a[href*="recommendationId=bodyweight"]')).not.toBeInTheDocument()
+    }
+
+    it('uses only normalized current-account profile, workouts, goals, and bodyweight', () => {
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date(2026, 11, 6, 12))
+      saveOnboardingData(ownEmail, { ...adultUser, fullName: 'Own Athlete' })
+      saveOnboardingData(foreignEmail, {
+        ...adultUser,
+        fullName: 'Foreign Athlete',
+        currentBodyweight: '143.7',
+        targetBodyweight: '132.6',
+        lifts: [{ ...adultUser.lifts[0], name: 'Foreign Lift', targetValue: 234, completedAt: '2026-11-20' }],
+      })
+      saveWorkoutHistory(ownEmail, [createWorkoutSession('own', '2026-12-06', 1, 'Own Lift')])
+      saveWorkoutHistory(foreignEmail, [createWorkoutSession('foreign', '2026-10-12', 1, 'Foreign Lift')])
+      saveBodyweightLog(ownEmail, adultUser, [ownMeasurement])
+      saveBodyweightLog(foreignEmail, adultUser, [foreignMeasurement])
+      localStorage.setItem('unrelated-private-data', 'Foreign Marker 9876')
+
+      renderWithAuth(<DashboardPage />, '/dashboard', account('PRIVACY-OWN@EXAMPLE.COM'))
+
+      expect(screen.getByRole('heading', { name: 'Welcome, Own.' })).toBeInTheDocument()
+      expect(screen.getByText('Own Lift 1')).toBeInTheDocument()
+      expect(screen.getByRole('region', { name: 'Bodyweight check-in' })).toHaveTextContent('81.3 kg')
+      expect(screen.getByRole('region', { name: 'Recent training' })).toHaveTextContent('6 Dec 2026')
+      expect(document.body).not.toHaveTextContent(/Foreign|143\.7|132\.6|234|12 Oct 2026|9876/i)
+      expect(screen.queryByRole('heading', { name: /Foreign Lift|target reached/i })).not.toBeInTheDocument()
+      expect(screen.getByRole('region', { name: 'Coaching recommendations' }))
+        .not.toHaveTextContent(/Foreign|143\.7|132\.6|234/i)
+    })
+
+    it.each([
+      ['youth', youthUser],
+      ['performance-focused adult', performanceFocusedAdult],
+    ])('omits sensitive bodyweight content from %s semantic and DOM output', (_label, profile) => {
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date(2026, 11, 6, 12))
+      saveOnboardingData(ownEmail, {
+        ...profile,
+        currentBodyweight: '143.7',
+        targetBodyweight: '132.6',
+        bodyweightTargetDate: '2027-03-19',
+        lifts: [{ ...profile.lifts[0], completedAt: '2026-11-20' }],
+      })
+      saveBodyweightLog(ownEmail, adultUser, [
+        { ...foreignMeasurement, date: '2026-11-20' },
+        foreignMeasurement,
+      ])
+      saveWorkoutHistory(ownEmail, [{
+        ...createWorkoutSession('own', '2026-12-06', 1, 'Permitted Lift'),
+        bodyweight: '143.7',
+      }])
+      renderWithAuth(<DashboardPage />, '/dashboard', account(ownEmail))
+
+      expectNoBodyweightContent()
+      expect(document.body).not.toHaveTextContent(/143\.7|132\.6|19 Mar 2027/i)
+      expect(screen.getByRole('heading', { name: 'Strength goals' })).toBeInTheDocument()
+      expect(screen.getByRole('region', { name: 'Recent training' })).toHaveTextContent('6 Dec 2026')
+      expect(screen.getByRole('heading', { name: /Effort trend|Effort History/ })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Bench Press target reached' })).toBeInTheDocument()
+      const achievement = screen.getByRole('region', { name: 'Completed exercise goals' })
+      expect(within(achievement).getByRole('button', { name: 'Keep current goal' })).toBeInTheDocument()
+      expect(achievement).not.toHaveTextContent(/143\.7|132\.6|bodyweight/i)
+      const recommendations = screen.getByRole('region', { name: 'Coaching recommendations' })
+      expect(recommendations).toHaveTextContent('Hold Permitted Lift 1')
+      expect(recommendations).not.toHaveTextContent(/bodyweight|143\.7|132\.6/i)
+      if (profile === youthUser) {
+        expect(screen.getByRole('heading', { name: 'Training consistency' })).toBeInTheDocument()
+      }
+    })
+
+    it('gates bodyweight records and recommendations as the current profile changes', () => {
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date(2026, 11, 6, 12))
+      saveOnboardingData(ownEmail, adultUser)
+      saveBodyweightLog(ownEmail, adultUser, [
+        { ...ownMeasurement, date: '2026-11-24' },
+        ownMeasurement,
+      ])
+      saveBodyweightLog(foreignEmail, adultUser, [foreignMeasurement])
+      renderWithAuth(<DashboardPage />, '/dashboard', account(ownEmail))
+
+      expect(screen.getByRole('heading', { name: 'Bodyweight progress may be stalled' })).toBeInTheDocument()
+      expect(document.querySelector('a[href*="recommendationId=bodyweight-stalled"]')).toBeInTheDocument()
+      expect(screen.getByRole('region', { name: 'Bodyweight check-in' })).toHaveTextContent('81.3 kg')
+      expect(document.body).not.toHaveTextContent('143.7')
+
+      saveOnboardingData(ownEmail, { ...adultUser, enableBodyweightFeatures: false })
+      fireEvent(window, new StorageEvent('storage', { key: getOnboardingStorageKey(ownEmail) }))
+      expectNoBodyweightContent()
+      expect(document.body).not.toHaveTextContent(/81\.3|143\.7/)
+
+      saveOnboardingData(ownEmail, adultUser)
+      fireEvent(window, new StorageEvent('storage', { key: getOnboardingStorageKey(ownEmail) }))
+      expect(screen.getByRole('region', { name: 'Bodyweight check-in' })).toHaveTextContent('81.3 kg')
+      expect(document.body).not.toHaveTextContent('143.7')
+    })
+
+    it('does not use foreign check-ins or workouts as evidence for current-account goals', () => {
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date(2026, 11, 6, 12))
+      saveOnboardingData(ownEmail, adultUser)
+      saveBodyweightLog(foreignEmail, adultUser, [
+        { ...foreignMeasurement, date: '2026-11-24' },
+        foreignMeasurement,
+      ])
+      saveWorkoutHistory(foreignEmail, [
+        { ...workoutHistory[0], id: 'foreign-one', date: '2026-12-05', entries: [{ ...workoutHistory[0].entries[0], weight: '120' }] },
+        { ...workoutHistory[0], id: 'foreign-two', date: '2026-12-06', entries: [{ ...workoutHistory[0].entries[0], weight: '120' }] },
+      ])
+      renderWithAuth(<DashboardPage />, '/dashboard', account(ownEmail))
+
+      expect(screen.getByRole('region', { name: 'Recent training' }))
+        .toHaveTextContent('No training sessions recorded yet.')
+      expect(screen.queryByRole('region', { name: 'Completed exercise goals' })).not.toBeInTheDocument()
+      expect(screen.getByRole('region', { name: 'Bodyweight check-in' }))
+        .toHaveTextContent('Your bodyweight check-ins will appear here.')
+      expect(screen.getByText('Add a check-in in the bodyweight log above to start your trend.'))
+        .toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Bodyweight progress may be stalled' })).not.toBeInTheDocument()
+      expect(document.body).not.toHaveTextContent(/143\.7|120 kg|5 Dec 2026|6 Dec 2026/)
+    })
+
+    it.each([
+      ['youth', youthUser],
+      ['performance-focused adult', performanceFocusedAdult],
+    ])('does not disclose a hidden bodyweight source failure for %s', (_label, profile) => {
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date(2026, 11, 6, 12))
+      saveOnboardingData(ownEmail, profile)
+      const view = renderWithAuth(<DashboardPage />, '/dashboard', account(ownEmail))
+      const baseline = screen.getByRole('region', { name: 'Coaching recommendations' }).textContent
+      expectNoBodyweightContent()
+      view.unmount()
+
+      localStorage.setItem(getBodyweightStorageKey(ownEmail), '{HiddenSource143.7')
+      renderWithAuth(<DashboardPage />, '/dashboard', account(ownEmail))
+      fireEvent(window, new StorageEvent('storage', { key: getBodyweightStorageKey(ownEmail) }))
+      expectNoBodyweightContent()
+      expect(screen.getByRole('region', { name: 'Coaching recommendations' })).toHaveTextContent(baseline ?? '')
+      expect(document.body).not.toHaveTextContent(/HiddenSource|143\.7|bodyweight data unavailable/i)
+    })
+
+    it('does not expose foreign data or malformed foreign sources through storage events', () => {
+      saveOnboardingData(ownEmail, adultUser)
+      saveWorkoutHistory(ownEmail, [createWorkoutSession('own', '2026-12-06', 1, 'Own Lift')])
+      saveBodyweightLog(ownEmail, adultUser, [ownMeasurement])
+      renderWithAuth(<DashboardPage />, '/dashboard', account(ownEmail))
+
+      for (const key of [
+        getOnboardingStorageKey(foreignEmail),
+        getWorkoutStorageKey(foreignEmail),
+        getBodyweightStorageKey(foreignEmail),
+        'unrelated-private-data',
+      ]) {
+        localStorage.setItem(key, '{ForeignSecret143.7')
+        fireEvent(window, new StorageEvent('storage', { key, newValue: '{ForeignSecret143.7' }))
+      }
+      expect(screen.getByText('Own Lift 1')).toBeInTheDocument()
+      expect(screen.getByRole('region', { name: 'Bodyweight check-in' })).toHaveTextContent('81.3 kg')
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(document.body).not.toHaveTextContent(/ForeignSecret|143\.7|privacy-other/i)
+    })
+
+    it('clears previous account data and errors when switching to another or missing profile', () => {
+      saveOnboardingData(ownEmail, {
+        ...adultUser, fullName: 'First Athlete',
+        lifts: [{ ...adultUser.lifts[0], name: 'First Goal', targetValue: 234 }],
+      })
+      saveWorkoutHistory(ownEmail, [createWorkoutSession('first', '2026-10-12', 1, 'First Lift')])
+      localStorage.setItem(getBodyweightStorageKey(ownEmail), '{FirstSecret')
+      saveOnboardingData(foreignEmail, { ...adultUser, fullName: 'Second Athlete' })
+      saveWorkoutHistory(foreignEmail, [createWorkoutSession('second', '2026-12-06', 1, 'Second Lift')])
+      saveBodyweightLog(foreignEmail, adultUser, [foreignMeasurement])
+
+      const view = renderWithAuth(<DashboardPage />, '/dashboard', account(ownEmail))
+      expect(screen.getByRole('alert', { name: 'Bodyweight data unavailable' })).toBeInTheDocument()
+      expect(screen.getByText('First Lift 1')).toBeInTheDocument()
+      view.rerender(
+        <MemoryRouter><AuthContext.Provider value={{ ...authValue, ...account(foreignEmail) }}>
+          <DashboardPage />
+        </AuthContext.Provider></MemoryRouter>,
+      )
+      expect(screen.getByRole('heading', { name: 'Welcome, Second.' })).toBeInTheDocument()
+      expect(screen.getByText('Second Lift 1')).toBeInTheDocument()
+      expect(screen.getByRole('region', { name: 'Bodyweight check-in' })).toHaveTextContent('143.7 kg')
+      expect(document.body).not.toHaveTextContent(/First|234|12 Oct 2026|bodyweight data unavailable/i)
+      view.rerender(
+        <MemoryRouter><AuthContext.Provider value={{ ...authValue, ...account('privacy-missing@example.com') }}>
+          <DashboardPage />
+        </AuthContext.Provider></MemoryRouter>,
+      )
+      expect(screen.getByRole('heading', { name: 'Training details are unavailable in this browser' }))
+        .toBeInTheDocument()
+      expect(document.body).not.toHaveTextContent(/First|Second|143\.7|234|6 Dec 2026/i)
+      expect(screen.queryByRole('region', { name: 'Coaching recommendations' })).not.toBeInTheDocument()
+    })
+
+    it('removes previous-account records and recommendations when switching accounts', () => {
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date(2026, 11, 6, 12))
+      saveOnboardingData(ownEmail, { ...adultUser, fullName: 'First Athlete' })
+      saveWorkoutHistory(ownEmail, [createWorkoutSession('first', '2026-12-05', 1, 'First Lift')])
+      saveBodyweightLog(ownEmail, adultUser, [
+        { ...ownMeasurement, date: '2026-11-24' },
+        ownMeasurement,
+      ])
+      saveOnboardingData(foreignEmail, { ...performanceFocusedAdult, fullName: 'Second Athlete' })
+      saveWorkoutHistory(foreignEmail, [createWorkoutSession('second', '2026-12-06', 1, 'Second Lift')])
+      const view = renderWithAuth(<DashboardPage />, '/dashboard', account(ownEmail))
+      expect(screen.getByRole('heading', { name: 'Bodyweight progress may be stalled' })).toBeInTheDocument()
+      expect(screen.getByText('First Lift 1')).toBeInTheDocument()
+
+      view.rerender(
+        <MemoryRouter><AuthContext.Provider value={{ ...authValue, ...account(foreignEmail) }}>
+          <DashboardPage />
+        </AuthContext.Provider></MemoryRouter>,
+      )
+      expect(screen.getByRole('heading', { name: 'Welcome, Second.' })).toBeInTheDocument()
+      expect(screen.getByText('Second Lift 1')).toBeInTheDocument()
+      expectNoBodyweightContent()
+      expect(document.body).not.toHaveTextContent(/First|81\.3|5 Dec 2026/i)
+    })
+
+    it('keeps strength-goal dismissal scoped to its account', () => {
+      const achievedProfile = {
+        ...performanceFocusedAdult,
+        lifts: [{ ...adultUser.lifts[0], completedAt: '2026-11-20' }],
+      }
+      saveOnboardingData(ownEmail, achievedProfile)
+      saveOnboardingData(foreignEmail, achievedProfile)
+      const view = renderWithAuth(<DashboardPage />, '/dashboard', account(ownEmail))
+      fireEvent.click(screen.getByRole('button', { name: 'Keep current goal' }))
+      expect(screen.getByText('Your current goal is marked complete.')).toBeInTheDocument()
+
+      view.rerender(
+        <MemoryRouter><AuthContext.Provider value={{ ...authValue, ...account(foreignEmail) }}>
+          <DashboardPage />
+        </AuthContext.Provider></MemoryRouter>,
+      )
+      expect(screen.getByRole('button', { name: 'Keep current goal' })).toBeInTheDocument()
+      expect(screen.queryByText('Your current goal is marked complete.')).not.toBeInTheDocument()
+      view.rerender(
+        <MemoryRouter><AuthContext.Provider value={{ ...authValue, ...account(ownEmail) }}>
+          <DashboardPage />
+        </AuthContext.Provider></MemoryRouter>,
+      )
+      expect(screen.getByText('Your current goal is marked complete.')).toBeInTheDocument()
+    })
+
+    it.each([
+      ['profile', getOnboardingStorageKey],
+      ['workout', getWorkoutStorageKey],
+      ['bodyweight', getBodyweightStorageKey],
+    ])('does not reveal raw %s source errors or identifiers', (_source, getKey) => {
+      saveOnboardingData(ownEmail, adultUser)
+      saveWorkoutHistory(ownEmail, [createWorkoutSession('own', '2026-12-06', 1, 'Own Lift')])
+      saveBodyweightLog(ownEmail, adultUser, [ownMeasurement])
+      const key = getKey(ownEmail)
+      localStorage.setItem(key, '{RawPrivateMarker143.7')
+      renderWithAuth(<DashboardPage />, '/dashboard', account(ownEmail))
+
+      const alerts = screen.getAllByRole('alert')
+      expect(alerts.length).toBeGreaterThan(0)
+      for (const alert of alerts) {
+        expect(alert).not.toHaveTextContent(/RawPrivateMarker|143\.7|privacy-own|privacy%2Down|strength-coach:/i)
+      }
+      expect(document.body).not.toHaveTextContent(/RawPrivateMarker|143\.7|privacy%2Down|strength-coach:/i)
+      expect(document.body).not.toHaveTextContent(key)
+      if (getKey !== getOnboardingStorageKey) {
+        expect(screen.getByRole('heading', { name: 'Strength goals' })).toBeInTheDocument()
+      }
+    })
+
+    it.each([
+      ['profile', getOnboardingStorageKey],
+      ['workout', getWorkoutStorageKey],
+      ['bodyweight', getBodyweightStorageKey],
+    ])('sanitizes an unexpected %s storage failure', (_source, getKey) => {
+      saveOnboardingData(ownEmail, adultUser)
+      saveWorkoutHistory(ownEmail, [createWorkoutSession('own', '2026-12-06', 1, 'Own Lift')])
+      saveBodyweightLog(ownEmail, adultUser, [ownMeasurement])
+      const key = getKey(ownEmail)
+      const originalGetItem = Storage.prototype.getItem
+      const getItem = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(function (storageKey) {
+        if (storageKey === key) throw new Error(`RawStorageSecret ${key} 143.7`)
+        return originalGetItem.call(localStorage, storageKey)
+      })
+      try {
+        renderWithAuth(<DashboardPage />, '/dashboard', account(ownEmail))
+        expect(screen.getAllByRole('alert').length).toBeGreaterThan(0)
+        expect(document.body).not.toHaveTextContent(/RawStorageSecret|143\.7|strength-coach:/i)
+        expect(document.body).not.toHaveTextContent(key)
+      } finally {
+        getItem.mockRestore()
+      }
+    })
+
+    it('does not reveal a raw profile-service failure on the protected Dashboard route', async () => {
+      profileServiceMocks.profileExists.mockRejectedValueOnce(
+        new Error('RawServiceSecret privacy-own%40example.com 143.7'),
+      )
+      renderWithAuth(<AppRoutes />, '/dashboard', account(ownEmail))
+      expect(await screen.findByRole('alert')).toHaveTextContent('We could not check your profile.')
+      expect(document.body).not.toHaveTextContent(/RawServiceSecret|privacy-own|143\.7/i)
+      expect(screen.queryByRole('heading', { name: 'Strength goals' })).not.toBeInTheDocument()
+    })
+
+    it('unmounts protected Dashboard content after sign-out', async () => {
+      saveOnboardingData(ownEmail, adultUser)
+      saveWorkoutHistory(ownEmail, [createWorkoutSession('own', '2026-12-06', 1, 'Own Lift')])
+      profileServiceMocks.profileExists.mockResolvedValue(true)
+      const view = renderWithAuth(<AppRoutes />, '/dashboard', account(ownEmail))
+      expect(await screen.findByText('Own Lift 1')).toBeInTheDocument()
+      view.rerender(
+        <MemoryRouter initialEntries={['/dashboard']}>
+          <AuthContext.Provider value={{ ...authValue, user: null, email: null }}>
+            <AppRoutes />
+          </AuthContext.Provider>
+        </MemoryRouter>,
+      )
+      expect(screen.queryByText('Own Lift 1')).not.toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Strength goals' })).not.toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
+    })
   })
 
   it.each(['/weight-goals', '/weight-history', '/weight-projections'])(
