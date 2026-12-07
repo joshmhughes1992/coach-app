@@ -951,6 +951,33 @@ describe('performance-focused experience', () => {
       .toHaveAttribute('href', '/workouts')
   })
 
+  it('keeps Dashboard navigation on genuine native destinations', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, workoutHistory)
+    renderWithAuth(<DashboardPage />)
+
+    const dashboardLinks = screen.getAllByRole('link')
+    const hrefs = dashboardLinks.map((link) => link.getAttribute('href'))
+    expect(hrefs).not.toContain('/weight-goals')
+    expect(hrefs).not.toContain('/weight-history')
+    expect(hrefs).not.toContain('/weight-projections')
+    dashboardLinks.forEach((link) => {
+      expect(link.tagName).toBe('A')
+      expect(link).not.toHaveAttribute('href', '#')
+    })
+
+    expect(screen.getByRole('link', { name: 'View goal details' }))
+      .toHaveAttribute('href', '/exercises/bench-press')
+    expect(screen.getByRole('link', { name: 'View training history' }))
+      .toHaveAttribute('href', '/workouts')
+
+    const quickActions = screen.getByRole('heading', { name: 'Quick actions' }).closest('section')
+    expect(within(quickActions as HTMLElement).getByRole('link', { name: 'Plan goal actions' }))
+      .toHaveAttribute('href', '/goal-planner')
+    expect(within(quickActions as HTMLElement).getByRole('link', { name: 'How coaching works' }))
+      .toHaveAttribute('href', '/coaching-transparency')
+  })
+
   it('scopes the no-effort-history state to the supporting Dashboard summary', () => {
     saveOnboardingData(TEST_EMAIL, adultUser)
     saveWorkoutHistory(TEST_EMAIL, [])

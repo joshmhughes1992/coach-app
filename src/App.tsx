@@ -96,15 +96,13 @@ function ProfileRoute({
       .then((path) => {
         if (active) setProfileCheck({ userId, retryCount, page, path })
       })
-      .catch((caughtError: unknown) => {
+      .catch(() => {
         if (active) {
           setProfileCheck({
             userId,
             retryCount,
             page,
-            error: caughtError instanceof Error
-              ? caughtError.message
-              : 'We could not check your profile. Check your internet connection and try again.',
+          error: 'We could not check your profile. Check your internet connection and try again.',
           })
         }
       })
@@ -170,7 +168,7 @@ function ProfileRoute({
   return children
 }
 
-function AuthEntryRoute({ children }: { children: ReactNode }) {
+function ProfileAwareEntryRoute({ children }: { children: ReactNode }) {
   const {
     user,
     isLoading,
@@ -180,35 +178,36 @@ function AuthEntryRoute({ children }: { children: ReactNode }) {
   const [retryCount, setRetryCount] = useState(0)
   const [isRetrying, setIsRetrying] = useState(false)
   const [profileCheck, setProfileCheck] = useState<{
+    userId: string
     retryCount: number
     path?: string
     error?: string
   } | null>(null)
+  const userId = user?.id
 
   useEffect(() => {
     if (isLoading) return
-    if (!user) {
+    if (!userId) {
       return
     }
     let active = true
-    void getAuthenticatedPath(user.id, user.email ?? null)
+    void getAuthenticatedPath(userId, user.email ?? null)
       .then((path) => {
-        if (active) setProfileCheck({ retryCount, path })
+        if (active) setProfileCheck({ userId, retryCount, path })
       })
-      .catch((caughtError: unknown) => {
+      .catch(() => {
         if (active) {
           setProfileCheck({
+            userId,
             retryCount,
-            error: caughtError instanceof Error
-              ? caughtError.message
-              : 'We could not check your profile. Check your internet connection and try again.',
+            error: 'We could not check your profile. Check your internet connection and try again.',
           })
         }
       })
     return () => {
       active = false
     }
-  }, [isLoading, retryCount, user])
+  }, [isLoading, retryCount, user, userId])
 
   if (isLoading) return <p role="status">Restoring your session…</p>
   if (initializationError) {
@@ -236,7 +235,11 @@ function AuthEntryRoute({ children }: { children: ReactNode }) {
     )
   }
   if (!user) return children
-  if (!profileCheck || profileCheck.retryCount !== retryCount) {
+  if (
+    !profileCheck ||
+    profileCheck.userId !== user.id ||
+    profileCheck.retryCount !== retryCount
+  ) {
     return <p role="status">Loading profile...</p>
   }
   if (profileCheck.error) {
@@ -259,14 +262,17 @@ function AuthEntryRoute({ children }: { children: ReactNode }) {
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<LandingPage />} />
+      <Route
+        path="/"
+        element={<ProfileAwareEntryRoute><LandingPage /></ProfileAwareEntryRoute>}
+      />
       <Route
         path="/login"
-        element={<AuthEntryRoute><LoginPage /></AuthEntryRoute>}
+        element={<ProfileAwareEntryRoute><LoginPage /></ProfileAwareEntryRoute>}
       />
       <Route
         path="/signup"
-        element={<AuthEntryRoute><SignupPage /></AuthEntryRoute>}
+        element={<ProfileAwareEntryRoute><SignupPage /></ProfileAwareEntryRoute>}
       />
       <Route path="/auth/callback" element={<AuthCallbackPage />} />
       <Route path="/auth/forgot-password" element={<ForgotPasswordPage />} />

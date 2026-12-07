@@ -72,6 +72,15 @@ function NavigationControl() {
   )
 }
 
+function BrowserBackControl() {
+  const navigate = useNavigate()
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      Browser back
+    </button>
+  )
+}
+
 function renderWithAuth(ui: ReactNode, auth: AuthContextValue, initialEntry = '/') {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
@@ -212,7 +221,7 @@ describe('Supabase authentication flows', () => {
     expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
   })
 
-  it.each(['/login', '/signup'])(
+  it.each(['/', '/login', '/signup'])(
     'routes an authenticated completed profile away from %s',
     async (path) => {
       profileMocks.profileExists.mockResolvedValue(true)
@@ -232,7 +241,7 @@ describe('Supabase authentication flows', () => {
     },
   )
 
-  it.each(['/login', '/signup'])(
+  it.each(['/', '/login', '/signup'])(
     'routes an incomplete Supabase profile from %s to onboarding',
     async (path) => {
       profileMocks.profileExists.mockResolvedValue(false)
@@ -250,7 +259,7 @@ describe('Supabase authentication flows', () => {
     },
   )
 
-  it.each(['/login', '/signup'])(
+  it.each(['/', '/login', '/signup'])(
     'routes a missing local profile from %s to onboarding',
     async (path) => {
       profileMocks.profileExists.mockResolvedValue(true)
@@ -268,14 +277,40 @@ describe('Supabase authentication flows', () => {
     },
   )
 
-  it('waits for authentication initialization before routing public auth pages', () => {
+  it.each(['/', '/login', '/signup'])(
+    'shows signed-out public content on %s',
+    (path) => {
+      renderWithAuth(
+        <>
+          <AppRoutes />
+          <LocationProbe />
+        </>,
+        createAuthValue(),
+        path,
+      )
+
+      if (path === '/') {
+        expect(screen.getByRole('heading', { name: /EVERY REP/i })).toBeInTheDocument()
+      } else if (path === '/login') {
+        expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
+      } else {
+        expect(screen.getByRole('heading', { name: 'Create your account' })).toBeInTheDocument()
+      }
+      expect(screen.getByLabelText('Current route')).toHaveTextContent(path)
+    },
+  )
+
+  it.each(['/', '/login', '/signup'])(
+    'waits for authentication initialization before routing public entry route %s',
+    (path) => {
     renderWithAuth(
       <AppRoutes />,
       createAuthValue({ isLoading: true }),
-      '/login',
+      path,
     )
     expectLoadingStatus('Restoring your session…')
-  })
+    },
+  )
 
   it('keeps protected Dashboard content hidden during unauthenticated session restoration', async () => {
     const view = renderWithAuth(
@@ -304,8 +339,8 @@ describe('Supabase authentication flows', () => {
     expectNoProtectedDashboardContent()
   })
 
-  it.each(['/login', '/signup'])(
-    'keeps authenticated %s forms hidden while profile lookup is pending',
+  it.each(['/', '/login', '/signup'])(
+    'keeps authenticated public entry route %s hidden while profile lookup is pending',
     async (path) => {
       let resolveProfileCheck!: (exists: boolean) => void
       profileMocks.profileExists.mockReturnValue(new Promise<boolean>((resolve) => {
@@ -322,6 +357,11 @@ describe('Supabase authentication flows', () => {
       )
 
       expectLoadingStatus('Loading profile...')
+      if (path === '/') {
+        expect(screen.queryByRole('heading', { name: /EVERY REP/i })).not.toBeInTheDocument()
+        expect(screen.queryByText('Welcome, Alex.')).not.toBeInTheDocument()
+        expect(screen.queryByText('YOUR TRAINING SPACE')).not.toBeInTheDocument()
+      }
       expect(screen.queryByRole('heading', { name: 'Welcome back' })).not.toBeInTheDocument()
       expect(screen.queryByRole('heading', { name: 'Create your account' })).not.toBeInTheDocument()
       expect(screen.queryByText(/Raw .+ detail|Failed to fetch/i)).not.toBeInTheDocument()
@@ -334,6 +374,87 @@ describe('Supabase authentication flows', () => {
       expectNoProtectedDashboardContent()
     },
   )
+
+  it('uses replacement routing for an authenticated completed profile opening the root', async () => {
+    const user = userEvent.setup()
+    profileMocks.profileExists.mockResolvedValue(true)
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    render(
+      <MemoryRouter initialEntries={['/login', '/']}>
+        <AuthContext.Provider value={createAuthValue({
+          user: authenticatedUser,
+          email: TEST_EMAIL,
+        })}>
+          <>
+            <AppRoutes />
+            <LocationProbe />
+            <BrowserBackControl />
+          </>
+        </AuthContext.Provider>
+      </MemoryRouter>,
+    )
+
+    expect(screen.queryByRole('heading', { name: /EVERY REP/i })).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Browser back' }))
+    await waitFor(() => {
+      expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
+    })
+  })
+
+  it('shows no landing or Dashboard flash while root session restoration is pending', () => {
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      createAuthValue({ isLoading: true }),
+      '/',
+    )
+
+    expectLoadingStatus('Restoring your session…')
+    expect(screen.queryByRole('heading', { name: /EVERY REP/i })).not.toBeInTheDocument()
+    expect(screen.queryByText('YOUR TRAINING SPACE')).not.toBeInTheDocument()
+  })
+
+  it('keeps root lookup failure safe and retries to the completed destination', async () => {
+    const user = userEvent.setup()
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    let resolveRetryProfileCheck!: (exists: boolean) => void
+    profileMocks.profileExists
+      .mockRejectedValueOnce(new Error('Raw profile service detail'))
+      .mockReturnValueOnce(new Promise<boolean>((resolve) => {
+        resolveRetryProfileCheck = resolve
+      }))
+
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+      '/',
+    )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'We could not check your profile. Check your internet connection and try again.',
+    )
+    expect(screen.queryByRole('heading', { name: /EVERY REP/i })).not.toBeInTheDocument()
+    expect(screen.queryByText('YOUR TRAINING SPACE')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Raw profile service detail/i)).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expectLoadingStatus('Loading profile...')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+    act(() => resolveRetryProfileCheck(true))
+    await waitFor(() => {
+      expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
+    })
+  })
 
   it('shows safe invalid-credential and login-network errors', async () => {
     const user = userEvent.setup()
