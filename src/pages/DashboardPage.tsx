@@ -186,6 +186,7 @@ function DashboardAccountPage({ email }: { email: string | null }) {
           setBodyweightLog(readBodyweightLog(accountEmail))
           setBodyweightLogReadError(false)
           setBodyweightLogError('')
+          setBodyweightLogSuccess('')
         } catch {
           setBodyweightLogReadError(true)
         }
@@ -377,6 +378,13 @@ function DashboardAccountPage({ email }: { email: string | null }) {
     <main className="dashboard-page">
       <MemberHeader />
 
+      <section className="dashboard-welcome">
+        <p className="flow-eyebrow">YOUR TRAINING SPACE</p>
+        <h1>{welcomeFirstName ? `Welcome, ${welcomeFirstName}.` : 'Welcome.'}</h1>
+        <p>Your training profile is ready.</p>
+      </section>
+      <AgeAppropriateGuidanceNotice age={profile.age} />
+
       {achievedGoals.length > 0 && (
         <section className="goal-achievements" aria-label="Completed exercise goals">
           {achievedGoals.map((progress) => {
@@ -396,13 +404,6 @@ function DashboardAccountPage({ email }: { email: string | null }) {
       )}
 
       {goalActionError && <p className="flow-error goal-action-error" role="alert">{goalActionError}</p>}
-
-      <section className="dashboard-welcome">
-        <p className="flow-eyebrow">YOUR TRAINING SPACE</p>
-        <h1>{welcomeFirstName ? `Welcome, ${welcomeFirstName}.` : 'Welcome.'}</h1>
-        <p>Your training profile is ready.</p>
-      </section>
-      <AgeAppropriateGuidanceNotice age={profile.age} />
 
       <section className="dashboard-next-action" aria-labelledby="dashboard-next-action-heading">
         <div>

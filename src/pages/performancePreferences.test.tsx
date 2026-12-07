@@ -883,6 +883,74 @@ describe('performance-focused experience', () => {
       .forEach((link) => expect(link).toHaveAttribute('href', '/workouts'))
   })
 
+  it('places one page h1 before all Dashboard card headings and keeps effort titles at h2', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, workoutHistory)
+    renderWithAuth(<DashboardPage />)
+
+    const headings = screen.getAllByRole('heading')
+    expect(headings.filter((heading) => heading.tagName === 'H1')).toHaveLength(1)
+    const pageHeading = screen.getByRole('heading', { name: 'Welcome, Alex.' })
+    expect(pageHeading.tagName).toBe('H1')
+    expect(headings[0]).toBe(pageHeading)
+
+    const effortHeading = screen.getByRole('heading', { name: 'Effort History' })
+    expect(effortHeading.tagName).toBe('H2')
+    expect(pageHeading.compareDocumentPosition(effortHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    headings.forEach((heading) => {
+      expect(Number(heading.tagName.slice(1))).toBeLessThanOrEqual(3)
+    })
+  })
+
+  it('renders achieved goal cards as h2 headings below the page h1', () => {
+    saveOnboardingData(TEST_EMAIL, {
+      ...adultUser,
+      lifts: [{
+        ...adultUser.lifts[0],
+        targetValue: 90,
+      }],
+    })
+    saveWorkoutHistory(TEST_EMAIL, [
+      {
+        ...workoutHistory[0],
+        id: 'workout-bench-two',
+        date: '2026-11-29',
+        entries: [{
+          ...workoutHistory[0].entries[0],
+          id: 'bench-entry-two',
+          weight: '100',
+          reps: '1',
+        }],
+      },
+      {
+        ...workoutHistory[0],
+        entries: [{
+          ...workoutHistory[0].entries[0],
+          weight: '100',
+          reps: '1',
+        }],
+      },
+    ])
+    renderWithAuth(<DashboardPage />)
+
+    const pageHeading = screen.getByRole('heading', { name: 'Welcome, Alex.' })
+    const goalHeading = screen.getByRole('heading', { name: 'Bench Press target reached' })
+    expect(goalHeading.tagName).toBe('H2')
+    expect(pageHeading.compareDocumentPosition(goalHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('uses a subordinate visible h2 for the youth Effort trend heading', () => {
+    saveOnboardingData(TEST_EMAIL, youthUser)
+    saveWorkoutHistory(TEST_EMAIL, workoutHistory)
+    renderWithAuth(<DashboardPage />)
+
+    const pageHeading = screen.getByRole('heading', { name: 'Welcome, Jamie.' })
+    const effortHeading = screen.getByRole('heading', { name: 'Effort trend' })
+    expect(pageHeading.tagName).toBe('H1')
+    expect(effortHeading.tagName).toBe('H2')
+  })
+
   it.each([
     ['Josh Hughes', 'Welcome, Josh.'],
     ['mAcKenzie Morgan', 'Welcome, mAcKenzie.'],
@@ -1016,6 +1084,70 @@ describe('performance-focused experience', () => {
     expect(within(trendCard as HTMLElement)
       .getByText('Add a check-in in the bodyweight log above to start your trend.')).toBeInTheDocument()
     expect(within(trendCard as HTMLElement).queryByRole('img')).not.toBeInTheDocument()
+  })
+
+  it('associates Bodyweight Log labels and useful instructions, and clears weight validation correctly', async () => {
+    const user = userEvent.setup()
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, [])
+    saveBodyweightLog(TEST_EMAIL, adultUser, [])
+    renderWithAuth(<DashboardPage />)
+
+    const logRegion = screen.getByRole('region', { name: 'Bodyweight check-in' })
+    const dateInput = within(logRegion).getByLabelText('Date')
+    const weightInput = within(logRegion).getByLabelText('Bodyweight (kg)')
+    expect(dateInput).toHaveAttribute('type', 'date')
+    expect(weightInput).toHaveAttribute('type', 'number')
+    expect(weightInput).toHaveAttribute('inputmode', 'decimal')
+    expect(weightInput).not.toHaveAttribute('placeholder')
+    expect(weightInput).toHaveAttribute('aria-describedby', 'bodyweight-log-instructions')
+
+    fireEvent.submit(weightInput.closest('form') as HTMLFormElement)
+    expect(weightInput).toHaveAttribute('aria-invalid', 'true')
+    expect(weightInput).toHaveAttribute('aria-describedby')
+    expect(within(logRegion).getByRole('alert'))
+      .toHaveTextContent('Enter a bodyweight greater than zero.')
+    expect(weightInput).toHaveAccessibleDescription(
+      'Log your bodyweight separately from workout sessions. Enter a bodyweight greater than zero.',
+    )
+
+    await user.type(weightInput, '81')
+    expect(weightInput).not.toHaveAttribute('aria-invalid')
+    expect(weightInput).toHaveAttribute('aria-describedby', 'bodyweight-log-instructions')
+    expect(within(logRegion).queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('announces a successful bodyweight save as status without moving focus', async () => {
+    const user = userEvent.setup()
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, [])
+    saveBodyweightLog(TEST_EMAIL, adultUser, [])
+    renderWithAuth(<DashboardPage />)
+
+    const weightInput = screen.getByLabelText('Bodyweight (kg)')
+    await user.type(weightInput, '81')
+    const saveButton = screen.getByRole('button', { name: 'Save check-in' })
+    await user.click(saveButton)
+
+    expect(screen.getByRole('status')).toHaveTextContent('Bodyweight check-in saved.')
+    expect(screen.queryByRole('alert', { name: 'Bodyweight check-in saved.' })).not.toBeInTheDocument()
+    expect(saveButton).toHaveFocus()
+  })
+
+  it('programmatically describes the bodyweight chart with latest, unit, target, and insufficient-data context', () => {
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    saveWorkoutHistory(TEST_EMAIL, [])
+    saveBodyweightLog(TEST_EMAIL, adultUser, [bodyweightMeasurements[0]])
+    renderWithAuth(<DashboardPage />)
+
+    const chartHeading = screen.getByRole('heading', { name: 'Progress over time' })
+    expect(chartHeading.tagName).toBe('H2')
+    const chart = screen.getByRole('img', { name: 'Progress over time' })
+    expect(chart).toHaveAttribute('aria-labelledby', 'bodyweight-chart-title')
+    expect(chart).toHaveAttribute('aria-describedby')
+    expect(screen.getByText(/Latest: 80 kg/)).toBeInTheDocument()
+    expect(screen.getByText('Target: 75 kg')).toBeInTheDocument()
+    expect(screen.getByText(/Add another check-in on a different day/)).toBeInTheDocument()
   })
 
   it('keeps insufficient strength-projection evidence honest and non-readiness-based', () => {
@@ -1538,7 +1670,8 @@ describe('performance-focused experience', () => {
     saveBodyweightLog(TEST_EMAIL, adultUser, bodyweightMeasurements)
     renderWithAuth(<DashboardPage />)
 
-    await user.type(screen.getByLabelText(/Bodyweight \(kg\)/), '81')
+    const weightInput = screen.getByLabelText(/Bodyweight \(kg\)/)
+    await user.type(weightInput, '81')
     const setItem = vi.spyOn(Storage.prototype, 'setItem')
       .mockImplementation(() => {
         throw new Error('sensitive raw storage failure')
@@ -1550,6 +1683,8 @@ describe('performance-focused experience', () => {
       )
       expect(screen.queryByText(/sensitive raw storage failure/i)).not.toBeInTheDocument()
       expect(screen.getByText('Recent check-ins')).toBeInTheDocument()
+      expect(weightInput).not.toHaveAttribute('aria-invalid')
+      expect(weightInput).toHaveAttribute('aria-describedby', 'bodyweight-log-instructions')
       expect(setItem).toHaveBeenCalledTimes(1)
     } finally {
       setItem.mockRestore()

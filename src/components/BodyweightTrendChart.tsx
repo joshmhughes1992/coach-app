@@ -75,7 +75,7 @@ export function BodyweightTrendChart({
       <div className="bodyweight-chart-heading">
         <div>
           <p className="dashboard-label">BODYWEIGHT TREND</p>
-          <h2>Progress over time</h2>
+          <h2 id="bodyweight-chart-title">Progress over time</h2>
         </div>
         <span className="chart-unit">{weightUnit}</span>
       </div>
@@ -90,7 +90,12 @@ export function BodyweightTrendChart({
             className="bodyweight-chart"
             viewBox="0 0 400 180"
             role="img"
-            aria-label={`Bodyweight trend chart, latest measurement ${formatWeight(chartMeasurements[chartMeasurements.length - 1].weight)} ${weightUnit}`}
+            aria-labelledby="bodyweight-chart-title"
+            aria-describedby={[
+              'bodyweight-chart-caption',
+              hasTarget ? 'bodyweight-chart-target' : '',
+              chartMeasurements.length < 2 ? 'bodyweight-chart-insufficient' : '',
+            ].filter(Boolean).join(' ')}
           >
             {tickValues.map((value, index) => {
               const y = CHART.top + (chartHeight / 2) * index
@@ -146,16 +151,21 @@ export function BodyweightTrendChart({
               </text>
             )}
           </svg>
-          <p className="bodyweight-chart-caption">
+          <p id="bodyweight-chart-caption" className="bodyweight-chart-caption">
             Latest: {formatWeight(chartMeasurements[chartMeasurements.length - 1].weight)} {weightUnit}
             {' · '}
             {formatWorkoutDate(chartMeasurements[chartMeasurements.length - 1].date)}
           </p>
+          {hasTarget && (
+            <p id="bodyweight-chart-target" className="bodyweight-chart-note">
+              Target: {formatWeight(targetWeight)} {weightUnit}
+            </p>
+          )}
           <p className="bodyweight-chart-note">
             Stall guidance compares the oldest and newest check-ins from the last 14 days.
           </p>
           {chartMeasurements.length < 2 && (
-            <p className="bodyweight-chart-note">
+            <p id="bodyweight-chart-insufficient" className="bodyweight-chart-note">
               Add another check-in on a different day to see your trend and stall guidance.
             </p>
           )}

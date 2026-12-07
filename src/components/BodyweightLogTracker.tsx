@@ -36,6 +36,7 @@ export function BodyweightLogTracker({
   const [date, setDate] = useState(today)
   const [weight, setWeight] = useState('')
   const [validationError, setValidationError] = useState('')
+  const [validationField, setValidationField] = useState<'date' | 'weight' | ''>('')
   if (!canUseBodyweightFeatures(profile)) return null
   const recentMeasurements = [...measurements]
     .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
@@ -44,18 +45,23 @@ export function BodyweightLogTracker({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setValidationError('')
+    setValidationField('')
     const parsedWeight = Number(weight)
     if (!date || date > today) {
       setValidationError('Choose a bodyweight log date that is not in the future.')
+      setValidationField('date')
       return
     }
     if (!weight.trim() || !Number.isFinite(parsedWeight) || parsedWeight <= 0) {
       setValidationError('Enter a bodyweight greater than zero.')
+      setValidationField('weight')
       return
     }
     if (onSave(date, parsedWeight)) {
       setDate(todayAsInputDate())
       setWeight('')
+      setValidationError('')
+      setValidationField('')
     }
   }
 
@@ -65,45 +71,60 @@ export function BodyweightLogTracker({
         <div>
           <p className="dashboard-label">BODYWEIGHT LOG</p>
           <h2 id="bodyweight-log-title">Bodyweight check-in</h2>
-          <p>Log your bodyweight separately from workout sessions.</p>
+          <p id="bodyweight-log-instructions">Log your bodyweight separately from workout sessions.</p>
         </div>
       </div>
       <form className="bodyweight-log-form" onSubmit={handleSubmit}>
         <label className="flow-field">
           <span>Date</span>
           <input
+            id="bodyweight-log-date"
             type="date"
             max={today}
             value={date}
+            aria-invalid={validationField === 'date' ? 'true' : undefined}
+            aria-describedby={validationField === 'date' ? 'bodyweight-date-error' : undefined}
             onChange={(event) => {
               setDate(event.target.value)
               setValidationError('')
+              setValidationField((current) => current === 'date' ? '' : current)
               onEdit()
             }}
             required
           />
+          {validationField === 'date' && validationError && (
+            <p id="bodyweight-date-error" className="flow-error" role="alert">{validationError}</p>
+          )}
         </label>
         <label className="flow-field">
           <span>Bodyweight ({weightUnit})</span>
           <input
+            id="bodyweight-log-weight"
             type="number"
             inputMode="decimal"
             min="0.1"
             step="0.1"
             value={weight}
+            aria-invalid={validationField === 'weight' ? 'true' : undefined}
+            aria-describedby={[
+              'bodyweight-log-instructions',
+              validationField === 'weight' ? 'bodyweight-weight-error' : '',
+            ].filter(Boolean).join(' ')}
             onChange={(event) => {
               setWeight(event.target.value)
               setValidationError('')
+              setValidationField((current) => current === 'weight' ? '' : current)
               onEdit()
             }}
             required
           />
+          {validationField === 'weight' && validationError && (
+            <p id="bodyweight-weight-error" className="flow-error" role="alert">{validationError}</p>
+          )}
         </label>
         <button className="flow-submit" type="submit">Save check-in</button>
       </form>
-      {(validationError || error) && (
-        <p className="flow-error bodyweight-log-message" role="alert">{validationError || error}</p>
-      )}
+      {error && <p className="flow-error bodyweight-log-message" role="alert">{error}</p>}
       {success && !validationError && !error && (
         <p className="flow-success bodyweight-log-message" role="status">{success}</p>
       )}
