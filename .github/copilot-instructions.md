@@ -29,12 +29,11 @@ Precedence order:
 5. Development Playbook
 6. General conventions
 
-## Autonomous Validation Policy
+### Autonomous Validation Policy
 
-### Validation Command Pre-Approval
+#### Validation Command Pre-Approval
 
-Within an approved implementation package, the following validation
-activities are pre-approved:
+Within an approved implementation package, only the following exact terminal commands are pre-approved:
 
 - npm test
 - npm run build
@@ -49,24 +48,108 @@ activities are pre-approved:
 - git --no-pager diff --cached --check
 
 These commands are considered read-only validation activities.
-
 Git mutation commands remain approval-gated:
 - git add
 - git commit
 - git push
 - git tag
 
-### Test Failure Policy
+#### Terminal Approval Guidance
 
-Within an approved implementation package:
+##### Approved Command Principle
 
-- One automatic rerun is permitted when a failure appears transient, environmental, timing-related, or otherwise plausibly flaky.
-- If the same test fails twice, the failure must be treated as genuine.
-- One focused diagnosis is permitted.
-- One bounded correction within approved scope is permitted.
-- After correction, rerun the nearest relevant tests first.
-- Run the full validation suite only after focused tests pass.
-- Repeated retry loops are not permitted.
+The approved command list above is exhaustive.
+Any terminal command not explicitly listed above requires approval before execution.
+The agent must not infer approval from:
+- similarity
+- command variants
+- command aliases
+- command flags
+- command prefixes
+- historical usage
+- apparent read-only behaviour
+
+Examples which remain unapproved unless explicitly approved:
+- npm test -- --watch
+- npm run test
+- npm run typecheck
+- git status -sb
+- git diff
+- git log
+- git show
+- pnpm test
+- npx commands
+- PowerShell scripts
+- Bash scripts
+
+##### Multi-Command Rule
+Terminal input must be evaluated as a whole command block.
+If a terminal line contains multiple commands joined by:
+- ;
+- &&
+- ||
+- |
+- command substitution
+- scripts
+- functions
+- aliases
+then every command contained within that terminal line must be individually approved.
+Approval is all-or-nothing.
+If any command within a multi-command block is unapproved:
+STOP and request approval before executing the entire block.
+Do not split, rewrite, reinterpret, simplify or partially execute commands in order to bypass approval requirements.
+
+##### Script, Function and Alias Rule
+Scripts, functions and aliases are not automatically approved merely because they may expand into approved commands.
+Their underlying command contents must be explicitly approved before execution.
+If command expansion cannot be fully verified, treat the command as unapproved.
+
+##### Uncertainty Rule
+If the agent is unsure whether a command, command variant, command chain, script, alias, function or terminal block is covered by the approved list, treat it as unapproved and request approval.
+
+##### Approval Rule
+A command may be executed only if:
+
+1. The exact command appears in the approved command list.
+2. Every command contained within the terminal block is also approved.
+
+Otherwise STOP and request approval.
+
+##### Repository Inspection Rule
+
+Repository file reads, repository searches and file discovery performed through normal agent tooling are approved within an authorised package.
+
+This approval applies only to repository inspection tools and does not extend to terminal commands.
+
+Terminal approval rules continue to apply independently.
+
+##### Approval Boundary Precedence
+
+These command-approval rules do not override Approval Boundaries.
+Approval remains mandatory for:
+- schema changes
+- migrations
+- authentication changes
+- authorisation changes
+- RLS changes
+- ownership-model changes
+- onboarding redesign
+- storage-model changes
+- hosted-data mutation
+- architecture changes outside approved scope
+even if a command would otherwise be approved.
+
+##### Scope Expansion Rule
+
+Approved commands grant permission to execute commands only.
+They do not grant permission to expand scope.
+If work expands beyond:
+- the approved roadmap step
+- the approved implementation package
+- the approved file set
+- the approved architecture boundaries
+STOP and request approval.
+Command approval does not imply scope approval.
 
 ## Product Purpose
 
@@ -209,20 +292,3 @@ The authenticated profile record remains the authority for onboarding completion
 - Never expose service-role keys, secrets, or environment credentials.
 - Authenticated users must only access their own data.
 
----
-
-## Approval Boundaries
-
-Stop and request approval before proceeding with:
-
-- schema changes
-- migrations
-- authentication or authorisation changes
-- RLS changes
-- ownership-model changes
-- onboarding redesign
-- storage-model changes
-- hosted-data mutation beyond approved scope
-- architecture changes outside the approved roadmap item
-
-Treat these as architectural decisions, not implementation details.

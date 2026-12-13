@@ -91,7 +91,7 @@ function renderWithAuth(ui: ReactNode, auth: AuthContextValue, initialEntry = '/
 
 function expectNoProtectedDashboardContent() {
   expect(screen.queryByText('YOUR TRAINING SPACE')).not.toBeInTheDocument()
-  expect(screen.queryByText('Today’s training')).not.toBeInTheDocument()
+  expect(screen.queryByText('Ready to train')).not.toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Primary summary' })).not.toBeInTheDocument()
   expect(screen.queryByText('Strength goals')).not.toBeInTheDocument()
 }
@@ -973,7 +973,7 @@ describe('Supabase authentication flows', () => {
       '/dashboard',
     )
 
-    expect(await screen.findByText(/We couldn’t load your workout history\./)).toBeInTheDocument()
+    expect(await screen.findByText(/We couldn’t load your completed activity\./)).toBeInTheDocument()
     expect(screen.getByLabelText('Current route')).toHaveTextContent('/dashboard')
     expect(screen.queryByRole('heading', { name: 'Build your profile' })).not.toBeInTheDocument()
   })

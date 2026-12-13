@@ -8,7 +8,36 @@ The roadmap owns future work.
 
 The decision log owns what has been decided and why.
 
----
+### Deferred Governance Item: Hosted Supabase Verification
+
+Status:
+Deferred
+
+Context:
+During V0.1.0 Foundation and V0.2.0 Authentication closure, repository validation completed successfully, including automated tests, linting, production build validation, documentation review and Git checkpoint review.
+
+Attempted hosted Supabase verification could not proceed because:
+- No linked Supabase project was configured locally.
+- No Supabase access token was available.
+- Docker was not running locally.
+
+Decision:
+The absence of local Supabase access was treated as an environment-governance limitation rather than evidence of an application defect.
+
+Future Verification Scope:
+- Authenticate Supabase CLI.
+- Link the active hosted project.
+- Review profiles table structure.
+- Verify RLS configuration.
+- Verify ownership policies.
+- Verify authentication provider configuration.
+- Verify redirect URL configuration.
+- Confirm alignment between hosted configuration and repository assumptions.
+
+Roadmap Impact:
+No immediate roadmap impact.
+V0.1.0 and V0.2.0 progression was not blocked.
+Future hosted-environment reviews may be completed as a separate governance or security-verification activity.
 
 # Product Identity
 
@@ -447,3 +476,5 @@ Governance and roadmap realignment work was completed in Microsoft 365 Copilot.
 
 Status:
 Active
+
+

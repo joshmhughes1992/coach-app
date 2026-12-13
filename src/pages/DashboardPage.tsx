@@ -407,15 +407,15 @@ function DashboardAccountPage({ email }: { email: string | null }) {
 
       <section className="dashboard-next-action" aria-labelledby="dashboard-next-action-heading">
         <div>
-          <p className="dashboard-label">TODAY’S TRAINING</p>
-          <h2 id="dashboard-next-action-heading">Today’s training</h2>
-          <p>No planned training session yet.</p>
+          <p className="dashboard-label">NEXT STEP</p>
+          <h2 id="dashboard-next-action-heading">Ready to train</h2>
+          <p>Record the activity you completed.</p>
         </div>
         <Link
           className="button button--primary"
           to="/workouts"
         >
-          Start training
+          Log activity
         </Link>
       </section>
 
@@ -476,13 +476,13 @@ function DashboardAccountPage({ email }: { email: string | null }) {
             <h2 id="recent-training-heading" className="dashboard-card-title">Recent training</h2>
             {workoutError ? (
               <div role="alert" aria-labelledby="workout-history-error-heading">
-                <h3 id="workout-history-error-heading">Workout history unavailable</h3>
-                <p>We couldn’t load your workout history. Your profile and other available dashboard information can still be used.</p>
+                <h3 id="workout-history-error-heading">Training history unavailable</h3>
+                <p>We couldn’t load your completed activity. Your profile and other available dashboard information can still be used.</p>
               </div>
             ) : workouts.length > 0 ? (
               <>
                 <div className="recent-training-latest">
-                  <p className="recent-training-label">Latest workout</p>
+                  <p className="recent-training-label">Latest session</p>
                   <time dateTime={workouts[0].date}>
                     {formatWorkoutDate(workouts[0].date)}
                   </time>
@@ -492,8 +492,8 @@ function DashboardAccountPage({ email }: { email: string | null }) {
                 </div>
                 {workouts.length >= 2 && (
                   <div className="recent-training-earlier">
-                    <h3>Earlier activity</h3>
-                    <ul className="recent-training-list" aria-label="Earlier workout activity">
+                    <h3>Earlier sessions</h3>
+                    <ul className="recent-training-list" aria-label="Earlier training sessions">
                       {workouts.slice(1, 4).map((session) => (
                         <li key={session.id}>
                           <time dateTime={session.date}>{formatWorkoutDate(session.date)}</time>
@@ -507,11 +507,13 @@ function DashboardAccountPage({ email }: { email: string | null }) {
                 )}
               </>
             ) : (
-              <p className="dashboard-empty">No training sessions recorded yet.</p>
+              <p className="dashboard-empty">No completed sessions recorded yet.</p>
             )}
-            <Link className="button button--secondary recent-training-link" to="/workouts">
-              {workouts.length > 0 ? 'View training history' : 'Start training'}
-            </Link>
+            {workouts.length > 0 && (
+              <Link className="button button--secondary recent-training-link" to="/workouts">
+                View training history
+              </Link>
+            )}
           </section>
         </div>
       </section>
