@@ -1199,6 +1199,48 @@ describe('Supabase authentication flows', () => {
     expect(screen.getByLabelText('Current route')).toHaveTextContent('/settings/privacy')
   })
 
+  it('renders the athlete profile and account summary for a completed profile', async () => {
+    profileMocks.profileExists.mockResolvedValue(true)
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+      '/profile',
+    )
+
+    expect(await screen.findByRole('heading', { name: 'Alex Morgan' })).toBeInTheDocument()
+    expect(screen.getByText('Intermediate')).toBeInTheDocument()
+    expect(screen.getByText('Full coaching experience')).toBeInTheDocument()
+    expect(screen.getByText('kg')).toBeInTheDocument()
+    expect(screen.getAllByText(TEST_EMAIL).length).toBeGreaterThan(0)
+    expect(screen.getByText('Complete')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Edit profile' })).toHaveAttribute('href', '/profile/edit')
+    expect(screen.getByRole('link', { name: 'Manage password' })).toHaveAttribute(
+      'href',
+      '/auth/forgot-password',
+    )
+  })
+
+  it('opens the existing onboarding structures in profile edit mode', async () => {
+    profileMocks.profileExists.mockResolvedValue(true)
+    saveOnboardingData(TEST_EMAIL, adultUser)
+    renderWithAuth(
+      <>
+        <AppRoutes />
+        <LocationProbe />
+      </>,
+      createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+      '/profile/edit',
+    )
+
+    expect(await screen.findByRole('heading', { name: 'Edit your profile' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Full name')).toHaveValue('Alex Morgan')
+    expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/profile')
+  })
+
   it('shows protected-route session retry feedback and retries initialization', async () => {
     const user = userEvent.setup()
     let resolveRetry!: () => void
@@ -1421,6 +1463,18 @@ describe('Supabase authentication flows', () => {
     expect(auth.signOut).toHaveBeenCalledOnce()
     expect(await screen.findByText('Signed out')).toBeInTheDocument()
     expect(screen.getByLabelText('Current route')).toHaveTextContent('/')
+  })
+
+  it('shows Profile in member navigation', () => {
+    renderWithAuth(
+      <Routes>
+        <Route path="/member" element={<MemberHeader />} />
+      </Routes>,
+      createAuthValue({ user: authenticatedUser, email: TEST_EMAIL }),
+      '/member',
+    )
+
+    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/profile')
   })
 
   it('shows pending logout state and prevents duplicate sign-out requests', async () => {

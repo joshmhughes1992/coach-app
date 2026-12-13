@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { FlowLayout } from '../components/FlowLayout'
 import { TrackedLiftGoalFields } from '../components/TrackedLiftGoalFields'
@@ -80,6 +80,8 @@ function getInitialBodyweightTimeline(targetDate: string) {
 
 export function OnboardingPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const isEditing = location.pathname === '/profile/edit'
   const { email, user } = useAuth()
   const [initialState] = useState(() => {
     if (!email) return { profile: EMPTY_PROFILE, error: '' }
@@ -185,7 +187,7 @@ export function OnboardingPage() {
         calculatedBodyweightTargetDate
         ? { bodyweightTargetDate: calculatedBodyweightTargetDate }
         : {}),
-      completed: step === 3,
+      completed: isEditing ? true : step === 3,
     }
     try {
       saveOnboardingData(email, nextProfile)
@@ -197,7 +199,7 @@ export function OnboardingPage() {
       if (step < 3) {
         setStep((current) => current + 1)
       } else {
-        navigate('/dashboard', { replace: true })
+        navigate(isEditing ? '/profile' : '/dashboard', { replace: true })
       }
     } catch (caughtError) {
       setError(caughtError instanceof Error
@@ -265,8 +267,10 @@ export function OnboardingPage() {
 
   return (
     <FlowLayout
-      title="Build your profile"
-      description="A few details help us shape a plan around your goals."
+      title={isEditing ? 'Edit your profile' : 'Build your profile'}
+      description={isEditing
+        ? 'Review and update the profile details used for your athlete experience.'
+        : 'A few details help us shape a plan around your goals.'}
       eyebrow={`STEP ${step} OF 3`}
       wide
     >
@@ -671,13 +675,22 @@ export function OnboardingPage() {
 
         {error && <p className="flow-error" role="alert">{error}</p>}
         <div className="wizard-actions">
+          {isEditing && step === 1 && (
+            <Link className="outline-action" to="/profile">
+              Cancel
+            </Link>
+          )}
           {step > 1 && (
             <button className="outline-action" type="button" onClick={() => setStep((current) => current - 1)}>
               Back
             </button>
           )}
           <button className="flow-submit" type="submit" disabled={isSaving}>
-            {isSaving ? 'Saving profile…' : step === 3 ? 'Complete profile' : 'Continue'}
+            {isSaving
+              ? 'Saving profile…'
+              : step === 3
+                ? (isEditing ? 'Save profile' : 'Complete profile')
+                : 'Continue'}
             <span aria-hidden="true">→</span>
           </button>
         </div>

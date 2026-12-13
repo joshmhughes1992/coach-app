@@ -977,6 +977,12 @@
   .dashboard-secondary-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  .profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .profile-card:last-child {
+    grid-column: auto;
+  }
 
   .dashboard-primary-grid .dashboard-card--lifts,
   .dashboard-primary-grid .dashboard-card--recent-training,
@@ -1007,6 +1013,82 @@
 .dashboard-card-title + .effort-history-list,
 .dashboard-card-title + .recent-training-latest {
   margin-top: 12px;
+}
+
+.profile-heading {
+  padding: 48px 0 24px;
+}
+
+.profile-heading h1 {
+  margin: 0;
+  color: #f0f0eb;
+  font-family: var(--display);
+  font-size: clamp(28px, 5vw, 37px);
+  letter-spacing: -0.055em;
+}
+
+.profile-heading > p:last-child {
+  margin: 10px 0 0;
+  color: #989c91;
+  font-size: 13px;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.profile-card {
+  display: grid;
+  align-content: start;
+  gap: 13px;
+  min-height: 0;
+  margin: 0;
+}
+
+.profile-card h2 {
+  margin: 0;
+  color: #eff0e9;
+  font-family: var(--display);
+  font-size: 23px;
+  letter-spacing: -0.035em;
+}
+
+.profile-card:last-child {
+  grid-column: 1 / -1;
+}
+
+.profile-details {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 8px;
+}
+
+.profile-details div {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.42fr) minmax(0, 1fr);
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #292d25;
+}
+
+.profile-details dt {
+  color: #777c71;
+  font-size: 11px;
+}
+
+.profile-details dd {
+  margin: 0;
+  color: #d4d6cd;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .settings-page .workouts-heading {
@@ -2520,6 +2602,15 @@
 @media (max-width: 600px) {
   .flow-page {
     padding-inline: 16px;
+  }
+
+  .profile-heading {
+    padding: 40px 0 20px;
+  }
+
+  .profile-details div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
   }
 
   .flow-header {

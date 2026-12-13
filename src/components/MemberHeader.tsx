@@ -33,6 +33,7 @@ export function MemberHeader() {
       <nav className="member-nav" aria-label="Member navigation">
         <NavLink to="/dashboard">Dashboard</NavLink>
         <NavLink to="/workouts">Workouts</NavLink>
+        <NavLink to="/profile">Profile</NavLink>
         <NavLink to="/settings/privacy">Settings</NavLink>
       </nav>
       <div className="dashboard-user">

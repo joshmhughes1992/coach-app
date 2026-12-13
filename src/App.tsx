@@ -16,6 +16,7 @@ import { WorkoutsPage } from './pages/WorkoutsPage'
 import { AuthCallbackPage } from './pages/AuthCallbackPage'
 import PasswordResetPage from './pages/PasswordResetPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
+import { ProfilePage } from './pages/ProfilePage'
 import DevelopmentProgressPage from './pages/DevelopmentProgressPage'
 import DevelopmentPathPage from "./pages/DevelopmentPathPage";
 import './App.css'
@@ -290,6 +291,22 @@ export function AppRoutes() {
         element={
           <ProfileRoute page="dashboard">
             <DashboardPage />
+          </ProfileRoute>
+        }
+      />
+      <Route
+        path="/profile"
+        element={
+          <ProfileRoute page="dashboard">
+            <ProfilePage />
+          </ProfileRoute>
+        }
+      />
+      <Route
+        path="/profile/edit"
+        element={
+          <ProfileRoute page="dashboard">
+            <OnboardingPage />
           </ProfileRoute>
         }
       />
