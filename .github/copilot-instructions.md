@@ -36,6 +36,7 @@ Precedence order:
 Within an approved implementation package, only the following exact terminal commands are pre-approved:
 
 - npm test
+- npm test -- <test paths>
 - npm run build
 - npm run lint
 - git status
@@ -46,6 +47,25 @@ Within an approved implementation package, only the following exact terminal com
 - git --no-pager diff --cached
 - git --no-pager diff --cached --stat
 - git --no-pager diff --cached --check
+
+Argument Exception
+
+Only npm test may be executed with one or more explicit test-file-path arguments ending in:
+- .test.ts
+- .test.tsx
+- .spec.ts
+- .spec.tsx
+
+The following remain unapproved unless explicitly authorised:
+- npm test -- --watch
+- npm test -- --coverage
+- npm test -- --ui
+- npm test -- --reporter=...
+- npm test -- <other non-path arguments>
+
+All other approved commands remain exact-match commands.
+
+Arguments, flags, variants, aliases and command substitutions remain unapproved unless explicitly listed.
 
 These commands are considered read-only validation activities.
 Git mutation commands remain approval-gated:
