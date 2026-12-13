@@ -233,7 +233,17 @@ Date: 2026-12-13
 - Existing dashboard and privacy workflows: pass.
 - Responsive browser replay and authenticated hosted replay remain outstanding from the broader checkpoint process.
 
----
+## V0.5.1 Personal Alpha Launch completed.
+
+Hosted deployment validated.
+Authentication validated.
+PWA validated.
+Automated onboarding validation added.
+Automated account-isolation validation added.
+Hosted account-isolation replay passed.
+Technical validation passed.
+
+V0.5.2 Founder Daily Use now active.
 
 # Trusted Closed Alpha Readiness
 
