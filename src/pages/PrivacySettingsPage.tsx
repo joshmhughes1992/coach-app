@@ -5,6 +5,12 @@ import { MemberHeader } from '../components/MemberHeader'
 import { deleteOnboardingData, readOnboardingData, saveOnboardingData } from '../lib/onboardingStorage'
 import { deleteBodyweightLog, readBodyweightLog } from '../lib/bodyweightStorage'
 import { deleteWorkoutHistory, readWorkoutHistory } from '../lib/workoutStorage'
+import {
+  deleteHistoricalPerformances,
+  deletePersonalRecords,
+  readHistoricalPerformances,
+  readPersonalRecords,
+} from '../lib/historicalPerformanceStorage'
 import { canUseBodyweightFeatures, isYouthAthlete } from '../lib/age'
 import type { Profile } from '../types/Profile'
 import {
@@ -121,6 +127,8 @@ export function PrivacySettingsPage() {
       const workouts = readWorkoutHistory(email)
       const savedProfile = readOnboardingData(email, workouts)
       const bodyweightLog = readBodyweightLog(email)
+      const historicalPerformances = readHistoricalPerformances(email)
+      const personalRecords = readPersonalRecords(email)
       const payload = {
         exportedAt: new Date().toISOString(),
         benchmarkProfile: savedProfile?.benchmarkProfile ?? null,
@@ -128,6 +136,8 @@ export function PrivacySettingsPage() {
         profile: savedProfile,
         workouts,
         bodyweightLog,
+        historicalPerformances,
+        personalRecords,
       }
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
@@ -159,6 +169,8 @@ export function PrivacySettingsPage() {
       deleteOnboardingData(email)
       deleteWorkoutHistory(email)
       deleteBodyweightLog(email)
+      deleteHistoricalPerformances(email)
+      deletePersonalRecords(email)
       navigate('/', { replace: true })
     } catch {
       setError('We could not delete your local data. Please try again.')

@@ -480,7 +480,6 @@ Active
 ---
 
 ## DL-031
-
 Decision:
 V0.3.5 is recorded as ready for V0.3.6 checkpoint progression only after minor hosted and authenticated-browser remediation or explicit risk acceptance.
 
@@ -497,5 +496,125 @@ Evidence:
 
 Status:
 Active
+
+---
+
+## DL-032
+
+Decision:
+Historical performances and personal records remain browser-local, account-scoped records with separate neutral domain types.
+
+Rationale:
+Historical achievements may have partial date precision and confidence metadata that do not belong in the existing exact-date workout-session model. A separate local-first domain preserves existing session behavior and keeps later Supabase migration as an explicit future decision.
+
+Status:
+Active
+
+
+## DL-033
+
+## Decision: Dashboard Information Hierarchy and Advanced Dashboard Strategy
+
+**Status:** Approved Direction for Future UX Work
+
+### Context
+
+A review of the mobile dashboard identified that the platform is becoming increasingly feature-rich, with goals, bodyweight management, training history, recommendations, projections, and coaching analysis all competing for space on the same screen.
+
+The long-term product vision remains:
+
+- Mobile-first experience.
+- Strong browser support.
+- Coaching-first guidance.
+- Progressive disclosure of evidence and analysis.
+- Consistent experience across devices.
+
+A question was raised whether browser users should receive a different dashboard containing more information than mobile users.
+
+### Decision
+
+The application will continue to use a **single universal dashboard architecture** across mobile and browser experiences.
+
+The project will **not** pursue separate mobile and desktop dashboards.
+
+Instead, future dashboard enhancements will follow a **progressive disclosure model** supported by an optional user-controlled dashboard detail setting.
+
+Potential future approaches may include:
+
+- Dashboard View: Standard / Detailed
+- Dashboard Density: Compact / Standard / Detailed
+- Advanced Coaching Insights: On / Off
+
+The exact implementation remains to be determined in a future UX milestone.
+
+### Rationale
+
+Maintaining separate dashboards would:
+
+- Increase development complexity.
+- Increase testing requirements.
+- Create inconsistency between devices.
+- Introduce additional maintenance burden.
+- Risk fragmenting the user experience.
+
+A single dashboard architecture provides:
+
+- Consistent navigation and expectations across devices.
+- Reduced development and testing effort.
+- Simpler maintenance.
+- Better alignment with a mobile-first philosophy.
+
+The difference between dashboard modes should be the amount of information surfaced, not the underlying functionality available.
+
+### Dashboard Philosophy
+
+The default dashboard should remain:
+
+- Action-oriented.
+- Mobile-friendly.
+- Easy to scan.
+- Focused on immediate next steps.
+- Suitable for most users.
+
+The default dashboard should primarily answer:
+
+1. What should I do next?
+2. How am I progressing?
+3. What has changed recently?
+4. Is there anything I need to know?
+
+Detailed analysis should remain available through drill-down views and dedicated screens.
+
+### Future Advanced Dashboard Mode
+
+A future optional advanced mode may surface additional information directly on the dashboard, such as:
+
+- Goal projections.
+- Trend summaries.
+- Confidence indicators.
+- Consistency metrics.
+- Coaching rationale.
+- Progress analysis.
+- Supporting evidence and calculations.
+
+This mode is intended for users who actively want additional detail, such as coaches, analysts, and highly engaged athletes.
+
+### Implementation Priority
+
+This decision does not create an immediate implementation requirement.
+
+Current UX priority remains:
+
+1. Improve dashboard information hierarchy.
+2. Reduce unnecessary scrolling.
+3. Remove redundant headings and explanatory text.
+4. Increase use of progressive disclosure.
+5. Simplify empty-state experiences.
+
+Only after the core dashboard experience is refined should an optional advanced dashboard mode be considered.
+
+### Outcome
+
+The Coach App will retain a single universal dashboard design, optimised for mobile-first use while supporting browser users. Future enhancement work may provide optional advanced dashboard views that surface additional coaching analysis without creating separate platform-specific dashboard experiences.
 
 

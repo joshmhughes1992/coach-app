@@ -632,6 +632,47 @@
   }
 }
 
+.historical-performance-page {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.historical-form-actions,
+.historical-record-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.historical-form-actions .flow-submit {
+  flex: 1;
+  min-width: 180px;
+}
+
+.historical-performance-list {
+  display: grid;
+  gap: 14px;
+}
+
+.historical-record-actions {
+  padding: 14px 18px 18px;
+}
+
+@media (max-width: 640px) {
+  .historical-form-actions,
+  .historical-record-actions {
+    width: 100%;
+  }
+
+  .historical-form-actions .flow-submit,
+  .historical-form-actions .button,
+  .historical-record-actions button {
+    width: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

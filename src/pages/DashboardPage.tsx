@@ -36,10 +36,16 @@ import {
   getWorkoutStorageKey,
   readWorkoutHistory,
 } from '../lib/workoutStorage'
+import {
+  formatHistoricalDate,
+  getHistoricalPerformanceStorageKey,
+  readHistoricalPerformances,
+} from '../lib/historicalPerformanceStorage'
 import { canUseBodyweightFeatures, isYouthAthlete } from '../lib/age'
 import type { BodyweightMeasurement } from '../types/Analytics'
 import type { Profile } from '../types/Profile'
 import type { WorkoutSession } from '../types/Workout'
+import type { HistoricalPerformance } from '../types/HistoricalPerformance'
 
 function getWelcomeFirstName(fullName: string) {
   const [firstName] = fullName.trim().split(/\s+/)
@@ -153,6 +159,15 @@ function DashboardAccountPage({ email }: { email: string | null }) {
   })
   const [profile, setProfile] = useState<Profile | null>(initialState.profile)
   const [workouts, setWorkouts] = useState<WorkoutSession[]>(initialState.workouts)
+  const [historicalPerformances, setHistoricalPerformances] = useState<HistoricalPerformance[]>(() => {
+    if (!email) return []
+    try {
+      return readHistoricalPerformances(email)
+    } catch {
+      return []
+    }
+  })
+  const [historicalError, setHistoricalError] = useState(false)
   const [workoutError, setWorkoutError] = useState(initialState.workoutError)
   const [bodyweightLog, setBodyweightLog] = useState<BodyweightMeasurement[]>(initialState.bodyweightLog)
   const [bodyweightLogReadError, setBodyweightLogReadError] = useState(
@@ -168,9 +183,20 @@ function DashboardAccountPage({ email }: { email: string | null }) {
     const accountEmail = email
     const onboardingKey = getOnboardingStorageKey(accountEmail)
     const workoutKey = getWorkoutStorageKey(accountEmail)
+    const historicalKey = getHistoricalPerformanceStorageKey(accountEmail)
     const bodyweightKey = getBodyweightStorageKey(accountEmail)
 
     function handleStorage(event: StorageEvent) {
+      if (event.key === historicalKey) {
+        try {
+          setHistoricalPerformances(readHistoricalPerformances(accountEmail))
+          setHistoricalError(false)
+        } catch {
+          setHistoricalPerformances([])
+          setHistoricalError(true)
+        }
+        return
+      }
       if (event.key === workoutKey) {
         try {
           setWorkouts(readWorkoutHistory(accountEmail))
@@ -470,6 +496,39 @@ function DashboardAccountPage({ email }: { email: string | null }) {
             )}
           </article>
           <section
+            className="dashboard-card dashboard-card--historical-performance"
+            aria-labelledby="historical-performance-heading"
+          >
+            <h2 id="historical-performance-heading" className="dashboard-card-title">Past performances</h2>
+            {historicalError ? (
+              <p className="dashboard-empty" role="alert">Historical performance data is unavailable.</p>
+            ) : historicalPerformances.length > 0 ? (
+              <>
+                <ul className="recent-training-list" aria-label="Recent past performances">
+                  {historicalPerformances.slice(0, 3).map((performance) => (
+                    <li key={performance.id}>
+                      <time>
+                        {formatHistoricalDate(performance.date)}
+                      </time>
+                      <strong>{performance.name}</strong>
+                      <span>{performance.confidence}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link className="button button--secondary recent-training-link" to="/historical-performance">
+                  View past activity
+                </Link>
+              </>
+            ) : (
+              <>
+                <p className="dashboard-empty">No past activity recorded yet.</p>
+                <Link className="button button--secondary recent-training-link" to="/historical-performance">
+                  Add past activity
+                </Link>
+              </>
+            )}
+          </section>
+          <section
             className="dashboard-card dashboard-card--recent-training"
             aria-labelledby="recent-training-heading"
           >
@@ -681,6 +740,7 @@ function DashboardAccountPage({ email }: { email: string | null }) {
         <h2 id="dashboard-actions-heading" className="dashboard-region-heading">Quick actions</h2>
         <div className="dashboard-actions">
           <Link className="button button--secondary" to="/workouts">Log workout</Link>
+          <Link className="button button--secondary" to="/historical-performance">Add past activity</Link>
           <Link className="button button--secondary" to="/goal-planner">Plan goal actions</Link>
           <Link className="button button--secondary" to="/coaching-transparency">How coaching works</Link>
         </div>

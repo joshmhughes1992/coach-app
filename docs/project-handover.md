@@ -290,6 +290,13 @@ V0.3.5 Validation (2026-12-13):
 Status:
 Evidence recorded. Hosted Supabase verification remains outstanding.
 
+V0.4.0 Historical Performance & Records (2026-12-13):
+- Historical performance foundation, entry, date precision, confidence/evidence and personal records are implemented.
+- The dedicated `/historical-performance` route is protected and browser-local.
+- Historical performances and personal records are account-scoped and included in privacy export/delete workflows.
+- Dashboard and member navigation include historical-performance access.
+- Full validation: 275 tests pass, lint passes and production build passes.
+
 ---
 
 # Recovery Checklist

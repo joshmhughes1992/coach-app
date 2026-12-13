@@ -19,6 +19,7 @@ import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import { ProfilePage } from './pages/ProfilePage'
 import DevelopmentProgressPage from './pages/DevelopmentProgressPage'
 import DevelopmentPathPage from "./pages/DevelopmentPathPage";
+import { HistoricalPerformancePage } from './pages/HistoricalPerformancePage'
 import './App.css'
 import './flows.css'
 
@@ -323,6 +324,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <WorkoutsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/historical-performance"
+        element={
+          <ProtectedRoute>
+            <HistoricalPerformancePage />
           </ProtectedRoute>
         }
       />

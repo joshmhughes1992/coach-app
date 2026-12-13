@@ -968,6 +968,8 @@
 
 .dashboard-primary-grid .dashboard-card--lifts,
 .dashboard-primary-grid .dashboard-card--recent-training,
+.dashboard-primary-grid .dashboard-card--historical-performance,
+.dashboard-primary-grid .dashboard-card--historical-performance,
 .dashboard-secondary-grid .dashboard-card--effort-history {
   grid-column: 1 / -1;
 }

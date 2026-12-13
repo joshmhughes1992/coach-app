@@ -192,6 +192,11 @@ Verify accuracy of historical data and records.
 ### V0.4.8 Historical Records Checkpoint
 Confirm historical performance support is reliable and complete.
 
+Status:
+- V0.4.1–V0.4.6 implemented.
+- V0.4.7 technical validation complete.
+- V0.4.8 checkpoint complete, subject to documented remaining hosted/authenticated review risks.
+
 Release Outcome:
 Complete historical-performance capability.
 
@@ -209,8 +214,14 @@ Record real training through normal day-to-day activity.
 ### V0.5.3 Workflow Friction Review
 Identify usability issues encountered during actual training.
 
+Output:
+- Review findings may be recorded in docs/ux-backlog.md
+
 ### V0.5.4 Personal Alpha Refinement
 Resolve the most significant real-world friction points.
+
+Inputs:
+- Prioritised findings from docs/ux-backlog.md
 
 ### V0.5.5 Data Reliability Review
 Review whether activity and records remain trustworthy.

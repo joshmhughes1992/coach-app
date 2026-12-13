@@ -218,6 +218,21 @@ Date: 2026-12-13
 - Accessibility keyboard and screen-reader review: partial; authenticated review remains outstanding.
 - Risk and readiness evidence: `docs/v0.3.5-validation-report.md`.
 
+## V0.4.7 Historical Validation Record
+
+Date: 2026-12-13
+
+- Technical validation: 275 automated tests pass across 14 test files.
+- Lint: pass.
+- Production build: pass.
+- Diff whitespace check: pass.
+- Account-scoped historical storage and personal-record derivation: pass.
+- Exact, month-only and year-only date coverage: pass.
+- Exact, estimated and verified confidence coverage: pass.
+- Manual and derived record coverage: pass.
+- Existing dashboard and privacy workflows: pass.
+- Responsive browser replay and authenticated hosted replay remain outstanding from the broader checkpoint process.
+
 ---
 
 # Trusted Closed Alpha Readiness

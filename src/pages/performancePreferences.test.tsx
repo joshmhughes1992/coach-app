@@ -855,15 +855,17 @@ describe('performance-focused experience', () => {
     const quickActionsRegion = screen.getByRole('heading', { name: 'Quick actions' }).closest('section')
     expect(quickActionsRegion).not.toBeNull()
     const quickActions = within(quickActionsRegion as HTMLElement).getAllByRole('link')
-    expect(quickActions).toHaveLength(3)
+    expect(quickActions).toHaveLength(4)
     expect(quickActions.map((link) => link.textContent)).toEqual([
       'Log workout',
+      'Add past activity',
       'Plan goal actions',
       'How coaching works',
     ])
     expect(quickActions[0]).toHaveAttribute('href', '/workouts')
-    expect(quickActions[1]).toHaveAttribute('href', '/goal-planner')
-    expect(quickActions[2]).toHaveAttribute('href', '/coaching-transparency')
+    expect(quickActions[1]).toHaveAttribute('href', '/historical-performance')
+    expect(quickActions[2]).toHaveAttribute('href', '/goal-planner')
+    expect(quickActions[3]).toHaveAttribute('href', '/coaching-transparency')
     expect(within(quickActionsRegion as HTMLElement).queryByRole('link', { name: 'Edit profile' }))
       .not.toBeInTheDocument()
     expect(within(quickActionsRegion as HTMLElement).queryByRole('link', { name: 'Goal action planner' }))
@@ -871,8 +873,6 @@ describe('performance-focused experience', () => {
     expect(within(quickActionsRegion as HTMLElement).queryByRole('link', { name: 'Why coaching?' }))
       .not.toBeInTheDocument()
     expect(within(quickActionsRegion as HTMLElement).queryByRole('link', { name: 'Log activity' }))
-      .not.toBeInTheDocument()
-    expect(within(quickActionsRegion as HTMLElement).queryByRole('link', { name: 'Add past activity' }))
       .not.toBeInTheDocument()
     expect(within(quickActionsRegion as HTMLElement).queryByRole('link', { name: 'Plan future activity' }))
       .not.toBeInTheDocument()
