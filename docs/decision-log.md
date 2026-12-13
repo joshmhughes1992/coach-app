@@ -477,4 +477,25 @@ Governance and roadmap realignment work was completed in Microsoft 365 Copilot.
 Status:
 Active
 
+---
+
+## DL-031
+
+Decision:
+V0.3.5 is recorded as ready for V0.3.6 checkpoint progression only after minor hosted and authenticated-browser remediation or explicit risk acceptance.
+
+Rationale:
+The full automated suite, lint and production build pass. Local public/auth-entry browser review passed route protection and basic responsive/accessibility checks. Hosted authentication/RLS replay and complete authenticated desktop/tablet/mobile workflow validation remain outstanding.
+
+Evidence:
+- 259 automated tests pass across 11 test files.
+- Lint passes.
+- Production build passes.
+- Desktop 1280px, tablet 768px and mobile 390px public/auth-entry views showed no document-level horizontal overflow.
+- Direct unauthenticated access to `/workouts` redirected to `/login`.
+- Full evidence is recorded in `docs/v0.3.5-validation-report.md`.
+
+Status:
+Active
+
 

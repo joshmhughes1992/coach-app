@@ -151,6 +151,12 @@ Create the initial athlete profile and account experience.
 ### V0.3.5 MVP Validation
 Verify the complete athlete workflow functions correctly.
 
+Status:
+- Technical validation complete on 2026-12-13.
+- Local browser route and responsive checks complete.
+- Hosted authentication/RLS replay and authenticated browser replay remain outstanding.
+- See `docs/v0.3.5-validation-report.md`.
+
 ### V0.3.6 MVP Checkpoint
 Confirm the platform is usable for everyday training.
 

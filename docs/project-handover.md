@@ -278,6 +278,15 @@ Latest Validation:
 - npm run build passed
 - Worktree remained clean after validation
 
+V0.3.5 Validation (2026-12-13):
+- npm test passed: 259 tests across 11 test files
+- npm run lint passed
+- npm run build passed
+- Desktop, tablet and mobile route rendering showed no document-level horizontal overflow
+- Unauthenticated protected-route behavior redirected `/workouts` to `/login`
+- Hosted authentication/RLS replay and real authenticated browser workflow replay remain outstanding
+- See `docs/v0.3.5-validation-report.md`
+
 Status:
 Evidence recorded. Hosted Supabase verification remains outstanding.
 

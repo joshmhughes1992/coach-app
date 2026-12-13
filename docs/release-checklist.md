@@ -206,6 +206,18 @@ A roadmap milestone is complete when:
 - Documentation is updated.
 - The milestone outcome has been achieved.
 
+## V0.3.5 Validation Record
+
+Date: 2026-12-13
+
+- Technical validation: full test suite, lint and production build pass.
+- Local browser route protection: pass.
+- Desktop, tablet and mobile public/auth-entry overflow review: pass.
+- Authenticated end-to-end browser replay: outstanding pending an approved hosted test account.
+- Hosted authentication/RLS verification: outstanding.
+- Accessibility keyboard and screen-reader review: partial; authenticated review remains outstanding.
+- Risk and readiness evidence: `docs/v0.3.5-validation-report.md`.
+
 ---
 
 # Trusted Closed Alpha Readiness

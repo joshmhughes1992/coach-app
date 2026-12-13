@@ -2673,12 +2673,22 @@
   }
 
   .dashboard-header {
+    flex-wrap: wrap;
+    row-gap: 8px;
     min-height: 70px;
+    padding: 10px 0 8px;
+  }
+
+  .dashboard-header > .brand-mark .brand-name {
+    display: none;
   }
 
   .member-nav {
+    order: 3;
+    flex: 1 0 100%;
+    justify-content: space-between;
     gap: 8px;
-    margin-right: 6px;
+    margin: 0;
   }
 
   .member-nav a {
