@@ -36,7 +36,12 @@ Precedence order:
 Within an approved implementation package, only the following exact terminal commands are pre-approved:
 
 - npm test
-- npm test -- <test paths>
+- npm test -- <one or more explicit test file paths>
+where every supplied path ends with:
+.test.ts
+.test.tsx
+.spec.ts
+.spec.tsx
 - npm run build
 - npm run lint
 - git status
