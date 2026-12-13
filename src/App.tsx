@@ -16,7 +16,7 @@ import { WorkoutsPage } from './pages/WorkoutsPage'
 import { AuthCallbackPage } from './pages/AuthCallbackPage'
 import PasswordResetPage from './pages/PasswordResetPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
-import RoadmapPage from './pages/RoadmapPage'
+import DevelopmentProgressPage from './pages/DevelopmentProgressPage'
 import DevelopmentPathPage from "./pages/DevelopmentPathPage";
 import './App.css'
 import './flows.css'
@@ -334,15 +334,15 @@ export function AppRoutes() {
         }
       />
       <Route
-        path="/roadmap"
+        path="/development-progress"
         element={
           import.meta.env.DEV
-            ? <RoadmapPage />
+            ? <DevelopmentProgressPage />
             : <Navigate to="/" replace />
         }
       />
       <Route
-        path="/roadmap/development-path"
+        path="/development-progress/path"
         element={
           import.meta.env.DEV
             ? <DevelopmentPathPage />

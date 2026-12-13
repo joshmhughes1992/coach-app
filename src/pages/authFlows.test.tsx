@@ -1273,32 +1273,32 @@ describe('Supabase authentication flows', () => {
     expect(profileMocks.profileExists).toHaveBeenCalledTimes(2)
   })
 
-  it('renders the development roadmap without an authenticated user', () => {
+  it('renders the development progress tracker without an authenticated user', () => {
     renderWithAuth(
       <>
         <AppRoutes />
         <LocationProbe />
       </>,
       createAuthValue(),
-      '/roadmap',
+      '/development-progress',
     )
 
-    expect(screen.getByRole('heading', { name: 'Development Roadmap' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Current route')).toHaveTextContent('/roadmap')
+    expect(screen.getByRole('heading', { name: 'Development Progress' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/development-progress')
   })
 
-  it('renders the development roadmap path in development mode', () => {
+  it('renders the development progress path in development mode', () => {
     renderWithAuth(
       <>
         <AppRoutes />
         <LocationProbe />
       </>,
       createAuthValue(),
-      '/roadmap/development-path',
+      '/development-progress/path',
     )
 
     expect(screen.getByRole('heading', { name: 'Development Path' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Current route')).toHaveTextContent('/roadmap/development-path')
+    expect(screen.getByLabelText('Current route')).toHaveTextContent('/development-progress/path')
   })
 
   it('rejects direct reset-page access without a recovery session', () => {

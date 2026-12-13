@@ -1,4 +1,4 @@
-.roadmap-page {
+.development-progress-page {
     margin: 0;
     background: #f8fafc;
     color: #0f172a;
@@ -8,12 +8,12 @@
         sans-serif;
 }
 
-.roadmap-page.roadmap-layout {
+.development-progress-page.development-progress-layout {
     display: flex;
     height: 100vh;
     background: #f8fafc;
 }
-.roadmap-page .sidebar {
+.development-progress-page .sidebar {
     width: 80px;
     background: white;
     border-right: 1px solid #e2e8f0;
@@ -23,7 +23,7 @@
 
     padding: 20px 0;
 }
-.roadmap-page .logo-placeholder {
+.development-progress-page .logo-placeholder {
     width: 50px;
     height: 50px;
     border-radius: 12px;
@@ -34,7 +34,7 @@
     margin-bottom: 30px;
     font-size: 10px;
 }
-.roadmap-page .nav-item {
+.development-progress-page .nav-item {
     width: 50px;
     height: 50px;
     display: flex;
@@ -45,32 +45,32 @@
     cursor: pointer;
     font-size: 1.2rem;
 }
-.roadmap-page .nav-item.active {
+.development-progress-page .nav-item.active {
     background: #f1f5f9;
 }
 
-.roadmap-page .content {
+.development-progress-page .content {
     flex: 1;
     padding: 45px;
 }
 
-.roadmap-page .page-header {
+.development-progress-page .page-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 20px;
 }
 
-.roadmap-page .page-header h1 {
+.development-progress-page .page-header h1 {
     margin: 0;
     font-size: 2.5rem;
 }
 
-.roadmap-page .page-header p {
+.development-progress-page .page-header p {
     color: #64748b;
 }
 
-.roadmap-page .avatar {
+.development-progress-page .avatar {
     width: 50px;
     height: 50px;
     border-radius: 50%;
@@ -81,13 +81,13 @@
     font-weight: bold;
 }
 
-.roadmap-page .content-layout {
+.development-progress-page .content-layout {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-.roadmap-page .dashboard-lower-grid {
+.development-progress-page .dashboard-lower-grid {
   display: grid;
   grid-template-columns:
     minmax(0, 1.1fr)
@@ -97,14 +97,14 @@
   align-items: stretch;
 }
 
-.roadmap-page .current-progress-card,
-.roadmap-page .pathway-progress-card,
-.roadmap-page .active-work-card,
-.roadmap-page .release-journey-card {
+.development-progress-page .current-progress-card,
+.development-progress-page .pathway-progress-card,
+.development-progress-page .active-work-card,
+.development-progress-page .release-journey-card {
   min-width: 0;
 }
 
-.roadmap-page .card {
+.development-progress-page .card {
     background: white;
     border: 1px solid #e2e8f0;
     border-radius: 18px;
@@ -113,57 +113,57 @@
         0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
-.roadmap-page .card h2 {
+.development-progress-page .card h2 {
     margin-top: 0;
 }
 
-.roadmap-page .card-header {
+.development-progress-page .card-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 
-.roadmap-page .progress-background {
+.development-progress-page .progress-background {
     height: 14px;
     background: #e5e7eb;
     border-radius: 99px;
     margin: 20px 0;
 }
 
-.roadmap-page .progress-fill {
+.development-progress-page .progress-fill {
     height: 100%;
     background: #16a34a;
     border-radius: 99px;
 }
 
-.roadmap-page .metrics-row {
+.development-progress-page .metrics-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 12px;
 }
 
-.roadmap-page .metric-box {
+.development-progress-page .metric-box {
     text-align: center;
     background: #f8fafc;
     border-radius: 12px;
     padding: 14px;
 }
 
-.roadmap-page .metric-box strong {
+.development-progress-page .metric-box strong {
     display: block;
     font-size: 2rem;
 }
 
-.roadmap-page .metric-box span {
+.development-progress-page .metric-box span {
     color: #64748b;
 }
 
-.roadmap-page .checklist-card {
+.development-progress-page .checklist-card {
     height: 660px;
   overflow-y: auto;
 }
 
-.roadmap-page .checklist {
+.development-progress-page .checklist {
     list-style: none;
     padding: 0;
     margin: 0;
@@ -171,40 +171,40 @@
     overflow-y: auto;
 }
 
-.roadmap-page .checklist li {
+.development-progress-page .checklist li {
     padding: 10px 0;
 }
 
-.roadmap-page .roadmap-item {
+.development-progress-page .development-progress-item {
     display: flex;
     justify-content: space-between;
     padding: 12px 0;
     border-bottom: 1px solid #f1f5f9;
 }
 
-.roadmap-page .metric-list div {
+.development-progress-page .metric-list div {
     display: flex;
     justify-content: space-between;
     padding: 12px 0;
     border-bottom: 1px solid #f1f5f9;
 }
 
-.roadmap-page .development-path-layout {
+.development-progress-page .development-path-layout {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   gap: 24px;
 }
 
-.roadmap-page .development-path-left {
+.development-progress-page .development-path-left {
   border-right: 1px solid #e5e7eb;
   padding-right: 24px;
 }
 
-.roadmap-page .development-path-right {
+.development-progress-page .development-path-right {
   padding-left: 8px;
 }
 
-.roadmap-page .phase-subtitle {
+.development-progress-page .phase-subtitle {
   margin-top: -8px;
   margin-bottom: 20px;
   color: #64748b;
@@ -212,68 +212,68 @@
   font-weight: 500;
 }
 
-.roadmap-page .timeline-item {
+.development-progress-page .timeline-item {
   display: flex;
   gap: 12px;
   align-items: flex-start;
 }
 
-.roadmap-page .timeline-marker {
+.development-progress-page .timeline-marker {
   display: flex;
   flex-direction: column;
   align-items: center;
   padding-top: 5px;
 }
 
-.roadmap-page .timeline-dot {
+.development-progress-page .timeline-dot {
   width: 14px;
   height: 14px;
   border-radius: 50%;
   background: #94a3b8;
 }
 
-.roadmap-page .timeline-dot.complete {
+.development-progress-page .timeline-dot.complete {
   background: #16a34a;
 }
 
-.roadmap-page .timeline-dot.active {
+.development-progress-page .timeline-dot.active {
   background: #7c3aed;
 }
 
-.roadmap-page .timeline-dot.upcoming {
+.development-progress-page .timeline-dot.upcoming {
   background: #cbd5e1;
 }
 
-.roadmap-page .timeline-line {
+.development-progress-page .timeline-line {
   width: 2px;
   height: 40px;
   background: #cbd5e1;
 }
 
-.roadmap-page .timeline-content {
+.development-progress-page .timeline-content {
   min-height: 14px;
   display: flex;
   align-items: center;
 }
 
-.roadmap-page .timeline-content.active {
+.development-progress-page .timeline-content.active {
   color: #7c3aed;
   font-weight: 600;
 }
 
-.roadmap-page .step-description {
+.development-progress-page .step-description {
   color: #64748b;
   line-height: 1.5;
   margin-top: 6px;
   margin-bottom: 28px;
 }
 
-.roadmap-page .timeline-content.complete {
+.development-progress-page .timeline-content.complete {
   color: #15803d;
   font-weight: 500;
 }
 
-.roadmap-page .step-controls {
+.development-progress-page .step-controls {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -281,7 +281,7 @@
   margin: 16px 0 24px;
 }
 
-.roadmap-page .step-controls button {
+.development-progress-page .step-controls button {
   width: 100%;
   padding: 10px 16px;
   border-radius: 10px;
@@ -290,37 +290,37 @@
   cursor: pointer;
 }
 
-.roadmap-page .advance-step-button {
+.development-progress-page .advance-step-button {
   border: 0;
   background: #16a34a;
   color: white;
 }
 
-.roadmap-page .advance-step-button:hover {
+.development-progress-page .advance-step-button:hover {
   background: #15803d;
 }
 
-.roadmap-page .undo-step-button {
+.development-progress-page .undo-step-button {
   border: 1px solid #cbd5e1;
   background: white;
   color: #334155;
 }
 
-.roadmap-page .undo-step-button:hover {
+.development-progress-page .undo-step-button:hover {
   background: #f1f5f9;
 }
 
-.roadmap-page .reset-step-button {
+.development-progress-page .reset-step-button {
   border: 1px solid #fecaca;
   background: white;
   color: #b91c1c;
 }
 
-.roadmap-page .reset-step-button:hover {
+.development-progress-page .reset-step-button:hover {
   background: #fef2f2;
 }
 
-.roadmap-page .step-controls button:disabled {
+.development-progress-page .step-controls button:disabled {
   border-color: transparent;
   background: #94a3b8;
   color: white;

@@ -1,96 +1,228 @@
-# Coach App Copilot Instructions
+# Coach App Repository Instructions
 
-## 1. Product and roadmap boundaries
+## Mandatory Reading
 
-- Use the generic Coach App working name until branding is decided.
-- Treat the product as browser-first and use responsive shared layouts rather than separate desktop and mobile implementations.
-- Use neutral multi-activity architecture and wording unless a feature is deliberately category-specific.
-- Work only on the active roadmap item.
-- Do not implement later roadmap phases early.
-- Do not advance the roadmap automatically.
-- Do not create filler IDs or fill intentional numbering gaps.
+Before substantial planning, auditing, implementation, validation, or release work, review:
+
+1. Repository Instructions
+2. Decision Log
+3. Roadmap
+4. Project Handover
+5. Release Checklist
+6. Credit Tracking
+7. Development Playbook
+
+---
+
+## Authority and Precedence
+
+The Development Playbook is the authoritative source for workflow, approvals, validation, AI-credit governance, Git processes, UX standards, and documentation governance.
+
+Do not override Playbook guidance unless a documented Coach App requirement explicitly differs.
+
+Precedence order:
+
+1. Safety, privacy, and security requirements
+2. Explicit user instructions
+3. Coach App repository instructions
+4. Approved roadmap and decisions
+5. Development Playbook
+6. General conventions
+
+## Autonomous Validation Policy
+
+### Validation Command Pre-Approval
+
+Within an approved implementation package, the following validation
+activities are pre-approved:
+
+- npm test
+- npm run build
+- npm run lint
+- git status
+- git status --short
+- git --no-pager diff
+- git --no-pager diff --stat
+- git --no-pager diff --check
+- git --no-pager diff --cached
+- git --no-pager diff --cached --stat
+- git --no-pager diff --cached --check
+
+These commands are considered read-only validation activities.
+
+Git mutation commands remain approval-gated:
+- git add
+- git commit
+- git push
+- git tag
+
+### Test Failure Policy
+
+Within an approved implementation package:
+
+- One automatic rerun is permitted when a failure appears transient, environmental, timing-related, or otherwise plausibly flaky.
+- If the same test fails twice, the failure must be treated as genuine.
+- One focused diagnosis is permitted.
+- One bounded correction within approved scope is permitted.
+- After correction, rerun the nearest relevant tests first.
+- Run the full validation suite only after focused tests pass.
+- Repeated retry loops are not permitted.
+
+## Product Purpose
+
+Coach App is a private coaching and self-monitoring platform that helps athletes:
+
+- plan training
+- log activity and sessions
+- track goals
+- review progress
+- receive evidence-based coaching guidance
+
+The product is not a social network. Social feeds, public profiles, follower systems, activity sharing, and competitive social rankings are out of scope unless explicitly approved.
+
+---
+
+## Governance Documents
+
+Authoritative documents:
+
+- Roadmap = future work
+- Decision Log = approved decisions
+- Project Handover = project state
+- Release Checklist = release readiness
+- Credit Tracking = AI-credit attribution
+
+---
+
+## Product Principles
+
+### Platform Strategy
+
+- Use the generic "Coach App" name until branding is approved.
+- Deliver a mobile-first experience with strong browser support.
+- Support desktop, laptop, tablet, and phone users.
+- Prefer responsive shared layouts over platform-specific implementations.
+
+### Roadmap Discipline
+
+- Work only on approved roadmap scope.
+- Respect approved deferrals and future-work boundaries.
+- Do not consume intentional roadmap numbering gaps.
 - Modify `src/data/roadmapData.ts` only when explicitly requested.
-- Map roadmap requirements by existing internal title and semantic meaning rather than forcing external workbook IDs onto unrelated entries.
-- Preserve existing behaviour unless the requested change explicitly replaces it.
-- Prefer honest empty states over fabricated data.
-- Keep "Start training" as the primary forward action.
-- Preserve user-entered name capitalisation; do not silently lowercase or title-case names.
-- Exclude social-network features unless explicitly added to scope.
 
-## 2. Data, privacy, and terminology
+### Existing Behaviour
 
-- Prefer the terms Athlete, Goal, Activity, Session, and Training Profile.
-- Preserve account isolation and email/account-keyed data boundaries.
-- Respect youth mode, age, bodyweight, privacy, and coaching-mode restrictions.
-- Do not weaken authentication, route guards, RLS, or privacy controls.
-- Do not expose secrets or raw unsafe service errors.
-- Do not change storage formats, Supabase schema, RLS, or environment behavior without explicit scope.
-- Do not migrate browser-local data to Supabase without an explicit migration task.
-- Do not invent sessions, metrics, readiness, recommendations, goals, or production data.
-- Preserve account isolation and existing error recovery behavior.
-- Do not expose private or cross-account data.
+- Preserve existing functionality unless approved scope explicitly replaces it.
+- Prefer honest empty states over fabricated content.
+- Treat unapproved ideas as backlog items.
 
-## 3. Smallest-safe-change engineering
+---
 
-- Prefer the smallest safe change that satisfies the requested acceptance criteria.
-- Reuse existing components, helpers, types, services, styles, and patterns before creating alternatives.
-- Do not duplicate storage, routing, validation, or calculation logic.
-- Do not refactor or edit unrelated code.
-- Inspect only the requested files and symbols unless evidence requires a small, clearly necessary expansion.
-- Identify the intended changed-file list before editing.
-- Stop and report before an unexpected out-of-scope edit.
-- Preserve uncommitted user work and other active-task changes.
-- Do not overwrite existing user work.
-- Do not install packages or start a development server unless explicitly requested.
-- Do not commit, push, tag, reset, restore, clean, delete, or overwrite files unless explicitly requested.
-- Check browser API compatibility across localhost, insecure LAN HTTP, and production HTTPS when relevant.
+## Domain Principles
 
-## 4. Validation requirements
+### Multi-Activity Design
 
-- Read-only tasks do not require normal validation unless explicitly requested.
-- Run focused relevant tests first.
-- For logic or production-code changes, run proportionate validation:
-  - relevant focused tests,
-  - `npm test` when materially appropriate,
-  - `npm run build`,
-  - `npm run lint`,
-  - `git diff --check`,
-  - `git status --short`.
-- Do not run the full suite automatically after every read-only or trivial text-only task.
-- For responsive or interactive UI changes, identify required desktop, tablet, phone, keyboard, and live-browser checks.
-- If checks fail, make only the smallest in-scope correction and rerun affected checks.
-- Corrected intermediate failures are not final failures.
-- Do not start the development server for automated validation.
+- Prefer activity-neutral architecture.
+- Avoid unnecessary strength-specific assumptions.
+- Use category-specific language only where appropriate.
 
-## 5. Scope and reporting
+### Terminology
 
-- Do not perform broad repository reviews unless explicitly requested.
-- Report the exact complete changed-file list.
-- Report implemented behavior, focused and full validation results, build, lint, and diff-check status.
-- Report unexpected defects separately from the requested change.
-- Report remaining manual browser, mobile, Supabase, authentication, or live-service checks.
-- Keep final reports concise.
-- If requested work requires architecture, migration, schema, RLS, authentication, or storage changes beyond scope, stop and explain before implementing them.
+Prefer:
 
-## 6. Model and AI-credit control
+- Athlete
+- Goal
+- Activity
+- Session
+- Training Profile
 
-- Default to MAI Code 2 Flash for repository work unless the user explicitly selects or authorizes another model.
-- Keep focused tests, full tests, build, lint, diff checks, repository inspection, and other validation tasks on MAI Code 2 Flash where model selection is available.
-- Do not delegate subtasks to another model solely for test execution, file inspection, searching, summarization, or routine validation.
-- Do not switch to or delegate to GPT-6 Luna, Fusion, or another higher-cost model unless:
-  1. MAI Code 2 Flash cannot complete the required task,
-  2. the different model is necessary rather than merely preferred, and
-  3. the user explicitly authorizes that model use.
-- If the system or product automatically delegates or routes any subtask to another model despite these instructions:
-  - do not conceal it,
-  - report the model name,
-  - report the delegated purpose,
-  - report whether files were edited or commands were run,
-  - distinguish the delegated model usage from the main Agent model.
-- Before a potentially higher-cost delegation, pause and request user approval whenever the interface permits.
-- Prefer focused repository inspection and targeted validation over repeated broad scans or duplicate test runs.
-- Reuse already gathered repository context within the same task.
-- Do not rerun an unchanged passing command unless new edits could affect its result.
-- Do not rerun full validation after a test-only explanation or documentation response that made no files changes.
-- Credit efficiency must never override correctness, security, privacy, required testing, or repository instructions.
-- If a delegated task is assigned to a model other than MAI Code 2 Flash and explicit authorization has not been given, pause before approving or executing the delegated task when the interface allows. Explain the proposed model, purpose, and likely validation scope so the user can choose whether to continue.
+### Evidence-Based Guidance
+
+Clearly distinguish:
+
+- observed data
+- user-entered data
+- calculations
+- estimates
+- recommendations
+
+Do not invent data, history, progress, coaching evidence, readiness metrics, or unsupported recommendations.
+
+---
+
+## Privacy and Security
+
+- Preserve account ownership boundaries.
+- Maintain authentication, access-control, routing, and RLS protections.
+- Do not expose private athlete data or cross-account information.
+- Do not expose credentials, secrets, tokens, or sensitive implementation details.
+- Preserve onboarding and profile ownership behaviour.
+- Use safe user-facing error handling.
+
+---
+
+## Youth Athlete Safeguards
+
+Youth protections are mandatory.
+
+Do not introduce:
+
+- pressure-based coaching
+- readiness claims
+- recovery claims
+- injury-risk predictions
+- medical conclusions
+- health-status assumptions
+
+---
+
+## Data Constraints
+
+Without explicit approval:
+
+- do not alter onboarding completion rules
+- do not migrate local data into Supabase
+- do not convert local-first features into cloud-synchronised features
+- do not change storage models or persistence behaviour
+
+The authenticated profile record remains the authority for onboarding completion.
+
+---
+
+## UX Principles
+
+- Use neutral athlete-focused language.
+- Prefer coaching guidance over motivational pressure.
+- Keep "Start training" as the primary forward-looking action unless roadmap scope changes it.
+- Prefer clear next actions over complex navigation.
+- Avoid duplicated headings and excessive visual density.
+- Maintain accessibility, keyboard navigation, visible focus states, and responsive layouts.
+- Avoid page-level horizontal overflow.
+- Preserve user-entered name capitalisation.
+- Prefer activity-neutral user-facing language.
+
+---
+
+## Technical Constraints
+
+- Use the Supabase publishable key only in browser code.
+- Never expose service-role keys, secrets, or environment credentials.
+- Authenticated users must only access their own data.
+
+---
+
+## Approval Boundaries
+
+Stop and request approval before proceeding with:
+
+- schema changes
+- migrations
+- authentication or authorisation changes
+- RLS changes
+- ownership-model changes
+- onboarding redesign
+- storage-model changes
+- hosted-data mutation beyond approved scope
+- architecture changes outside the approved roadmap item
+
+Treat these as architectural decisions, not implementation details.

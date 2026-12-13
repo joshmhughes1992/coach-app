@@ -1,10 +1,10 @@
 import {
   CURRENT_STEP,
-  roadmapGroups,
-} from "../data/roadmapData";
+  developmentProgressGroups,
+} from "../data/developmentProgressData";
 
 export const allSteps =
-  roadmapGroups.flatMap(group => group.steps);
+  developmentProgressGroups.flatMap(group => group.steps);
 
 export const currentStepIndex =
   allSteps.findIndex(
@@ -13,7 +13,7 @@ export const currentStepIndex =
 
 if (currentStepIndex === -1) {
   throw new Error(
-    `Current roadmap step "${CURRENT_STEP}" was not found.`
+    `Current development progress step "${CURRENT_STEP}" was not found.`
   );
 }
 
@@ -47,7 +47,7 @@ export const rollingTimelineSteps =
   )
 
 const foundCurrentGroup =
-  roadmapGroups.find((group) =>
+  developmentProgressGroups.find((group) =>
     group.steps.some(
       (step) => step.id === CURRENT_STEP
     )
@@ -55,7 +55,7 @@ const foundCurrentGroup =
 
 if (!foundCurrentGroup) {
   throw new Error(
-    `No roadmap group contains "${CURRENT_STEP}".`
+    `No development progress group contains "${CURRENT_STEP}".`
   )
 }
 

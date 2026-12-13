@@ -1,0 +1,449 @@
+# Coach App Decision Log
+
+## Purpose
+
+This document records product, architecture, UX, privacy, security and roadmap decisions that have been approved for Coach App.
+
+The roadmap owns future work.
+
+The decision log owns what has been decided and why.
+
+---
+
+# Product Identity
+
+## DL-001
+Decision:
+Use the generic "Coach App" working name.
+
+Rationale:
+Branding will be determined later without constraining current development.
+
+Status:
+Active
+
+---
+
+## DL-002
+
+Decision:
+Coach App is an athlete-first platform.
+
+Rationale:
+The athlete experience is the primary product.
+Coach functionality is an expansion layer introduced after athlete-platform maturity.
+
+Status:
+Active
+
+---
+
+## DL-003
+
+Decision:
+V1.0.0 represents Trusted Closed Alpha.
+
+Rationale:
+Version 1 should be the first stable release suitable for trusted external users rather than an internal development stage.
+
+Status:
+Active
+
+---
+
+## DL-004
+
+Decision:
+V2.0.0 represents Public Multi-Activity Athlete Platform
+
+Rationale:
+The first public release should provide a complete athlete experience rather than a strength-only product.
+
+Status:
+Active
+
+---
+
+# Architecture
+
+## DL-005
+
+Decision:
+Coach App is a mobile-first multi-activity athlete platform.
+
+Rationale:
+Most athlete interactions are expected to occur on mobile devices, while desktop remains important for review, planning, administration and future coaching workflows.
+
+Status:
+Active
+
+## DL-006
+
+Decision:
+Use a neutral multi-activity architecture.
+
+Rationale:
+The platform must support strength, running, conditioning, mobility, fitness testing and sport practice without treating strength as the only activity model.
+
+Status:
+Active
+
+## DL-007
+
+Decision:
+Roadmap ownership resides in docs/roadmap.md.
+
+Rationale:
+The roadmap should no longer be treated as a requirements specification.
+
+Status:
+Active
+
+## DL-008
+
+Decision:
+The Development Progress Tracker is a personal development-planning and visualisation tool and is not the authoritative project roadmap.
+
+Rationale:
+The tracker exists to visualise development progress, milestone completion and next-step visibility during development. It may contain tracker-specific structures and browser-persisted progress state.
+
+The authoritative source for future work, approved milestone sequencing and roadmap ownership remains docs/roadmap.md.
+
+Status:
+Active
+
+Ownership:
+- docs/roadmap.md = authoritative roadmap
+- development progress tracker = visualisation and progress-tracking aid
+- decision-log.md = approved decisions
+
+---
+
+# Authentication
+
+## DL-009
+
+Decision:
+Supabase Authentication is the authoritative authentication provider.
+
+Rationale:
+Authentication, onboarding routing and account ownership already depend on Supabase Auth.
+
+Status:
+Active
+
+Source:
+Current repository implementation. 
+
+---
+
+## DL-010
+
+Decision:
+Profiles determine onboarding completion.
+
+Rationale:
+A profiles record is the authoritative indicator of onboarding completion.
+
+Status:
+Active
+
+Source:
+Current repository implementation. 
+
+---
+
+# Data Ownership
+
+## DL-011
+
+Decision:
+Account isolation is mandatory.
+
+Rationale:
+Athletes must never gain access to another athlete's data.
+
+Status:
+Active
+
+Source:
+Repository instructions. 
+
+---
+
+## DL-012
+
+Decision:
+Browser-local training data remains authoritative unless a future migration is explicitly approved.
+
+Rationale:
+The current platform architecture depends on local training storage.
+
+Status:
+Active
+
+Source:
+Current repository documentation. 
+
+---
+
+# Historical Performance
+
+## DL-013
+
+Decision:
+Historical performance is a core capability.
+
+Rationale:
+Athletes frequently begin with existing records and achievements.
+Historical entry must exist before broader public release.
+
+Status:
+Active
+
+---
+
+## DL-014
+
+Decision:
+Historical performance supports multiple levels of date precision.
+
+Rationale:
+Athletes may know an exact date, month or year only.
+
+Status:
+Active
+
+---
+
+## DL-015
+
+Decision:
+Historical performance supports confidence levels.
+
+Rationale:
+Historical achievements may be exact, estimated or verified.
+
+Status:
+Active
+
+---
+
+# Training Philosophy
+
+## DL-016
+
+Decision:
+Planned activity and completed activity are separate concepts.
+
+Rationale:
+Planning must not overwrite actual training outcomes.
+
+Status:
+Active
+
+---
+
+## DL-017
+
+Decision:
+The platform supports future planned activity.
+
+Rationale:
+Planning is a core athlete workflow rather than an advanced coach-only feature.
+
+Status:
+Active
+
+---
+
+## DL-018
+
+Decision:
+Recurring sessions and training blocks are first-class planning concepts.
+
+Rationale:
+Training plans commonly repeat and form structured blocks.
+
+Status:
+Active
+
+---
+
+# Activity Categories
+
+## DL-019
+
+Decision:
+The public athlete platform supports multiple activity categories.
+
+Included:
+- Strength
+- Running
+- Conditioning
+- Mobility
+- Fitness Testing
+- Sport Practice
+
+Rationale:
+Multi-activity support is part of the public athlete product.
+
+Status:
+Active
+
+---
+
+# Records & Goals
+
+## DL-020
+
+Decision:
+Goals are activity-specific where appropriate.
+
+Rationale:
+Strength, running and other categories require different evidence and progression models.
+
+Status:
+Active
+
+---
+
+## DL-021
+
+Decision:
+Running recommendations must not reuse strength formulas.
+
+Rationale:
+Running and strength progression are treated as separate coaching domains.
+
+Status:
+Active
+
+---
+
+# Youth Athletes
+
+## DL-022
+
+Decision:
+Youth athletes require dedicated safeguards.
+
+Rationale:
+Youth requirements affect goals, bodyweight, recommendations, privacy and onboarding.
+
+Status:
+Active
+
+---
+
+## DL-023
+
+Decision:
+Youth Athlete Experience is the first major post-public-release expansion.
+
+Rationale:
+Youth support extends the athlete platform before coaching functionality.
+
+Status:
+Active
+
+---
+
+# Coaching Platform
+
+## DL-024
+
+Decision:
+Coaching functionality is deferred until after athlete-platform maturity.
+
+Rationale:
+The athlete platform must be complete and validated before introducing coach workflows.
+
+Status:
+Active
+
+---
+
+## DL-025
+
+Decision:
+Coach architecture foundations may exist before coach activation.
+
+Rationale:
+Future expansion should be enabled without requiring major rework.
+
+Status:
+Active
+
+---
+
+# Commercial Model
+
+## DL-026
+
+Decision:
+Free and Premium Athlete tiers exist at public release.
+
+Rationale:
+Commercial foundations are required before broad public launch.
+
+Status:
+Active
+
+---
+
+## DL-027
+
+Decision:
+Coach commercial offerings are deferred.
+
+Rationale:
+The athlete platform is the initial commercial focus.
+
+Status:
+Active
+
+---
+
+# Governance
+
+## DL-028
+
+Decision:
+Development follows the shared Development Playbook.
+
+Rationale:
+The project adopts audit-first development, bounded implementation packages and separated validation layers.
+
+Status:
+Active
+
+Source:
+Governance realignment. 
+
+---
+
+## DL-029
+
+Decision:
+Credit tracking is maintained separately from the roadmap.
+
+Rationale:
+Usage baselines and attribution form part of project governance rather than product planning.
+
+Status:
+Active
+
+---
+
+## DL-030
+
+Decision:
+Current Coach App tracking baseline is 538.
+
+Rationale:
+All usage between 179 and 538 was attributed to other projects.
+Governance and roadmap realignment work was completed in Microsoft 365 Copilot.
+
+Status:
+Active

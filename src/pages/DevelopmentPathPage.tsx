@@ -1,11 +1,11 @@
-import { roadmapGroups } from "../data/roadmapData";
+import { developmentProgressGroups } from "../data/developmentProgressData";
 
 export default function DevelopmentPathPage() {
     return (
         <div>
             <h1>Development Path</h1>
 
-            {roadmapGroups.map(group => (
+            {developmentProgressGroups.map(group => (
                 <div key={group.id}>
                     <h2>{group.title}</h2>
 
