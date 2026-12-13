@@ -121,7 +121,7 @@ Repository instructions and README.
 
 # Governance State
 
-Completed:
+ - Completed:
 
 ✅ Governance audit
 ✅ Roadmap redesign
@@ -131,10 +131,7 @@ Completed:
 ✅ Credit Tracking structure established
 ✅ Release Checklist draft
 ✅ Credit Tracking structure
-
-Pending:
-
-- Review repository instructions against playbook
+✅ Review repository instructions against playbook
 
 Source:
 Governance review work. 
@@ -249,23 +246,40 @@ Legacy roadmap and governance structures may still exist within repository files
 
 ---
 
-# Next Recommended Action
+## Next Recommended Action
 
 Priority 1:
-Complete Decision Log population.
+Validate hosted Supabase configuration, profiles table ownership rules and RLS policies.
 
 Priority 2:
-Complete Release Checklist.
+Update roadmap and governance documentation to reflect completed validation evidence.
 
 Priority 3:
-Complete Credit Tracking.
+Review whether V0.1.0 Foundation and V0.2.0 Authentication satisfy milestone completion criteria.
 
-Priority 5:
-Complete repository-instruction alignment review.
+Current Validation Evidence:
+✅ 239 automated tests passing
+✅ Authentication validation passing
+✅ Profile-routing validation passing
+✅ Lint passing
+✅ Production build passing
+✅ Clean worktree after validation
 
 After completion:
+Review readiness for formal V0.1.0 and V0.2.0 milestone closure before beginning V0.3.0 Core Training MVP.
 
-Begin V0.1.0 Foundation work under the updated governance model.
+## Current Validation State
+
+Latest Validation:
+- npm test passed
+- 239 tests passed
+- 9 test files passed
+- npm run lint passed
+- npm run build passed
+- Worktree remained clean after validation
+
+Status:
+Evidence recorded. Hosted Supabase verification remains outstanding.
 
 ---
 
@@ -284,3 +298,4 @@ When returning to the project:
 
 Source:
 Development Playbook workflow. 【1-753b52】
+

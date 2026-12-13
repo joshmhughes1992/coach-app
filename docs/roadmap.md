@@ -37,21 +37,46 @@ Create a stable technical foundation, repository structure, environment configur
 
 ### V0.1.1 Foundation Audit
 Review repository structure and identify missing prerequisites.
+- complete
 
 ### V0.1.2 Foundation Architecture
 Establish the core application architecture and development patterns.
+- complete
 
 ### V0.1.3 Database & Environment Foundation
 Configure development infrastructure and core data services.
+- partial completion
 
 ### V0.1.4 Development Workflow
 Establish validation, release and repository working practices.
+- complete
 
 ### V0.1.5 Foundation Validation
 Verify the platform foundation behaves correctly under normal use.
+- complete subject to build confirmation
+Status Note:
+Validation executed.
+
+Evidence:
+- npm test passed
+- 239 tests passed
+- 9 test files passed
+- npm run lint passed
+- npm run build passed
+
+Outstanding:
+- Hosted Supabase environment verification
+- Operational browser review
 
 ### V0.1.6 Foundation Checkpoint
 Confirm readiness to begin authentication development.
+- partial completion
+Status Note:
+Foundation implementation substantially complete.
+
+Outstanding:
+- Final milestone closure review
+- Hosted environment verification
 
 Release Outcome:
 Stable application foundation.
@@ -63,24 +88,48 @@ Create secure onboarding, account management, profile routing and session handli
 
 ### V0.2.1 Authentication Audit
 Review authentication requirements and account boundaries.
+- complete
 
 ### V0.2.2 Authentication Foundation
 Implement account authentication and access control.
+- complete
 
 ### V0.2.3 Profile Routing
 Route athletes according to onboarding completion state.
+- complete
 
 ### V0.2.4 Session Handling
 Provide reliable session persistence and restoration.
+- complete
 
 ### V0.2.5 Authentication Validation
 Verify security, onboarding and account isolation.
+- complete subject to hosted verification
+Status Note:
+Authentication validation executed.
+
+Evidence:
+- Authentication tests passing
+- Routing tests passing
+- Profile tests passing
+- Session restoration tests passing
+- Account-isolation tests passing
+
+Outstanding:
+- Hosted Supabase security verification
+- RLS verification
 
 ### V0.2.6 Authentication Checkpoint
 Confirm authentication is stable enough for product development.
-
+- partial complete
 Release Outcome:
 Secure athlete accounts and onboarding.
+Status Note:
+Checkpoint under review.
+
+Outstanding:
+- Hosted authentication and RLS verification
+- Formal milestone closure decision
 
 ## V0.3.0 Core Training MVP
 
