@@ -90,3 +90,19 @@ Pending user-supplied billing evidence
 
 Status:
 Not Started
+
+# Governance Realignment (G1.0)
+
+Baseline: 538.0 credits
+End Total: 547.0 credits
+Usage: 9.0 credits
+
+Scope:
+- G1.8B Development Progress Tracker Alignment
+- G1.9A Tracker Audit
+- G1.9B Tracker Rebuild
+- G1.9C Release Target Parsing Fix
+- G1.9D Release Journey UX Refinement
+
+Status:
+Complete
