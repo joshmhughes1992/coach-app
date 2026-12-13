@@ -1,4 +1,5 @@
 import type { EffortRating, WorkoutEntry, WorkoutSession } from '../types/Workout'
+import { isISODate } from './goalDates'
 
 type StoredWorkoutEntry = Omit<WorkoutEntry, 'effort'> & (
   | { effort: EffortRating; rpe?: string }
@@ -25,6 +26,18 @@ function isEffortRating(value: unknown): value is EffortRating {
   return value === 'green' || value === 'amber' || value === 'red'
 }
 
+function isPositiveNumericString(value: unknown): value is string {
+  if (typeof value !== 'string' || value.trim() === '') return false
+  const number = Number(value)
+  return Number.isFinite(number) && number >= 0
+}
+
+function isPositiveIntegerString(value: unknown): value is string {
+  if (typeof value !== 'string' || value.trim() === '') return false
+  const number = Number(value)
+  return Number.isInteger(number) && number > 0
+}
+
 function isValidLegacyRpe(value: unknown): value is string {
   if (typeof value !== 'string') return false
   const score = Number(value)
@@ -36,9 +49,10 @@ function isWorkoutEntry(value: unknown): value is StoredWorkoutEntry {
   return (
     typeof value.id === 'string' &&
     typeof value.exerciseName === 'string' &&
-    typeof value.weight === 'string' &&
-    typeof value.reps === 'string' &&
-    typeof value.sets === 'string' &&
+    value.exerciseName.trim().length > 0 &&
+    isPositiveNumericString(value.weight) &&
+    isPositiveIntegerString(value.reps) &&
+    isPositiveIntegerString(value.sets) &&
     typeof value.notes === 'string' &&
     (value.effort === undefined
       ? isValidLegacyRpe(value.rpe)
@@ -51,16 +65,40 @@ function isWorkoutSession(value: unknown): value is StoredWorkoutSession {
   return (
     typeof value.id === 'string' &&
     typeof value.date === 'string' &&
-    /^\d{4}-\d{2}-\d{2}$/.test(value.date) &&
+    isISODate(value.date) &&
     (value.weightUnit === 'kg' || value.weightUnit === 'lbs') &&
     (value.bodyweight === undefined ||
-      (typeof value.bodyweight === 'string' &&
-        Number.isFinite(Number(value.bodyweight)) &&
-        Number(value.bodyweight) >= 0)) &&
+      isPositiveNumericString(value.bodyweight)) &&
     Array.isArray(value.entries) &&
     value.entries.length > 0 &&
     value.entries.every(isWorkoutEntry) &&
-    typeof value.createdAt === 'string'
+    typeof value.createdAt === 'string' &&
+    Number.isFinite(Date.parse(value.createdAt))
+  )
+}
+
+function isValidWorkoutForSave(session: WorkoutSession): boolean {
+  return (
+    typeof session.id === 'string' &&
+    typeof session.date === 'string' &&
+    isISODate(session.date) &&
+    (session.weightUnit === 'kg' || session.weightUnit === 'lbs') &&
+    typeof session.createdAt === 'string' &&
+    Number.isFinite(Date.parse(session.createdAt)) &&
+    (session.bodyweight === undefined ||
+      isPositiveNumericString(session.bodyweight)) &&
+    Array.isArray(session.entries) &&
+    session.entries.length > 0 &&
+    session.entries.every((entry) => (
+      typeof entry.id === 'string' &&
+      typeof entry.exerciseName === 'string' &&
+      entry.exerciseName.trim().length > 0 &&
+      isPositiveNumericString(entry.weight) &&
+      isPositiveIntegerString(entry.reps) &&
+      isPositiveIntegerString(entry.sets) &&
+      isEffortRating(entry.effort) &&
+      typeof entry.notes === 'string'
+    ))
   )
 }
 
@@ -125,6 +163,9 @@ export function readWorkoutHistory(email: string): WorkoutSession[] {
 }
 
 export function saveWorkoutHistory(email: string, sessions: WorkoutSession[]) {
+  if (!Array.isArray(sessions) || !sessions.every(isValidWorkoutForSave)) {
+    throw new Error('A workout entry is invalid and could not be saved.')
+  }
   localStorage.setItem(storageKey(email), JSON.stringify(sortWorkoutSessions(sessions)))
 }
 
