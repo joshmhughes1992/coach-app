@@ -1,7 +1,7 @@
 # Coach App Credit Tracking
 
 - CURRENT MILESTONE: G1.7
-- CURRENT CREDIT USAGE: 179 credits
+- CURRENT CREDIT USAGE: 207 credits
 
 ## Purpose
 
@@ -51,13 +51,15 @@ Start:
 538
 
 End:
-TBD
+566
 
 Coach App Usage:
-Pending
+28
 
 Status:
-Active
+Closoed
+
+
 
 ---
 
