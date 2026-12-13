@@ -342,33 +342,53 @@ export function WorkoutsPage() {
         {sessions.length === 0 ? (
           <div className="workout-empty">Your saved workout sessions will appear here.</div>
         ) : (
-          <div className="workout-table-wrap">
-            <table className="workout-table">
-              <thead>
-                <tr>
-                  <th scope="col">Date</th>
-                  <th scope="col">Exercise</th>
-                  <th scope="col">Weight</th>
-                  <th scope="col">Reps</th>
-                  <th scope="col">Sets</th>
-                  <th scope="col">Effort</th>
-                  <th scope="col">Notes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sessions.flatMap((session) => session.entries.map((entry) => (
-                  <tr key={`${session.id}-${entry.id}`}>
-                    <td>{formatWorkoutDate(session.date)}</td>
-                    <td className="workout-table-exercise">{entry.exerciseName}</td>
-                    <td>{entry.weight} {session.weightUnit}</td>
-                    <td>{entry.reps}</td>
-                    <td>{entry.sets}</td>
-                    <td><EffortIndicator effort={entry.effort} /></td>
-                    <td className="workout-table-notes">{entry.notes || '—'}</td>
-                  </tr>
-                )))}
-              </tbody>
-            </table>
+          <div className="workout-session-list">
+            {sessions.map((session) => (
+              <article className="workout-session" key={session.id} aria-labelledby={`session-${session.id}`}>
+                <header className="workout-session-heading">
+                  <div>
+                    <p className="workout-session-label">WORKOUT SESSION</p>
+                    <h3 id={`session-${session.id}`}>
+                      <time dateTime={session.date}>{formatWorkoutDate(session.date)}</time>
+                    </h3>
+                  </div>
+                  <span>
+                    {session.entries.length} {session.entries.length === 1 ? 'exercise' : 'exercises'}
+                  </span>
+                </header>
+
+                <ul className="workout-session-exercises" aria-label={`Exercises for ${formatWorkoutDate(session.date)}`}>
+                  {session.entries.map((entry) => (
+                    <li className="workout-history-entry" key={entry.id}>
+                      <div className="workout-history-entry-heading">
+                        <h4>{entry.exerciseName}</h4>
+                        <EffortIndicator effort={entry.effort} />
+                      </div>
+                      <dl className="workout-history-metrics">
+                        <div>
+                          <dt>Weight</dt>
+                          <dd>{entry.weight} {session.weightUnit}</dd>
+                        </div>
+                        <div>
+                          <dt>Reps</dt>
+                          <dd>{entry.reps}</dd>
+                        </div>
+                        <div>
+                          <dt>Sets</dt>
+                          <dd>{entry.sets}</dd>
+                        </div>
+                      </dl>
+                      {entry.notes && (
+                        <p className="workout-history-notes">
+                          <span>Notes</span>
+                          {entry.notes}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
           </div>
         )}
       </section>
